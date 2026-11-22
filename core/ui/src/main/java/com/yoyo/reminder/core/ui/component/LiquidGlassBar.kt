@@ -479,23 +479,16 @@ private fun GlassCapsule(backdrop: GlassBackdrop?, modifier: Modifier) {
 @Composable
 private fun ActionPill(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
     val c = YoyoTheme.colors
-    val pill = RoundedCornerShape(percent = 50)
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .fillMaxWidth(ACTION_WIDTH_FRACTION)
-                .height(LiquidGlass.ACTION_HEIGHT)
-                // No shadow: drawn again magnified under the bubble it doubled the pill's edge.
-                .clip(pill)
-                .drawBehind {
-                    drawRect(Brush.horizontalGradient(listOf(lerp(c.primary, Color.White, 0.22f), c.primary)))
-                    drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.25f), 0.6f to Color.Transparent))
-                }
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = ripple(), role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = label },
-            contentAlignment = Alignment.Center,
+        // Coloured liquid glass like every filled button (Glass.kt). No shadow: drawn again magnified under the
+        // indicator it would double the pill's edge.
+        GlassSurface(
+            Modifier.fillMaxWidth(ACTION_WIDTH_FRACTION).height(LiquidGlass.ACTION_HEIGHT),
+            radius = GlassCapsule, tint = c.primary.copy(alpha = ACTION_TINT), shadow = false, squish = true, contentColor = c.onPrimary,
         ) {
-            Icon(icon, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(LiquidGlass.ACTION_ICON))
+            Box(Modifier.clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(LiquidGlass.ACTION_ICON))
+            }
         }
     }
 }
@@ -554,6 +547,7 @@ object LiquidGlass {
 }
 
 
+private const val ACTION_TINT = 0.94f
 private const val ACTION_WIDTH_FRACTION = 0.84f
 private const val MAGNIFY = 0.10f
 private const val STRETCH_VELOCITY = 9000f

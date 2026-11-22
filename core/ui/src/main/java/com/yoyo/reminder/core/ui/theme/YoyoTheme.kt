@@ -7,6 +7,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.LocalIndication
+import com.yoyo.reminder.core.ui.component.GlassIndication
 import androidx.compose.runtime.ReadOnlyComposable
 
 /** Appearance chosen in 外观与主题 (page 26). */
@@ -56,7 +58,10 @@ fun YoyoTheme(mode: ThemeMode = ThemeMode.SYSTEM, reduceMotion: Boolean = false,
         LocalType provides type,
         LocalMotion provides if (reduceMotion) MotionToken().reduced() else MotionToken(),
     ) {
-        MaterialTheme(colorScheme = material, typography = typography, content = content)
+        MaterialTheme(colorScheme = material, typography = typography) {
+            // Press feedback is the glass light (Glass.kt), not the grey ripple, for every plain clickable.
+            CompositionLocalProvider(LocalIndication provides GlassIndication(dark), content = content)
+        }
     }
 }
 

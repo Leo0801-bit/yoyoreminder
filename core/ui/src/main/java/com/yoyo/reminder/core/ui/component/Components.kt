@@ -1,6 +1,20 @@
 package com.yoyo.reminder.core.ui.component
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -31,19 +45,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -83,13 +90,17 @@ fun YoyoCard(modifier: Modifier = Modifier, emphasis: CardEmphasis = CardEmphasi
         CardEmphasis.WARNING -> c.warningContainer
         CardEmphasis.DANGER -> c.dangerContainer
     }
-    Surface(
-        modifier = modifier.fillMaxWidth().let { if (onClick != null) it.clip(RoundedCornerShape(YoyoTheme.radius.large)).clickable(onClick = onClick) else it },
-        shape = RoundedCornerShape(YoyoTheme.radius.large),
-        color = bg,
-        shadowElevation = if (emphasis == CardEmphasis.NORMAL) YoyoTheme.elevation.low else YoyoTheme.elevation.none,
+    // Liquid glass (Glass.kt): frosted, see-through, one rim; emphasis colours tint the glass.
+    GlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        radius = YoyoTheme.radius.large,
+        tint = if (emphasis == CardEmphasis.NORMAL) Color.Unspecified else bg.copy(alpha = GlassOptics.TINT_COLORED),
+        contentColor = contentColorFor(bg),
     ) {
-        Column(Modifier.padding(vertical = YoyoTheme.spacing.xs), content = content)
+        Column(
+            Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(vertical = YoyoTheme.spacing.xs),
+            content = content,
+        )
     }
 }
 
@@ -168,6 +179,9 @@ fun YoyoListRow(
 }
 
 enum class ButtonVariant { FILLED, OUTLINED, TEXT }
+private const val BUTTON_TINT = 0.92f
+private const val ALARM_GLASS = 0.14f
+private const val DISABLED_ALPHA = 0.38f
 /** [ON_ALARM] is for the dark full-screen alarm page, where primary-coloured text would not be readable. */
 enum class ButtonEmphasis { NORMAL, ACCENT, DANGER, ON_ALARM }
 
@@ -202,27 +216,69 @@ fun YoyoButton(
     val lineColor = when (emphasis) { ButtonEmphasis.DANGER -> c.danger; ButtonEmphasis.ON_ALARM -> c.onAlarm; else -> c.primary }
     val m = modifier.heightIn(min = YoyoTheme.spacing.touch)
     val on = enabled && !loading
-    when (variant) {
-        ButtonVariant.FILLED -> Button(onClick, m, enabled = on, shape = RoundedCornerShape(YoyoTheme.radius.full), colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg), content = content)
-        ButtonVariant.OUTLINED -> OutlinedButton(onClick, m, enabled = on, shape = RoundedCornerShape(YoyoTheme.radius.full), colors = ButtonDefaults.outlinedButtonColors(contentColor = lineColor), content = content)
-        ButtonVariant.TEXT -> TextButton(onClick, m, enabled = on, colors = ButtonDefaults.textButtonColors(contentColor = lineColor), content = content)
+    if (variant == ButtonVariant.TEXT) {
+        TextButton(onClick, m, enabled = on, colors = ButtonDefaults.textButtonColors(contentColor = lineColor), content = content)
+        return
+    }
+    // Filled / outlined: a liquid-glass capsule (coloured glass / clear glass); same size, semantics and click as before.
+    val filled = variant == ButtonVariant.FILLED
+    val tint = when {
+        !on -> Color.Unspecified
+        filled -> bg.copy(alpha = BUTTON_TINT)
+        emphasis == ButtonEmphasis.ON_ALARM -> c.onAlarm.copy(alpha = ALARM_GLASS)
+        else -> Color.Unspecified
+    }
+    val fgColor = when {
+        !on -> (if (emphasis == ButtonEmphasis.ON_ALARM) c.onAlarm else c.textPrimary).copy(alpha = DISABLED_ALPHA)
+        filled -> fg
+        else -> lineColor
+    }
+    GlassSurface(m.minimumInteractiveComponentSize(), radius = GlassCapsule, tint = tint, squish = on, contentColor = fgColor) {
+        Row(
+            Modifier
+                .clickable(enabled = on, role = Role.Button, onClick = onClick)
+                .defaultMinSize(minWidth = ButtonDefaults.MinWidth, minHeight = ButtonDefaults.MinHeight)
+                .padding(ButtonDefaults.ContentPadding),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
     }
 }
 
 /** Tag / filter chip; [dot] shows a list or course colour. */
 @Composable
 fun YoyoChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, dot: Color? = null, icon: ImageVector? = null) {
-    FilterChip(
-        selected = selected, onClick = onClick, enabled = enabled, modifier = modifier,
-        label = { Text(text, style = YoyoTheme.type.caption, maxLines = 1) },
-        leadingIcon = when {
-            dot != null -> ({ ColorDot(dot) })
-            icon != null -> ({ Icon(icon, null, Modifier.size(YoyoTheme.spacing.l + YoyoTheme.spacing.xs)) })
-            else -> null
-        },
-        shape = RoundedCornerShape(YoyoTheme.radius.small),
-        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = YoyoTheme.colors.accentContainer, selectedLabelColor = YoyoTheme.colors.onAccentContainer),
-    )
+    // A small liquid-glass capsule; selected = accent-tinted glass. Same toggle semantics as the Material filter chip.
+    val c = YoyoTheme.colors
+    val fg = when {
+        !enabled -> c.textPrimary.copy(alpha = DISABLED_ALPHA)
+        selected -> c.onAccentContainer
+        else -> c.textSecondary
+    }
+    val lead = dot != null || icon != null
+    GlassSurface(
+        modifier.minimumInteractiveComponentSize().height(CHIP_HEIGHT),
+        radius = GlassCapsule,
+        tint = if (selected) c.accentContainer.copy(alpha = GlassOptics.TINT_COLORED) else c.textPrimary.copy(alpha = GlassOptics.SMOKE),
+        shadow = false,
+        squish = enabled,
+        contentColor = fg,
+    ) {
+        Row(
+            Modifier
+                .selectable(selected = selected, enabled = enabled, role = Role.Checkbox, onClick = onClick)
+                .padding(start = if (lead) YoyoTheme.spacing.s else YoyoTheme.spacing.m, end = YoyoTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            when {
+                dot != null -> ColorDot(dot)
+                icon != null -> Icon(icon, null, Modifier.size(YoyoTheme.spacing.l + YoyoTheme.spacing.xs))
+            }
+            if (lead) Spacer(Modifier.width(YoyoTheme.spacing.s))
+            Text(text, style = YoyoTheme.type.caption, maxLines = 1)
+        }
+    }
 }
 
 /** Confirmation / information dialog. */
@@ -362,14 +418,48 @@ fun YoyoSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> YoyoSegmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, (value, label) ->
-            SegmentedButton(selected = value == selected, onClick = { onSelect(value) }, shape = SegmentedButtonDefaults.itemShape(i, options.size)) {
-                Text(label, style = YoyoTheme.type.caption, maxLines = 1)
+    // One glass track with a glass indicator that slides to the choice (aberration only while it slides).
+    val c = YoyoTheme.colors
+    val index = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    val pos = remember { Animatable(index.toFloat()) }
+    val reduced = YoyoTheme.motion.short == 0
+    LaunchedEffect(index) { if (reduced) pos.snapTo(index.toFloat()) else pos.animateTo(index.toFloat(), spring(dampingRatio = 0.78f, stiffness = 520f)) }
+    val look = rememberGlassLook()
+    val painter = rememberGlassPainter()
+    GlassSurface(modifier.fillMaxWidth().padding(vertical = YoyoTheme.spacing.xs).height(SEGMENT_HEIGHT), radius = GlassCapsule, tint = c.textPrimary.copy(alpha = GlassOptics.SMOKE), shadow = false) {
+        Row(
+            Modifier.fillMaxSize().selectableGroup().drawBehind {
+                if (options.isEmpty()) return@drawBehind
+                val seg = size.width / options.size
+                val inset = SEGMENT_INSET.toPx()
+                val rect = Rect(pos.value * seg + inset, inset, (pos.value + 1) * seg - inset, size.height - inset)
+                val v = pos.velocity * seg
+                val e = if (reduced) 0f else (abs(v) / GlassOptics.SLIDE_VELOCITY).coerceAtMost(1f)
+                val dir = if (v >= 0f) 1f else -1f
+                val fill = Color.White.copy(alpha = if (look.dark) 0.16f else 0.92f)
+                with(painter) {
+                    drawGlassBody(rect, rect.height / 2, fill, look, e, false, dir, shadowBlur = SEGMENT_SHADOW.toPx(), shadowDy = SEGMENT_SHADOW.toPx() / 4)
+                    drawGlassRim(rect, rect.height / 2, look)
+                    drawAberration(rect, rect.height / 2, look, e, false, dir)
+                }
+            },
+        ) {
+            options.forEachIndexed { i, (value, label) ->
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().selectable(selected = i == index, role = Role.RadioButton, onClick = { onSelect(value) }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = YoyoTheme.type.caption, color = if (i == index) c.primary else c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
 }
+
+private val CHIP_HEIGHT = 32.dp
+private val SEGMENT_HEIGHT = 40.dp
+private val SEGMENT_INSET = 3.dp
+private val SEGMENT_SHADOW = 6.dp
 
 /** A small statistic block (home summary, delivery self-check). */
 @Composable

@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.ImageProvider
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
@@ -145,7 +146,7 @@ class YoyoWidget : GlanceAppWidget() {
         val add = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse("yoyo://new")).setPackage(context.packageName))
         val pad = if (c.compact) 8.dp else 12.dp
         Column(
-            GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(16.dp).padding(pad).clickable(open),
+            GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_glass)).cornerRadius(24.dp).padding(pad).clickable(open),
         ) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(c.text.mdw(c.today), style = TextStyle(fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface), modifier = GlanceModifier.defaultWeight())

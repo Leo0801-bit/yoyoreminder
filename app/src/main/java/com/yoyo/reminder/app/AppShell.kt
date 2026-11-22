@@ -71,6 +71,10 @@ import com.yoyo.reminder.core.ui.component.LiquidGlassBarReserve
 import com.yoyo.reminder.core.ui.component.LocalBottomBarInset
 import com.yoyo.reminder.core.ui.component.glassBackdropSource
 import com.yoyo.reminder.core.ui.component.rememberGlassBackdrop
+import com.yoyo.reminder.core.ui.component.LocalGlassMotion
+import com.yoyo.reminder.core.ui.component.glassAmbient
+import com.yoyo.reminder.core.ui.component.glassMotionSource
+import com.yoyo.reminder.core.ui.component.rememberGlassMotion
 import com.yoyo.reminder.core.ui.nav.AppNavigator
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
@@ -152,6 +156,8 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
     val pendingLink by links.collectAsStateWithLifecycle()
     val motion = YoyoTheme.motion
     val backdrop = rememberGlassBackdrop()
+    // Page motion for the glass on the pages (cards, buttons): scroll and page transitions switch the aberration on.
+    val glassMotion = rememberGlassMotion()
 
     // Notification, widget and digest deep links (R26.10, R33): the back stack starts at home.
     LaunchedEffect(pendingLink, consented) {
@@ -194,7 +200,17 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     val floating = chrome && compact
                     CompositionLocalProvider(LocalBottomBarInset provides if (floating) LiquidGlassBarReserve else 0.dp) {
-                        Box(Modifier.fillMaxSize().glassBackdropSource(backdrop)) {
+                        Box(
+                            Modifier.fillMaxSize().glassMotionSource(glassMotion).glassBackdropSource(backdrop)
+                                .glassAmbient(YoyoTheme.colors.background, YoyoTheme.colors.isDark),
+                        ) {
+                    val transition = remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(route) {
+                        // A page transition is motion too: aberration while it runs, off when it ends.
+                        if (transition.value != null && transition.value != route) glassMotion.kick(TRANSITION_ENERGY, vertical = false, dir = 1f, holdMs = motion.short.toLong())
+                        transition.value = route
+                    }
+                    CompositionLocalProvider(LocalGlassMotion provides glassMotion) {
                     NavHost(
                         main, startDestination = if (consented) Routes.TODAY else Routes.PRIVACY,
                         enterTransition = { fadeIn(tween(motion.short, easing = motion.easing)) },
@@ -209,6 +225,7 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
                             onConsented()
                             main.navigate(Routes.TODAY) { popUpTo(Routes.PRIVACY) { inclusive = true } }
                         })
+                    }
                     }
                         }
                     }
@@ -246,6 +263,7 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
 }
 
 private const val DETAIL_PANE_STEPS = 12
+private const val TRANSITION_ENERGY = 0.7f
 
 @Composable
 private fun TopBar(route: String?, save: SaveState, today: LocalDate, onSearch: () -> Unit) {

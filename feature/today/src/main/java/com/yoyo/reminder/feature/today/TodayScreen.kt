@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import com.yoyo.reminder.core.ui.component.GlassDragPiece
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -335,6 +336,7 @@ private fun SwipeRow(e: AgendaEntry, onComplete: () -> Unit, onMore: () -> Unit,
             customActions = listOf(CustomAccessibilityAction(completeLabel) { onComplete(); true }, CustomAccessibilityAction(moreLabel) { onMore(); true })
         },
         backgroundContent = {
+            if (state.dismissDirection == SwipeToDismissBoxValue.Settled) return@SwipeToDismissBox
             val toEnd = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
             Box(
                 Modifier.fillMaxSize().background(if (toEnd) YoyoTheme.colors.primaryContainer else YoyoTheme.colors.warningContainer).padding(horizontal = YoyoTheme.spacing.l),
@@ -344,7 +346,7 @@ private fun SwipeRow(e: AgendaEntry, onComplete: () -> Unit, onMore: () -> Unit,
             }
         },
     ) {
-        Box(Modifier.background(YoyoTheme.colors.surface)) { content() }
+        GlassDragPiece(active = { state.dismissDirection != SwipeToDismissBoxValue.Settled }, offset = { runCatching { state.requireOffset() }.getOrDefault(0f) }) { content() }
     }
 }
 
