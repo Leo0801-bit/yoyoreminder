@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yoyo 提醒</string>
+    <string name="tab_today">首页</string>
+    <string name="tab_calendar">月历</string>
+    <string name="tab_timetable">课程表</string>
+    <string name="tab_settings">设置</string>
+    <string name="top_search">搜索</string>
+    <string name="top_new">快速新增</string>
+    <string name="save_saving">保存中</string>
+    <string name="save_saved">已保存</string>
+    <string name="save_failed">保存失败</string>
+    <string name="pane_empty">选择一条提醒查看详情</string>
+</resources>

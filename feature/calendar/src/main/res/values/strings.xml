@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_prev">上个月</string>
+    <string name="cal_next">下个月</string>
+    <string name="cal_today">今天</string>
+    <string name="cal_lunar_month">农历%1$s前后</string>
+    <string name="cal_badge_off">休</string>
+    <string name="cal_badge_work">班</string>
+    <string name="cal_legend_off">法定假日</string>
+    <string name="cal_legend_work">调休上班</string>
+    <string name="cal_more">+%1$d</string>
+    <string name="cal_day_title">%1$s · 农历%2$s</string>
+    <string name="cal_day_empty">这一天没有安排</string>
+    <string name="cal_add">添加</string>
+    <string name="cal_drag_hint">拖到目标日期后松手改期</string>
+    <string name="cal_moved">已改期到 %1$s</string>
+    <string name="cal_reschedule">改期</string>
+    <string name="cal_pick_date">选择新日期</string>
+    <string name="cal_all_day">全天</string>
+    <string name="cal_untimed">待办</string>
+    <string name="cal_course_cancelled">停课</string>
+    <string name="cal_a11y_day">%1$s，%2$d 项安排</string>
+    <string name="cal_open">打开</string>
+</resources>

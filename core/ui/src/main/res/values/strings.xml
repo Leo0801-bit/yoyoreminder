@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_back">返回</string>
+    <string name="ui_loading">正在加载</string>
+    <string name="ui_retry">重试</string>
+    <string name="ui_cancel">取消</string>
+    <string name="ui_confirm">确定</string>
+    <string name="ui_close">关闭</string>
+    <string name="ui_save">保存</string>
+    <string name="ui_delete">删除</string>
+    <string name="ui_undo">撤销</string>
+    <string name="ui_more_n">还有 %1$d 项</string>
+    <string name="ui_mark_done">标记为完成</string>
+    <string name="ui_mark_undone">标记为未完成</string>
+
+    <string name="fmt_time">%1$02d:%2$02d</string>
+    <string name="fmt_month_day">%1$d月%2$d日</string>
+    <string name="fmt_year_month_day">%1$d年%2$d月%3$d日</string>
+    <string name="fmt_month_day_weekday">%1$d月%2$d日 %3$s</string>
+    <string name="fmt_year_month">%1$d年%2$d月</string>
+
+    <string name="day_today">今天</string>
+    <string name="day_tomorrow">明天</string>
+    <string name="day_after_tomorrow">后天</string>
+    <string name="day_yesterday">昨天</string>
+
+    <string name="offset_on_time">准时</string>
+    <string name="offset_days">提前%1$d天</string>
+    <string name="offset_hours">提前%1$d小时</string>
+    <string name="offset_minutes">提前%1$d分钟</string>
+
+    <string-array name="weekday_names">
+        <item>周一</item>
+        <item>周二</item>
+        <item>周三</item>
+        <item>周四</item>
+        <item>周五</item>
+        <item>周六</item>
+        <item>周日</item>
+    </string-array>
+    <string-array name="weekday_short">
+        <item>一</item>
+        <item>二</item>
+        <item>三</item>
+        <item>四</item>
+        <item>五</item>
+        <item>六</item>
+        <item>日</item>
+    </string-array>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_greet_morning">早上好</string>
+    <string name="today_greet_noon">中午好</string>
+    <string name="today_greet_afternoon">下午好</string>
+    <string name="today_greet_evening">晚上好</string>
+    <string name="today_lunar_day">农历%1$s · %2$s</string>
+    <string name="today_kind_holiday">%1$s · 放假</string>
+    <string name="today_kind_shift">调休上班日</string>
+    <string name="today_kind_weekend">周末</string>
+    <string name="today_kind_off">休息日</string>
+    <string name="today_kind_workday">工作日</string>
+
+    <string name="today_section_all_day">全天</string>
+    <string name="today_section_untimed">今天要做</string>
+    <string name="today_section_timed">日程</string>
+    <string name="today_section_week">未来 7 天</string>
+    <string name="today_week_count">%1$d 项</string>
+    <string name="today_empty">今天没有安排</string>
+    <string name="today_new">新建提醒</string>
+    <string name="today_all_day">全天</string>
+    <string name="today_untimed">待办</string>
+    <string name="today_source_event">事件</string>
+    <string name="today_source_course">课程</string>
+    <string name="today_source_holiday">节日</string>
+    <string name="today_course_cancelled">停课</string>
+
+    <string name="today_stat_todo">待办</string>
+    <string name="today_stat_done">已完成</string>
+    <string name="today_stat_courses">课程</string>
+    <string name="today_stat_missed">错过</string>
+
+    <string name="today_missed_title">24 小时内有 %1$d 条提醒错过了</string>
+    <string name="today_missed_action">查看补课列表</string>
+
+    <string name="today_onboard_title">从这里开始</string>
+    <string name="today_onboard_body">三件事都可以跳过，之后随时能在对应页面完成。</string>
+    <string name="today_onboard_first">新建第一条提醒</string>
+    <string name="today_onboard_import">导入课程表</string>
+    <string name="today_onboard_holiday">开启节日提醒</string>
+    <string name="today_onboard_skip">跳过</string>
+
+    <string name="banner_notifications_off">通知未开启，提醒只会显示在应用内</string>
+    <string name="banner_exact_off">未授予精确闹钟权限，提醒可能延迟几分钟</string>
+    <string name="banner_force_stopped">应用曾被强行停止，系统会清除全部提醒；已重新安排，请避免强行停止</string>
+    <string name="banner_data_error">本地保存失败，修改仍保留在草稿中</string>
+    <string name="banner_holiday_outdated">今年的节假日数据未更新，正在使用内置数据</string>
+    <string name="banner_clock">设备时间与网络时间相差较大</string>
+    <string name="banner_info">有一项提示</string>
+    <string name="banner_fix">去处理</string>
+    <string name="banner_retry_save">重试保存</string>
+
+    <string name="today_action_postpone_hour">推迟 1 小时</string>
+    <string name="today_action_postpone_day">推迟到明天</string>
+    <string name="today_action_skip">跳过本次</string>
+    <string name="today_action_delete">删除</string>
+    <string name="today_action_open">打开</string>
+    <string name="today_actions_title">「%1$s」</string>
+    <string name="today_deleted">已删除「%1$s」</string>
+    <string name="today_postponed">已推迟「%1$s」</string>
+    <string name="today_undo_expired">已超过 5 秒，无法撤销</string>
+
+    <string name="makeup_title">补课列表</string>
+    <string name="makeup_untitled">无标题提醒</string>
+    <string name="makeup_subtitle">错过或未处理的提醒，24 小时以上的只归档不打扰</string>
+    <string name="makeup_empty">没有错过的提醒</string>
+    <string name="makeup_reason_not_fired">未送达</string>
+    <string name="makeup_reason_unhandled">未处理</string>
+    <string name="makeup_reason_permission">权限缺失</string>
+    <string name="makeup_done">补做完成</string>
+    <string name="makeup_open">查看</string>
+    <string name="makeup_load_more">加载更多</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hol_title">节日中心</string>
+    <string name="hol_one_click">一键开启</string>
+    <string name="hol_none_enabled">未开启节日提醒</string>
+    <string name="hol_upcoming">即将到来</string>
+    <string name="hol_days_left">%1$d 天后</string>
+    <string name="hol_today">今天</string>
+    <string name="hol_muted">已静音</string>
+    <string name="hol_data">数据来源</string>
+    <string name="hol_data_version">内置数据 %1$s · 收录 %2$s 年</string>
+    <string name="hol_data_missing">%1$s 年暂无官方数据，按周末推算工作日</string>
+    <string name="hol_data_builtin">节假日数据包使用随应用内置的版本，联网更新功能需服务端，暂未接入</string>
+    <string name="cat_legal">法定节假日</string>
+    <string name="cat_shift">调休上班日</string>
+    <string name="cat_traditional">传统节日</string>
+    <string name="cat_solar">公历节日</string>
+    <string name="cat_term">二十四节气</string>
+    <string name="cat_term_unavailable">节气日期只覆盖 1900–2100 年，超出范围不会猜测日期</string>
+    <string name="cat_traditional_unavailable">设备不支持农历换算，传统节日不可用</string>
+    <string name="cat_summary">提前 %1$s 天 · %2$s</string>
+
+    <string name="hs_enabled">开启提醒</string>
+    <string name="hs_lead">提前几天提醒（可多选）</string>
+    <string name="hs_lead_day">提前 %1$d 天</string>
+    <string name="hs_lead_same_day">当天</string>
+    <string name="hs_time">提醒时刻</string>
+    <string name="hs_mode">提醒方式</string>
+    <string name="hs_items">本类节日</string>
+    <string name="hs_item_off">已关闭，下次导入也不会自动开启</string>
+    <string name="hs_preview">接下来的提醒</string>
+    <string name="hs_preview_none">开启后显示提醒时间</string>
+    <string name="hs_preview_line">%1$s %2$s · %3$s</string>
+    <string name="mode_alarm">闹钟</string>
+    <string name="mode_ring">响铃</string>
+    <string name="mode_silent">静默</string>
+</resources>

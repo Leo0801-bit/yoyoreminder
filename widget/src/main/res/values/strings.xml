@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wg_name">Yoyo 今日</string>
+    <string name="wg_description">今日安排与下一条提醒</string>
+    <string name="wg_empty">暂无今日安排</string>
+    <string name="wg_add">新建</string>
+    <string name="wg_next">下一条</string>
+    <string name="wg_today_count">今天 %1$d 项</string>
+    <string name="wg_more">查看全部 %1$d 项</string>
+    <string name="wg_locked">解锁后查看</string>
+    <string name="wg_open_app">打开应用</string>
+    <string name="wg_all_day">全天</string>
+    <string name="wg_untimed">待办</string>
+    <string name="wg_overdue">已过 %1$s</string>
+</resources>

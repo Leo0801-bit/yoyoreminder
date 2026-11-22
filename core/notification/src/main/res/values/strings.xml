@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Channel names (R26.1): ids are frozen, names may be localised. -->
+    <string name="ch_task">事件提醒</string>
+    <string name="ch_task_desc">普通事件与待办的提醒。铃声由应用播放，跟随手机响铃/振动/静音和勿扰。</string>
+    <string name="ch_course">课程提醒</string>
+    <string name="ch_course_desc">课前提醒，内容为课程名、节次、教室和开始时间。</string>
+    <string name="ch_holiday">节日提醒</string>
+    <string name="ch_holiday_desc">法定节假日、调休上班日、传统与公历节日。</string>
+    <string name="ch_snooze">稍后提醒</string>
+    <string name="ch_snooze_desc">点了「稍后」之后再次响起的提醒。</string>
+    <string name="ch_service">后台服务</string>
+    <string name="ch_service_desc">响铃服务与补课摘要等系统级通知。</string>
+
+    <string name="n_complete">完成</string>
+    <string name="n_snooze">稍后 %1$d 分钟</string>
+    <string name="n_may_delay">可能延迟</string>
+    <string name="n_snoozed_times">第 %1$d 次稍后</string>
+    <string name="n_group_summary">%1$d 条提醒</string>
+    <string name="n_private_title">你有一条提醒</string>
+    <string name="n_private_body">解锁后查看详情</string>
+    <string name="n_locked_title">你有一条提醒</string>
+    <string name="n_locked_body">手机重启后尚未解锁，解锁后查看详情</string>
+    <string name="n_makeup_title">你有 %1$d 条错过的提醒</string>
+    <string name="n_makeup_body">过去 24 小时内未处理：%1$s</string>
+    <string name="n_test_title">测试提醒（%1$s）</string>
+    <string name="n_test_body">这是一条测试提醒，用来确认通知和铃声正常。</string>
+    <string name="mode_alarm">闹钟</string>
+    <string name="mode_ring">响铃</string>
+    <string name="mode_silent">静默</string>
+
+    <string name="body_starts">%1$s %2$s 开始</string>
+    <string name="body_all_day">%1$s · 全天</string>
+    <string name="body_in_minutes"> · %1$d 分钟后</string>
+    <string name="body_course">%1$s · %2$d 分钟后上课</string>
+    <string name="body_course_fallback">%1$s 上课</string>
+    <string name="body_holiday">%1$s（%2$s）· %3$s</string>
+    <string name="body_shift_workday">调休，要上班</string>
+    <string name="title_fallback">提醒</string>
+    <string name="cat_legal">法定节假日</string>
+    <string name="cat_shift">调休上班</string>
+    <string name="cat_traditional">传统节日</string>
+    <string name="cat_solar">公历节日</string>
+    <string name="cat_term">二十四节气</string>
+
+    <string name="alarm_snooze_label">稍后提醒</string>
+    <string name="alarm_snooze_locked">%1$d 秒后可稍后</string>
+    <string name="alarm_snooze_minutes">%1$d 分钟</string>
+    <string name="alarm_snoozed_count">已稍后 %1$d 次</string>
+    <string name="alarm_cancelled">提醒已取消</string>
+</resources>
