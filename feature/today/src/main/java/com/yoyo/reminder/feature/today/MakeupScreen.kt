@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.today
 
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.yoyo.reminder.core.model.FailReason
 import com.yoyo.reminder.core.model.SourceType
 import com.yoyo.reminder.core.ui.component.ButtonVariant
@@ -80,6 +80,6 @@ fun MakeupScreen(vm: MakeupViewModel = hiltViewModel()) {
 
 /** Routes owned by this feature; the graph is assembled in :app. */
 fun NavGraphBuilder.todayGraph() {
-    composable(Routes.TODAY) { TodayScreen() }
-    composable(Routes.MAKEUP) { MakeupScreen() }
+    yoyoComposable(Routes.TODAY) { TodayScreen() }
+    yoyoComposable(Routes.MAKEUP) { MakeupScreen() }
 }

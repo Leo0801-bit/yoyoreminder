@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:YoyoWidget.kt$YoyoWidget$first.holiday == null &amp;&amp; !first.plan.allDay &amp;&amp; !first.plan.dateOnly &amp;&amp; !overdue(first, c.now)</ID>
+    <ID>CyclomaticComplexMethod:YoyoWidget.kt$YoyoWidget$@Composable private fun Body(context: Context, c: WidgetContent)</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$WidgetContent$private data</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$.</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$// Same set as the home page's "今天要做": an unfinished task stays after its time (shown as overdue) until it is done.</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$// The widget used to drop every timed item whose time had passed, so a task created and tested after its time</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_glass)).cornerRadius(24.dp).padding(pad).clickable(open)</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$Row</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$Text(c.text.mdw(c.today), style = TextStyle(fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface), modifier = GlanceModifier.defaultWeight())</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$Text(context.getString(R.string.wg_add), style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Medium), modifier = GlanceModifier.clickable(add).padding(4.dp))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$Text(context.getString(R.string.wg_today_count, c.items.size), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$Text(p.title + (e.course?.location?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = TextStyle(color = GlanceTheme.colors.onSurface), maxLines = 1)</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$Text(time, style = TextStyle(color = if (overdue(e, c.now)) GlanceTheme.colors.error else GlanceTheme.colors.primary, fontWeight = FontWeight.Medium))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$c.hidden -&gt; Text(context.getString(R.string.wg_locked), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$c.items.isEmpty() -&gt; Text(context.getString(R.string.wg_empty), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$if (c.items.size &gt; max) Text(context.getString(R.string.wg_more, c.items.size), style = TextStyle(color = GlanceTheme.colors.primary))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$return WidgetContent(upcoming, locked &amp;&amp; !prefs.lockScreenDetails, prefs.widgetDensity == WidgetDensity.COMPACT, DateText(context.resources), now.toLocalDate(), now)</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$val add = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse("yoyo://new")).setPackage(context.packageName))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$val head = if (first.holiday == null &amp;&amp; !first.plan.allDay &amp;&amp; !first.plan.dateOnly &amp;&amp; !overdue(first, c.now)) context.getString(R.string.wg_next) else context.getString(R.string.wg_today_count, c.items.size)</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$val live = combine(repo.data.filterNotNull(), ep.prefs().prefs, ticker()) { data, prefs, _ -&gt; contentOf(context, ep, data, prefs) }</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget$val open = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse("yoyo://today")).setPackage(context.packageName))</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget.Companion$.</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget.Companion$/** Header, "下一条" and the "查看全部" line take about this much of a narrow widget; each item row about [NARROW_ROW]. */</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget.Companion$// A reminder firing (engine state) also refreshes, so "下一条" / "已过" roll over at item times even with no edits.</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$YoyoWidget.Companion$combine(ep.repository().changes.let { c -&gt; kotlinx.coroutines.flow.merge(c, kotlinx.coroutines.flow.flowOf(Unit)) }, ep.prefs().prefs, ep.engine().state) { _, _, _ -&gt; }</ID>
+    <ID>MaxLineLength:YoyoWidget.kt$private fun overdue(e: AgendaEntry, now: java.time.LocalDateTime)</ID>
+    <ID>UnusedPrivateProperty:YoyoWidget.kt$YoyoWidget.Companion$private val SMALL = DpSize(110.dp, 110.dp)</ID>
+  </CurrentIssues>
+</SmellBaseline>

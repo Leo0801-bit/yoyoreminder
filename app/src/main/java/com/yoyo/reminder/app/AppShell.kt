@@ -1,11 +1,24 @@
 package com.yoyo.reminder.app
 
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import com.yoyo.reminder.core.ui.nav.yoyoPopExit
+import com.yoyo.reminder.core.ui.nav.yoyoPopEnter
+import com.yoyo.reminder.core.ui.nav.yoyoExit
+import com.yoyo.reminder.core.ui.nav.yoyoEnter
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
+import com.yoyo.reminder.core.ui.nav.NavMotionState
+import com.yoyo.reminder.core.ui.nav.NavMotion
+import com.yoyo.reminder.core.ui.nav.LocalTabTopBar
+import com.yoyo.reminder.core.ui.nav.LocalNavMotion
+import androidx.compose.ui.geometry.Offset
 import android.content.Intent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,6 +86,14 @@ import com.yoyo.reminder.core.ui.component.glassBackdropSource
 import com.yoyo.reminder.core.ui.component.rememberGlassBackdrop
 import com.yoyo.reminder.core.ui.component.LocalGlassMotion
 import com.yoyo.reminder.core.ui.component.glassAmbient
+import com.yoyo.reminder.core.ui.component.GlassBudget
+import com.yoyo.reminder.core.ui.component.LocalGlassBudget
+import com.yoyo.reminder.core.ui.component.YoyoThemeToggle
+import com.yoyo.reminder.core.ui.component.CapsuleSize
+import com.yoyo.reminder.core.ui.component.YoyoCapsule
+import com.yoyo.reminder.core.ui.glass.LiquidGlassSource
+import com.yoyo.reminder.core.ui.glass.LocalLiquidGlassBackdrop
+import com.yoyo.reminder.core.ui.glass.rememberLiquidGlassBackdrop
 import com.yoyo.reminder.core.ui.component.glassMotionSource
 import com.yoyo.reminder.core.ui.component.rememberGlassMotion
 import com.yoyo.reminder.core.ui.nav.AppNavigator
@@ -140,7 +161,15 @@ private class ShellNavigator(
 
 /** Navigation shell of PRD 22.3 / 30.1 with the four destinations, top bar, quick add and adaptive layouts. */
 @Composable
-fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFlow<Intent?>, onConsented: () -> Unit, vm: ShellViewModel = hiltViewModel()) {
+fun AppShell(
+    consented: Boolean,
+    appScope: CoroutineScope,
+    links: MutableStateFlow<Intent?>,
+    onConsented: () -> Unit,
+    dark: Boolean = false,
+    onToggleTheme: (center: Offset) -> Unit = {},
+    vm: ShellViewModel = hiltViewModel(),
+) {
     val main = rememberNavController()
     val pane = rememberNavController()
     val width = LocalConfiguration.current.screenWidthDp
@@ -158,6 +187,10 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
     val backdrop = rememberGlassBackdrop()
     // Page motion for the glass on the pages (cards, buttons): scroll and page transitions switch the aberration on.
     val glassMotion = rememberGlassMotion()
+    // W9-01a: the page background under the liquid glass, recorded once and shared by every glass container.
+    val liquidBackdrop = rememberLiquidGlassBackdrop()
+    val dark = YoyoTheme.colors.isDark
+    LaunchedEffect(dark) { liquidBackdrop.invalidate() }
 
     // Notification, widget and digest deep links (R26.10, R33): the back stack starts at home.
     LaunchedEffect(pendingLink, consented) {
@@ -173,11 +206,20 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
         links.value = null
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator, LocalSnackbar provides snackbar, LocalAppScope provides appScope) {
+    // Page transitions (NavMotion.kt): one motion state per NavHost; the tab top bar is drawn inside each tab page.
+    val navMotion = remember { NavMotionState() }
+    val paneMotion = remember { NavMotionState() }
+    val tabTopBar: @Composable (String) -> Unit = { r -> TopBar(r, save, vm.today, dark, onToggleTheme) { navigator.open(Routes.SEARCH) } }
+    CompositionLocalProvider(
+        LocalNavigator provides navigator,
+        LocalSnackbar provides snackbar,
+        LocalAppScope provides appScope,
+        LocalLiquidGlassBackdrop provides liquidBackdrop,
+        LocalTabTopBar provides tabTopBar,
+    ) {
         Scaffold(
             containerColor = YoyoTheme.colors.background,
             snackbarHost = { SnackbarHost(snackbar) },
-            topBar = { if (chrome) TopBar(route, save, vm.today) { navigator.open(Routes.SEARCH) } },
             // Phones get the floating liquid-glass bar (drawn over the content below) with "+" in its middle; tablets
             // keep the navigation rail and this button.
             floatingActionButton = {
@@ -199,22 +241,31 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
                 }
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     val floating = chrome && compact
-                    CompositionLocalProvider(LocalBottomBarInset provides if (floating) LiquidGlassBarReserve else 0.dp) {
+                    CompositionLocalProvider(LocalBottomBarInset provides if (compact) LiquidGlassBarReserve else 0.dp) {
                         Box(
-                            Modifier.fillMaxSize().glassMotionSource(glassMotion).glassBackdropSource(backdrop)
-                                .glassAmbient(YoyoTheme.colors.background, YoyoTheme.colors.isDark),
+                            Modifier.fillMaxSize().glassMotionSource(glassMotion).glassBackdropSource(backdrop),
                         ) {
+                    // Under the glass: only the page background, never the pages' own content (W9-01a D-005).
+                    LiquidGlassSource(liquidBackdrop, Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize().glassAmbient(YoyoTheme.colors.background, YoyoTheme.colors.isDark))
+                    }
                     val transition = remember { mutableStateOf<String?>(null) }
                     LaunchedEffect(route) {
                         // A page transition is motion too: aberration while it runs, off when it ends.
                         if (transition.value != null && transition.value != route) glassMotion.kick(TRANSITION_ENERGY, vertical = false, dir = 1f, holdMs = motion.short.toLong())
                         transition.value = route
                     }
-                    CompositionLocalProvider(LocalGlassMotion provides glassMotion) {
+                    // W9-01b: one glass budget for the pages (≤ 12 containers, ≤ 6 at full refraction).
+                    val glassBudget = remember { GlassBudget() }
+                    CompositionLocalProvider(LocalGlassMotion provides glassMotion, LocalGlassBudget provides glassBudget, LocalNavMotion provides navMotion) {
+                    // Full-screen pages slide in from the right over a parallax-shifted, dimmed page; back (button or
+                    // the system gesture, which follows the finger) reverses it; the four tabs cross-fade.
                     NavHost(
                         main, startDestination = if (consented) Routes.TODAY else Routes.PRIVACY,
-                        enterTransition = { fadeIn(tween(motion.short, easing = motion.easing)) },
-                        exitTransition = { fadeOut(tween(motion.short, easing = motion.easing)) },
+                        enterTransition = { yoyoEnter(navMotion, motion.short) },
+                        exitTransition = { yoyoExit(navMotion, motion.short) },
+                        popEnterTransition = { yoyoPopEnter(navMotion, motion.short) },
+                        popExitTransition = { yoyoPopExit(navMotion, motion.short) },
                     ) {
                         todayGraph()
                         calendarGraph()
@@ -229,7 +280,13 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
                     }
                         }
                     }
-                    if (floating) {
+                    // Entering a full-screen page the floating bar slides down and fades; it comes back on the way out.
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = floating,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        enter = slideInVertically(tween(NavMotion.DURATION_MS, easing = NavMotion.EASING)) { it } + fadeIn(tween(NavMotion.DURATION_MS)),
+                        exit = slideOutVertically(tween(NavMotion.DURATION_MS, easing = NavMotion.EASING)) { it } + fadeOut(tween(NavMotion.DURATION_MS)),
+                    ) {
                         LiquidGlassBar(
                             tabs = TABS.map { GlassTab(stringResource(it.label), it.icon, it.selected) },
                             selected = TABS.indexOfFirst { it.route == route }.coerceAtLeast(0),
@@ -238,19 +295,27 @@ fun AppShell(consented: Boolean, appScope: CoroutineScope, links: MutableStateFl
                             actionLabel = stringResource(R.string.top_new),
                             onAction = { navigator.quickCreate(vm.today) },
                             backdrop = backdrop,
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = YoyoTheme.spacing.l).padding(bottom = LiquidGlass.BOTTOM_MARGIN - LiquidGlass.LENS_OVERFLOW),
+                            modifier = Modifier.padding(horizontal = YoyoTheme.spacing.l).padding(bottom = LiquidGlass.BOTTOM_MARGIN - LiquidGlass.LENS_OVERFLOW),
                         )
                     }
                 }
                 if (expanded && chrome) {
                     VerticalDivider(color = YoyoTheme.colors.divider)
                     Box(Modifier.width(YoyoTheme.spacing.xxl * DETAIL_PANE_STEPS).fillMaxHeight()) {
-                        NavHost(pane, startDestination = PANE_EMPTY) {
-                            composable(PANE_EMPTY) { YoyoEmptyState(stringResource(R.string.pane_empty)) }
-                            composable(
+                        CompositionLocalProvider(LocalNavMotion provides paneMotion) {
+                        NavHost(
+                            pane, startDestination = PANE_EMPTY,
+                            enterTransition = { yoyoEnter(paneMotion, motion.short) },
+                            exitTransition = { yoyoExit(paneMotion, motion.short) },
+                            popEnterTransition = { yoyoPopEnter(paneMotion, motion.short) },
+                            popExitTransition = { yoyoPopExit(paneMotion, motion.short) },
+                        ) {
+                            yoyoComposable(PANE_EMPTY) { YoyoEmptyState(stringResource(R.string.pane_empty)) }
+                            yoyoComposable(
                                 Routes.EVENT_DETAIL,
                                 arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("occ") { type = NavType.StringType; nullable = true; defaultValue = null }),
                             ) { EventDetailScreen(onClose = { pane.popBackStack(PANE_EMPTY, false) }) }
+                        }
                         }
                     }
                 }
@@ -266,13 +331,19 @@ private const val DETAIL_PANE_STEPS = 12
 private const val TRANSITION_ENERGY = 0.7f
 
 @Composable
-private fun TopBar(route: String?, save: SaveState, today: LocalDate, onSearch: () -> Unit) {
+private fun TopBar(route: String?, save: SaveState, today: LocalDate, dark: Boolean, onToggleTheme: (Offset) -> Unit, onSearch: () -> Unit) {
     val title = TABS.firstOrNull { it.route == route }?.label?.let { stringResource(it) }.orEmpty()
     YoyoTopBar(title, subtitle = dateText().mdw(today)) {
         when (save) {
-            SaveState.SAVING -> YoyoBadge(stringResource(R.string.save_saving))
-            SaveState.SAVED -> YoyoBadge(stringResource(R.string.save_saved), BadgeTone.PRIMARY)
-            SaveState.SAVE_FAILED -> YoyoBadge(stringResource(R.string.save_failed), BadgeTone.DANGER)
+            // W9-01c: the save state is a small capsule.
+            SaveState.SAVING -> YoyoCapsule(CapsuleSize.SMALL) { Text(stringResource(R.string.save_saving), maxLines = 1) }
+            SaveState.SAVED -> YoyoCapsule(CapsuleSize.SMALL, tone = BadgeTone.PRIMARY) { Text(stringResource(R.string.save_saved), maxLines = 1) }
+            SaveState.SAVE_FAILED -> YoyoCapsule(CapsuleSize.SMALL, tone = BadgeTone.DANGER) { Text(stringResource(R.string.save_failed), maxLines = 1) }
+        }
+        // W9-01e: light / dark capsule on the home page's top bar.
+        if (route == Routes.TODAY) {
+            Spacer(Modifier.width(YoyoTheme.spacing.s))
+            YoyoThemeToggle(dark, onToggleTheme)
         }
         IconButton(onClick = onSearch) { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.top_search)) }
     }

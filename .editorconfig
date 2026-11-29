@@ -1,0 +1,5 @@
+# ktlint (W9-01a gates). Compose functions are PascalCase by convention.
+root = true
+
+[*.{kt,kts}]
+ktlint_function_naming_ignore_when_annotated_with = Composable

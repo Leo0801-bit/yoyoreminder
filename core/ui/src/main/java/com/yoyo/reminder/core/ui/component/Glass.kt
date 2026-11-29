@@ -62,7 +62,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.yoyo.reminder.core.ui.glass.GlassLevel
+import com.yoyo.reminder.core.ui.glass.GlassSwitch
+import androidx.compose.runtime.DisposableEffect
+import com.yoyo.reminder.core.ui.glass.GlassToken
+import com.yoyo.reminder.core.ui.glass.LiquidGlassPainter
+import com.yoyo.reminder.core.ui.glass.LiquidGlassTier
+import com.yoyo.reminder.core.ui.glass.LocalLiquidGlassBackdrop
+import com.yoyo.reminder.core.ui.glass.drawGlassBezel
+import com.yoyo.reminder.core.ui.glass.resolveGlassLevel
+import com.yoyo.reminder.core.ui.glass.sampleBackdrop
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -130,6 +146,13 @@ object GlassOptics {
     const val SQUISH = 0.03f
     const val PRESS_LIGHT = 0.30f
     const val PRESS_LIGHT_DARK = 0.10f
+    /** W9-01b: glass lower than this renders the simplified tier (blur + bezel, no refraction). */
+    val SIMPLIFIED_BELOW = 48.dp
+
+    /** W9-01b: per-screen limits — glass containers, and of those at the full refraction tier. */
+    const val MAX_CONTAINERS = 12
+    const val MAX_LENS = 6
+
     /** Page scroll per input frame (px) that brings the aberration to full strength (≈ 2900 px/s at 120 Hz). */
     const val SCROLL_KICK_PX = 24f
     /** The aberration layer is recorded at this scale and drawn scaled back up: it is blurred anyway, a quarter of the pixels. */
@@ -308,16 +331,19 @@ class GlassPainter internal constructor(private val layer: GraphicsLayer) {
     }
 
     /** Shadow (outside only), frosted body and the single-side highlight. */
+    @Suppress("LongParameterList") // geometry, look, motion and shadow of one piece; defaults cover the common case
     fun DrawScope.drawGlassBody(
         rect: Rect, radius: Float, fill: Color, look: GlassLook,
         energy: Float = 0f, vertical: Boolean = false, dir: Float = 1f,
         shadowBlur: Float = GlassOptics.SHADOW_BLUR.toPx(), shadowDy: Float = GlassOptics.SHADOW_DY.toPx(),
+        body: Boolean = true,
+        shadowAlphaScale: Float = 1f,
     ) {
         val p = outline(rect, radius)
         if (shadowBlur > 0f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             clipPath(p, ClipOp.Difference) {
                 drawIntoCanvas { canvas ->
-                    val argb = look.shadow.toArgb()
+                    val argb = look.shadow.copy(alpha = (look.shadow.alpha * shadowAlphaScale).coerceAtMost(1f)).toArgb()
                     shadowPaint.color = argb
                     shadowPaint.setShadowLayer(shadowBlur, 0f, shadowDy, argb)
                     val r = min(radius, min(rect.width, rect.height) / 2f)
@@ -325,6 +351,7 @@ class GlassPainter internal constructor(private val layer: GraphicsLayer) {
                 }
             }
         }
+        if (!body) return
         clipPath(p) {
             drawRect(fill, rect.topLeft, rect.size)
             val lag = -dir * energy * GlassOptics.SHEEN_LAG.toPx()
@@ -414,6 +441,7 @@ private fun rimBrush(rect: Rect, r: Float, peak: Color): Brush {
  * (unspecified = neutral frosted white). [squish] makes a button-sized piece give a little under the finger.
  * [interactionSource]: presses of a component that handles its own clicks (they also get the soft press light).
  */
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod") // the one glass host; tiers, motion, press, edges
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
@@ -423,10 +451,31 @@ fun GlassSurface(
     squish: Boolean = false,
     interactionSource: InteractionSource? = null,
     contentColor: Color = LocalContentColor.current,
+    glass: GlassToken? = null,
+    squishScale: Float = GlassOptics.SQUISH,
+    capsuleEdge: Boolean = false,
+    /** Read while drawing: > 1 deepens and widens the shadow (a lifted, dragged piece). */
+    shadowScale: () -> Float = { 1f },
     content: @Composable BoxScope.() -> Unit,
 ) {
     val look = rememberGlassLook()
     val scope = rememberCoroutineScope()
+    // W9-01a: with a glass token the body is the tiered liquid glass (LENS / BLUR / FAKE) sampling the page backdrop.
+    val context = LocalContext.current
+    val device = remember { LiquidGlassTier.detect(context) }
+    val backdrop = LocalLiquidGlassBackdrop.current
+    val lens = remember { LiquidGlassPainter() }
+    // W9-01b: per-screen glass budget (≤ 12 containers, of which ≤ 6 at the full refraction tier).
+    val budget = LocalGlassBudget.current
+    val slot = remember { Any() }
+    if (glass != null && budget != null) {
+        DisposableEffect(budget, slot) {
+            budget.register(slot)
+            onDispose { budget.unregister(slot) }
+        }
+    }
+    val surfaceTint = YoyoTheme.colors.surface
+    var anchor by remember { mutableStateOf(Offset.Zero) }
     val press = remember(scope) { GlassPress(scope) }
     val page = LocalGlassMotion.current
     val painter = rememberGlassPainter()
@@ -444,7 +493,8 @@ fun GlassSurface(
     val fill = if (tint.isSpecified) tint else look.neutral
     Box(
         modifier
-            .then(if (squish) Modifier.graphicsLayer { val s = 1f - GlassOptics.SQUISH * press.energy.value; scaleX = s; scaleY = s } else Modifier)
+            .then(if (squish) Modifier.graphicsLayer { val s = 1f - squishScale * press.energy.value; scaleX = s; scaleY = s } else Modifier)
+            .then(if (glass != null) Modifier.onGloballyPositioned { anchor = it.positionInRoot() } else Modifier)
             .drawWithContent {
                 val rect = size.toRect()
                 val r = radius.toPx()
@@ -455,13 +505,39 @@ fun GlassSurface(
                 val vertical = if (byPress || page == null) false else page.vertical
                 val dir = if (byPress || page == null) 1f else page.dir
                 with(painter) {
-                    drawGlassBody(rect, r, fill, look, e, vertical, dir, shadowBlur = if (shadow) GlassOptics.SHADOW_BLUR.toPx() else 0f)
-                    clipPath(outline(rect, r)) {
+                    val path = outline(rect, r)
+                    val lifted = shadowScale()
+                    drawGlassBody(
+                        rect, r, fill, look, e, vertical, dir,
+                        shadowBlur = if (shadow) GlassOptics.SHADOW_BLUR.toPx() * lifted else 0f,
+                        shadowDy = GlassOptics.SHADOW_DY.toPx() * lifted,
+                        body = glass == null,
+                        shadowAlphaScale = lifted,
+                    )
+                    if (glass != null) {
+                        var level = resolveGlassLevel(device, enabled = true, live = true, switchOn = GlassSwitch.effective)
+                        // W9-01b: glass lower than 48 dp is the simplified tier (blur + bezel, no edge refraction).
+                        if (level == GlassLevel.LENS && rect.height < GlassOptics.SIMPLIFIED_BELOW.toPx()) level = GlassLevel.BLUR
+                        if (budget != null) level = budget.limit(slot, level)
+                        val bitmap = sampleBackdrop(backdrop, level, glass.blurRadius.toPx())
+                        val offset = anchor - (backdrop?.sourceOrigin ?: Offset.Zero)
+                        val rr = min(r, min(rect.width, rect.height) / 2f)
+                        with(lens) { drawLiquidGlassBody(path, rect, rr, level, bitmap, glass, surfaceTint, offset, e, look.dark) }
+                        // An emphasis colour (highlight / warning / danger card) stays readable on top of the glass.
+                        if (tint.isSpecified) clipPath(path) { drawRect(tint, rect.topLeft, rect.size) }
+                    }
+                    clipPath(path) {
                         this@drawWithContent.drawContent()
                         val glow = press.energy.value
                         if (interactionSource != null && glow > 0.01f) drawPressLight(press.point, look, glow)
                     }
-                    drawGlassRim(rect, r, look)
+                    // One edge only: the W9-01a bezel replaces the rim when the tiered glass is on (no double edge).
+                    when {
+                        // W9-01c capsules: the 1 px inner highlight edge, moving down a little while pressed.
+                        capsuleEdge -> drawCapsuleEdge(rect, look.dark, press.energy.value)
+                        glass != null -> drawGlassBezel(path, rect, surfaceTint, max(1f, glass.bezelWidth.toPx()))
+                        else -> drawGlassRim(rect, r, look)
+                    }
                     drawAberration(rect, r, look, e, vertical, dir)
                 }
             },
@@ -481,7 +557,7 @@ fun GlassDragPiece(active: () -> Boolean, offset: () -> Float, modifier: Modifie
     val painter = rememberGlassPainter()
     val motion = rememberGlassMotion()
     val base = YoyoTheme.colors.surface.copy(alpha = DRAG_BASE)
-    val radius = YoyoTheme.radius.large
+    val radius = GlassCapsule // W9-01b: rows are capsules, so is a dragged row
     TrackGlassMotion(motion, kickPx = DRAG_KICK_PX, vertical = false, value = offset)
     Box(
         modifier.drawWithContent {

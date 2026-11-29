@@ -47,4 +47,15 @@
         <item>六</item>
         <item>日</item>
     </string-array>
+    <string name="ui_theme_to_light">切换到浅色</string>
+    <string name="ui_theme_to_dark">切换到深色</string>
+    <string name="scheme_classic">经典</string>
+    <string name="scheme_mist">晨雾</string>
+    <string name="scheme_forest">森林</string>
+    <string name="scheme_bay">海湾</string>
+    <string name="scheme_sunset">落日</string>
+    <string name="scheme_morandi">莫兰迪</string>
+    <string name="scheme_candy">糖果</string>
+    <string name="scheme_aurora">极光</string>
+    <string name="scheme_color_a11y">%1$s 第 %2$d 色</string>
 </resources>

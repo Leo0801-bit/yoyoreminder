@@ -34,5 +34,14 @@ if grep -rn --include='*.kt' -E '(Instant\.now\(|LocalDate\.now\(|LocalDateTime\
   echo "time: read the clock only through TimeProvider (PRD R27.7)"; fail=1
 fi
 
+# W9-01a §7.3: the glass lives only in :core-ui. Business modules must not record graphics layers themselves, and
+# must not use raw colours or dp / sp literals (only tokens; Modifier.liquidGlass takes its values from GlassToken).
+if grep -rn --include='*.kt' -E '^import androidx\.compose\.ui\.graphics\.layer' "$ROOT/feature"; then
+  echo "glass: feature modules must not import androidx.compose.ui.graphics.layer (W9-01a §7.3)"; fail=1
+fi
+if grep -rn --include='*.kt' -E '(Color\(0x[0-9A-Fa-f]+\)|[0-9]\.(dp|sp)\b)' "$ROOT/feature" | grep -v '/build/' | grep -v 'liquidGlass'; then
+  echo "tokens: raw colour or dp / sp literal in a feature module (W9-01a §7.3, PRD C1)"; fail=1
+fi
+
 if [ "$fail" -ne 0 ]; then echo "static checks FAILED"; exit 1; fi
 echo "static checks passed"

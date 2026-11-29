@@ -55,6 +55,8 @@ import com.yoyo.reminder.core.ui.component.CardEmphasis
 import com.yoyo.reminder.core.ui.component.YoyoBadge
 import com.yoyo.reminder.core.ui.component.YoyoButton
 import com.yoyo.reminder.core.ui.component.YoyoCard
+import com.yoyo.reminder.core.ui.component.YoyoRowStack
+import com.yoyo.reminder.core.ui.component.YoyoGlassRow
 import com.yoyo.reminder.core.ui.component.YoyoChip
 import com.yoyo.reminder.core.ui.component.YoyoChipFlow
 import com.yoyo.reminder.core.ui.component.YoyoDivider
@@ -70,6 +72,8 @@ import com.yoyo.reminder.core.ui.component.rememberOnResume
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
 import com.yoyo.reminder.core.ui.text.dateText
+import com.yoyo.reminder.core.ui.glass.GlassSwitch
+import com.yoyo.reminder.core.ui.theme.LocalThemeTransition
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import java.time.LocalTime
 
@@ -97,13 +101,15 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
     val bad = health.items.filter { it.readable && it.ok != true }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.l).padding(bottom = LocalBottomBarInset.current)) {
         Spacer(Modifier.height(YoyoTheme.spacing.s))
-        YoyoCard { YoyoListRow(stringResource(R.string.set_guest), subtitle = stringResource(R.string.set_guest_desc)) }
+        YoyoGlassRow { YoyoListRow(stringResource(R.string.set_guest), subtitle = stringResource(R.string.set_guest_desc)) }
         YoyoSectionHeader(stringResource(R.string.set_health))
-        YoyoCard(emphasis = if (bad.isEmpty()) CardEmphasis.HIGHLIGHT else CardEmphasis.NORMAL) {
-            YoyoListRow(if (bad.isEmpty()) stringResource(R.string.set_health_ok) else stringResource(R.string.set_health_issues, bad.size))
+        // W9-01b: every row its own capsule glass; the group's emphasis tints each row.
+        YoyoRowStack(emphasis = if (bad.isEmpty()) CardEmphasis.HIGHLIGHT else CardEmphasis.NORMAL) {
+            YoyoGlassRow {
+                YoyoListRow(if (bad.isEmpty()) stringResource(R.string.set_health_ok) else stringResource(R.string.set_health_issues, bad.size))
+            }
             health.items.forEach { h ->
-                YoyoDivider()
-                YoyoListRow(
+                YoyoGlassRow { YoyoListRow(
                     healthLabel(h.item),
                     trailing = {
                         when {
@@ -112,56 +118,61 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                             else -> YoyoButton(stringResource(R.string.health_fix), { nav.open(Routes.PERMISSIONS) }, variant = ButtonVariant.TEXT)
                         }
                     },
-                )
+                ) }
             }
             if (health.disabledChannels.isNotEmpty()) {
-                YoyoDivider()
-                YoyoListRow(stringResource(R.string.health_channels_off, health.disabledChannels.joinToString("、")), onClick = { SystemSettings.notifications(context) })
+                YoyoGlassRow {
+                    YoyoListRow(stringResource(R.string.health_channels_off, health.disabledChannels.joinToString("、")), onClick = { SystemSettings.notifications(context) })
+                }
             }
         }
         YoyoSectionHeader(stringResource(R.string.set_reminder_prefs))
-        YoyoCard {
-            YoyoListRow(stringResource(R.string.set_all_day_anchor), trailing = { YoyoButton(text.time(vm.today.atTime(p.allDayAnchor)), { pickAnchor = true }, variant = ButtonVariant.TEXT) })
-            YoyoDivider()
-            YoyoSwitchRow(stringResource(R.string.set_lock_details), p.lockScreenDetails, { vm.setLockDetails(it) }, subtitle = stringResource(R.string.set_lock_details_desc))
-            YoyoDivider()
-            YoyoSwitchRow(stringResource(R.string.set_alarm_loud), p.alarmIgnoresSilent, { vm.setAlarmLoud(it) }, subtitle = stringResource(R.string.set_alarm_loud_desc))
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_snooze), icon = Icons.Outlined.Snooze) { nav.open(Routes.SNOOZE_INFO) }
+        YoyoRowStack {
+            YoyoGlassRow {
+                YoyoListRow(stringResource(R.string.set_all_day_anchor), trailing = { YoyoButton(text.time(vm.today.atTime(p.allDayAnchor)), { pickAnchor = true }, variant = ButtonVariant.TEXT) })
+            }
+            YoyoGlassRow {
+                YoyoSwitchRow(stringResource(R.string.set_lock_details), p.lockScreenDetails, { vm.setLockDetails(it) }, subtitle = stringResource(R.string.set_lock_details_desc))
+            }
+            YoyoGlassRow {
+                YoyoSwitchRow(stringResource(R.string.set_alarm_loud), p.alarmIgnoresSilent, { vm.setAlarmLoud(it) }, subtitle = stringResource(R.string.set_alarm_loud_desc))
+            }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_snooze), icon = Icons.Outlined.Snooze) { nav.open(Routes.SNOOZE_INFO) } }
         }
         YoyoSectionHeader(stringResource(R.string.set_section_features))
-        YoyoCard {
-            YoyoNavRow(stringResource(R.string.set_holidays), icon = Icons.Outlined.Celebration) { nav.open(Routes.HOLIDAYS) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_lists), icon = Icons.Outlined.ViewList) { nav.open(Routes.LISTS) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_batch), icon = Icons.Outlined.Checklist) { nav.open(Routes.BATCH) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_semesters), icon = Icons.Outlined.School) { nav.open(Routes.SEMESTERS) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_import), icon = Icons.Outlined.FileOpen) { nav.open(Routes.IMPORT) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_widget), icon = Icons.Outlined.Widgets) { nav.open(Routes.WIDGET_CONFIG) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_appearance), icon = Icons.Outlined.Palette) { nav.open(Routes.APPEARANCE) }
+        YoyoRowStack {
+            YoyoGlassRow {
+                YoyoNavRow(stringResource(R.string.set_holidays), icon = Icons.Outlined.Celebration) { nav.open(Routes.HOLIDAYS) }
+            }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_lists), icon = Icons.Outlined.ViewList) { nav.open(Routes.LISTS) } }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_batch), icon = Icons.Outlined.Checklist) { nav.open(Routes.BATCH) } }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_semesters), icon = Icons.Outlined.School) { nav.open(Routes.SEMESTERS) } }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_import), icon = Icons.Outlined.FileOpen) { nav.open(Routes.IMPORT) } }
+            YoyoGlassRow {
+                YoyoNavRow(stringResource(R.string.set_widget), icon = Icons.Outlined.Widgets) { nav.open(Routes.WIDGET_CONFIG) }
+            }
+            YoyoGlassRow {
+                YoyoNavRow(stringResource(R.string.set_appearance), icon = Icons.Outlined.Palette) { nav.open(Routes.APPEARANCE) }
+            }
         }
         YoyoSectionHeader(stringResource(R.string.set_section_data))
-        YoyoCard {
-            YoyoNavRow(stringResource(R.string.set_backup), icon = Icons.Outlined.Backup) { nav.open(Routes.BACKUP) }
+        YoyoRowStack {
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_backup), icon = Icons.Outlined.Backup) { nav.open(Routes.BACKUP) } }
         }
         YoyoSectionHeader(stringResource(R.string.set_section_help))
-        YoyoCard {
-            YoyoNavRow(stringResource(R.string.set_selfcheck), icon = Icons.Outlined.Insights) { nav.open(Routes.SELF_CHECK) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_permissions), icon = Icons.Outlined.Security) { nav.open(Routes.PERMISSIONS) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_oem), icon = Icons.Outlined.BatteryAlert) { nav.open(Routes.OEM_GUIDE) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_recovery), icon = Icons.Outlined.Build) { nav.open(Routes.RECOVERY) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_feedback), icon = Icons.Outlined.BugReport) { nav.open(Routes.FEEDBACK) }
-            YoyoDivider()
-            YoyoNavRow(stringResource(R.string.set_about), icon = Icons.Outlined.Info) { nav.open(Routes.ABOUT) }
+        YoyoRowStack {
+            YoyoGlassRow {
+                YoyoNavRow(stringResource(R.string.set_selfcheck), icon = Icons.Outlined.Insights) { nav.open(Routes.SELF_CHECK) }
+            }
+            YoyoGlassRow {
+                YoyoNavRow(stringResource(R.string.set_permissions), icon = Icons.Outlined.Security) { nav.open(Routes.PERMISSIONS) }
+            }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_oem), icon = Icons.Outlined.BatteryAlert) { nav.open(Routes.OEM_GUIDE) } }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_recovery), icon = Icons.Outlined.Build) { nav.open(Routes.RECOVERY) } }
+            YoyoGlassRow {
+                YoyoNavRow(stringResource(R.string.set_feedback), icon = Icons.Outlined.BugReport) { nav.open(Routes.FEEDBACK) }
+            }
+            YoyoGlassRow { YoyoNavRow(stringResource(R.string.set_about), icon = Icons.Outlined.Info) { nav.open(Routes.ABOUT) } }
         }
         Spacer(Modifier.height(YoyoTheme.spacing.xxl * 3))
     }
@@ -203,9 +214,27 @@ fun AppearanceScreen(vm: SettingsViewModel = hiltViewModel()) {
         YoyoTopBar(stringResource(R.string.ap_title), onBack = nav::back)
         Column(Modifier.padding(horizontal = YoyoTheme.spacing.l)) {
             YoyoSectionHeader(stringResource(R.string.ap_theme))
-            YoyoSegmented(listOf(ThemePref.SYSTEM to stringResource(R.string.ap_system), ThemePref.LIGHT to stringResource(R.string.ap_light), ThemePref.DARK to stringResource(R.string.ap_dark)), p.theme, { vm.setTheme(it) })
+            // W9-01e: the same cross-fade as the top-bar capsule.
+            val transition = LocalThemeTransition.current
+            YoyoSegmented(
+                listOf(
+                    ThemePref.SYSTEM to stringResource(R.string.ap_system),
+                    ThemePref.LIGHT to stringResource(R.string.ap_light),
+                    ThemePref.DARK to stringResource(R.string.ap_dark),
+                ),
+                p.theme,
+                { t ->
+                    val apply = {
+                        vm.setTheme(t)
+                        Unit
+                    }
+                    transition?.switch(apply) ?: apply()
+                },
+            )
             Spacer(Modifier.height(YoyoTheme.spacing.m))
             YoyoCard { YoyoSwitchRow(stringResource(R.string.ap_motion), p.reduceMotion, { vm.setReduceMotion(it) }, subtitle = stringResource(R.string.ap_motion_desc)) }
+            Spacer(Modifier.height(YoyoTheme.spacing.m))
+            YoyoCard { YoyoSwitchRow(stringResource(R.string.ap_glass), GlassSwitch.localEnabled, { GlassSwitch.localEnabled = it }, subtitle = stringResource(R.string.ap_glass_desc)) }
             YoyoSectionHeader(stringResource(R.string.ap_preview))
             YoyoCard { YoyoEntryRow(stringResource(R.string.ap_preview_title), stringResource(R.string.ap_preview_sub), "18:00", YoyoTheme.colors.primary, onToggle = {}) }
         }

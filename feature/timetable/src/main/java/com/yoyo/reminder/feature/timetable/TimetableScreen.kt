@@ -1,5 +1,18 @@
 package com.yoyo.reminder.feature.timetable
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import com.yoyo.reminder.core.ui.component.GlassSurface
+import com.yoyo.reminder.core.ui.component.YoyoSchemeList
+import com.yoyo.reminder.core.ui.component.YoyoSheet
+import com.yoyo.reminder.core.ui.glass.GlassTokens
+import com.yoyo.reminder.core.ui.theme.CourseSchemes
+import java.time.temporal.ChronoUnit
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -65,6 +78,7 @@ import com.yoyo.reminder.core.ui.component.CardEmphasis
 import com.yoyo.reminder.core.ui.component.YoyoBadge
 import com.yoyo.reminder.core.ui.component.YoyoButton
 import com.yoyo.reminder.core.ui.component.YoyoCard
+import com.yoyo.reminder.core.ui.component.YoyoGlassRow
 import com.yoyo.reminder.core.ui.component.YoyoChip
 import com.yoyo.reminder.core.ui.component.YoyoChipFlow
 import com.yoyo.reminder.core.ui.component.YoyoDialog
@@ -80,7 +94,13 @@ import java.time.DayOfWeek
 import kotlin.math.roundToInt
 
 private const val COURSE_LONG_PRESS_MS = 500L
-private const val BLOCK_ALPHA = 0.18f
+/** W9-01d: how much of the course colour shows under the block's glass (light / dark theme), and the grey of 停课. */
+private const val BLOCK_ALPHA = 0.42f
+private const val BLOCK_ALPHA_DARK = 0.46f
+private const val CANCELLED_ALPHA = 0.70f
+
+/** A dragged block's shadow grows this much deeper and wider when fully lifted. */
+private const val DRAG_SHADOW_BOOST = 1.6f
 
 private data class CourseDrag(val occ: CourseOccurrence, val pos: Offset, val weekday: DayOfWeek?, val section: Int?)
 
@@ -95,10 +115,24 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
     var selected by remember { mutableStateOf<CourseOccurrence?>(null) }
     var drag by remember { mutableStateOf<CourseDrag?>(null) }
     var dropped by remember { mutableStateOf<CourseDrag?>(null) }
+    var schemes by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(refreshing) { if (refreshing) { vm.refresh(); refreshing = false } }
     val d = s.data
     val semester = d?.semester
+
+    // W9-01d: apply a whole colour scheme to this semester's courses.
+    if (schemes) {
+        YoyoSheet(onDismiss = { schemes = false }) {
+            Text(stringResource(R.string.tt_scheme_title), style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.textPrimary)
+            Text(stringResource(R.string.tt_scheme_desc), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
+            Spacer(Modifier.height(YoyoTheme.spacing.m))
+            YoyoSchemeList(onApply = { scheme ->
+                vm.applyScheme(scheme.light.map { it.toArgb() })
+                schemes = false
+            })
+        }
+    }
 
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true }, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.m).padding(bottom = LocalBottomBarInset.current)) {
@@ -122,6 +156,15 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.tt_menu_semesters)) }, onClick = { menu = false; nav.open(Routes.SEMESTERS) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.tt_menu_import)) }, onClick = { menu = false; nav.open(Routes.IMPORT) })
+                        if (semester != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.tt_menu_scheme)) },
+                                onClick = {
+                                    menu = false
+                                    schemes = true
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -151,7 +194,8 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
                         onDragEnd = { drag?.takeIf { it.weekday != null && it.section != null }?.let { dropped = it }; drag = null },
                     )
                     if (drag != null) Text(stringResource(R.string.tt_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary)
-                    YoyoCard(Modifier.padding(top = YoyoTheme.spacing.m)) {
+                    // W9-01b: one row, one capsule glass.
+                    YoyoGlassRow(Modifier.padding(top = YoyoTheme.spacing.m)) {
                         YoyoSwitchRow(stringResource(R.string.tt_follow), d.followShiftedWorkdays, vm::setFollow, subtitle = stringResource(R.string.tt_follow_desc))
                         if (s.conflicts.isNotEmpty()) {
                             val names = d.courses.associate { it.id to it.name }
@@ -228,6 +272,18 @@ private fun Grid(
                     val row = (p.y / rowPx).toInt()
                     return DayOfWeek.entries.getOrNull(col) to sections.getOrNull(row)?.index
                 }
+                // W9-01d: the dragged course is its own glass block — lifted (scale 1.05, deeper shadow), following the
+                // finger, and settling into the drop cell — with the very springs of the navigation indicator.
+                val dragSpring = YoyoTheme.motion.dragSpring
+                val scope = rememberCoroutineScope()
+                val ghostPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+                val lift = remember { Animatable(0f) }
+                var grab by remember { mutableStateOf(Offset.Zero) }
+                var ghost by remember { mutableStateOf<Placed?>(null) }
+                fun originOf(pl: Placed, day: LocalDate): Offset {
+                    val i = ChronoUnit.DAYS.between(s.monday, day).toInt()
+                    return Offset(timePx + i * colPx + pl.lane * colPx / pl.lanes, (pl.occ.sections.first - 1) * rowPx)
+                }
                 CompositionLocalProvider(LocalViewConfiguration provides config) {
                     Row(
                         Modifier.fillMaxWidth().height(YoyoTheme.spacing.gridRow * sections.size).pointerInput(s.placed) {
@@ -235,16 +291,60 @@ private fun Grid(
                                 onDragStart = { p ->
                                     val (w, sec) = cellAt(p)
                                     val day = w?.let { s.monday.plusDays((it.value - 1).toLong()) }
-                                    s.placed[day].orEmpty().firstOrNull { sec != null && sec in it.occ.sections && it.occ.status == CourseStatus.SCHEDULED }?.let { onDragStart(it.occ, p) }
+                                    val hit = s.placed[day].orEmpty().firstOrNull {
+                                        sec != null && sec in it.occ.sections && it.occ.status == CourseStatus.SCHEDULED
+                                    }
+                                    hit?.let { pl ->
+                                        val origin = originOf(pl, day!!)
+                                        grab = p - origin
+                                        ghost = pl
+                                        scope.launch { ghostPos.snapTo(origin) }
+                                        scope.launch { lift.animateTo(1f, dragSpring.lift()) }
+                                        onDragStart(pl.occ, p)
+                                    }
                                 },
                                 onDrag = { change, amount ->
                                     change.consume()
                                     val p = (drag?.pos ?: change.position) + amount
                                     val (w, sec) = cellAt(p)
+                                    scope.launch { ghostPos.animateTo(p - grab, dragSpring.follow()) }
                                     onDragMove(p, w, sec)
                                 },
-                                onDragEnd = onDragEnd,
-                                onDragCancel = onDragEnd,
+                                onDragEnd = {
+                                    val pl = ghost
+                                    val dr = drag
+                                    if (pl == null) {
+                                        onDragEnd()
+                                    } else {
+                                        // Settle into the drop cell (or back home) with the same spring, then hand over.
+                                        val target = if (dr?.weekday != null && dr.section != null) {
+                                            val length = pl.occ.sections.last - pl.occ.sections.first + 1
+                                            val fitted = CourseScheduler.fitStart(dr.section, length, sections.size)
+                                            Offset(timePx + (dr.weekday.value - 1) * colPx, (fitted - 1) * rowPx)
+                                        } else {
+                                            originOf(pl, pl.occ.dateLocal)
+                                        }
+                                        scope.launch {
+                                            launch { lift.animateTo(0f, dragSpring.settle()) }
+                                            ghostPos.animateTo(target, dragSpring.settle())
+                                            ghost = null
+                                            onDragEnd()
+                                        }
+                                    }
+                                },
+                                onDragCancel = {
+                                    val pl = ghost
+                                    if (pl == null) {
+                                        onDragEnd()
+                                    } else {
+                                        scope.launch {
+                                            launch { lift.animateTo(0f, dragSpring.settle()) }
+                                            ghostPos.animateTo(originOf(pl, pl.occ.dateLocal), dragSpring.settle())
+                                            ghost = null
+                                            onDragEnd()
+                                        }
+                                    }
+                                },
                             )
                         },
                     ) {
@@ -267,7 +367,10 @@ private fun Grid(
                                             .clickable { onCell(day.dayOfWeek, sec.index) }.semantics { contentDescription = a11y },
                                     )
                                 }
-                                s.placed[day].orEmpty().forEach { p -> CourseBlock(p, names[p.occ.courseId]?.name.orEmpty(), Color(names[p.occ.courseId]?.color ?: 0), colW, onCourse) }
+                                s.placed[day].orEmpty().forEach { p ->
+                                    val course = names[p.occ.courseId]
+                                    CourseBlock(p, course?.name.orEmpty(), course?.color ?: 0, colW, onCourse)
+                                }
                                 if (drag != null && drag.weekday == day.dayOfWeek && drag.section != null) {
                                     Box(Modifier.offset(y = YoyoTheme.spacing.gridRow * (drag.section - 1)).height(YoyoTheme.spacing.gridRow).fillMaxWidth().clip(RoundedCornerShape(YoyoTheme.radius.small)).background(YoyoTheme.colors.accentContainer))
                                 }
@@ -275,11 +378,28 @@ private fun Grid(
                         }
                     }
                 }
-                drag?.let { dr ->
-                    Box(
-                        Modifier.offset { IntOffset(dr.pos.x.roundToInt(), dr.pos.y.roundToInt()) }.clip(RoundedCornerShape(YoyoTheme.radius.small))
-                            .background(YoyoTheme.colors.primary).padding(horizontal = YoyoTheme.spacing.s, vertical = YoyoTheme.spacing.xs),
-                    ) { Text(names[dr.occ.courseId]?.name.orEmpty(), style = YoyoTheme.type.caption, color = YoyoTheme.colors.onPrimary, maxLines = 1) }
+                ghost?.let { pl ->
+                    val course = names[pl.occ.courseId]
+                    GlassSurface(
+                        Modifier
+                            .offset { IntOffset(ghostPos.value.x.roundToInt(), ghostPos.value.y.roundToInt()) }
+                            .width(colW / pl.lanes)
+                            .height(YoyoTheme.spacing.gridRow * (pl.occ.sections.last - pl.occ.sections.first + 1))
+                            .graphicsLayer {
+                                val sc = 1f + (dragSpring.liftScale - 1f) * lift.value
+                                scaleX = sc
+                                scaleY = sc
+                            },
+                        radius = YoyoTheme.radius.small,
+                        tint = courseTint(course?.color ?: 0, cancelled = false),
+                        shadowScale = { 1f + DRAG_SHADOW_BOOST * lift.value },
+                        glass = GlassTokens.Small,
+                    ) {
+                        Text(
+                            course?.name.orEmpty(), Modifier.padding(YoyoTheme.spacing.xs), style = YoyoTheme.type.label,
+                            color = YoyoTheme.colors.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -287,23 +407,38 @@ private fun Grid(
 }
 
 @Composable
-private fun CourseBlock(p: Placed, name: String, color: Color, colW: androidx.compose.ui.unit.Dp, onClick: (CourseOccurrence) -> Unit) {
+private fun CourseBlock(p: Placed, name: String, storedColor: Int, colW: androidx.compose.ui.unit.Dp, onClick: (CourseOccurrence) -> Unit) {
     val o = p.occ
     val cancelled = o.status != CourseStatus.SCHEDULED
     val laneW = colW / p.lanes
-    Column(
+    // W9-01d: a liquid-glass block over the course's own colour (scheme colour, dark value on the dark theme);
+    // a cancelled class stays greyed out but keeps the glass bezel.
+    GlassSurface(
         Modifier
             .offset(x = laneW * p.lane, y = YoyoTheme.spacing.gridRow * (o.sections.first - 1))
             .width(laneW)
             .height(YoyoTheme.spacing.gridRow * (o.sections.last - o.sections.first + 1))
-            .padding(YoyoTheme.spacing.xs / 2)
-            .clip(RoundedCornerShape(YoyoTheme.radius.small))
-            .background(if (cancelled) YoyoTheme.colors.surfaceSunken else color.copy(alpha = BLOCK_ALPHA))
-            .clickable { onClick(o) }
-            .padding(YoyoTheme.spacing.xs),
+            .padding(YoyoTheme.spacing.xs / 2),
+        radius = YoyoTheme.radius.small,
+        tint = courseTint(storedColor, cancelled),
+        shadow = false,
+        glass = GlassTokens.Small,
     ) {
-        Text(name, style = YoyoTheme.type.label, color = if (cancelled) YoyoTheme.colors.textSecondary else YoyoTheme.colors.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Text(if (cancelled) stringResource(R.string.tt_cancelled) else o.location, style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.clickable { onClick(o) }.padding(YoyoTheme.spacing.xs)) {
+            Text(name, style = YoyoTheme.type.label, color = if (cancelled) YoyoTheme.colors.textSecondary else YoyoTheme.colors.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(if (cancelled) stringResource(R.string.tt_cancelled) else o.location, style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** The colour under a course block's glass: the course's scheme colour, or grey when cancelled. */
+@Composable
+private fun courseTint(storedColor: Int, cancelled: Boolean): Color {
+    val c = YoyoTheme.colors
+    return if (cancelled) {
+        c.surfaceSunken.copy(alpha = CANCELLED_ALPHA)
+    } else {
+        CourseSchemes.display(storedColor, c.isDark).copy(alpha = if (c.isDark) BLOCK_ALPHA_DARK else BLOCK_ALPHA)
     }
 }
 

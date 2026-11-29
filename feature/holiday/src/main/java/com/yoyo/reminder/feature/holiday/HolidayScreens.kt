@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.holiday
 
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,7 +35,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.yoyo.reminder.core.data.actions.HolidayActions
 import com.yoyo.reminder.core.data.agenda.Agenda
 import com.yoyo.reminder.core.data.model.AppData
@@ -53,6 +53,8 @@ import com.yoyo.reminder.core.ui.component.ButtonVariant
 import com.yoyo.reminder.core.ui.component.YoyoBadge
 import com.yoyo.reminder.core.ui.component.YoyoButton
 import com.yoyo.reminder.core.ui.component.YoyoCard
+import com.yoyo.reminder.core.ui.component.YoyoRowStack
+import com.yoyo.reminder.core.ui.component.YoyoGlassRow
 import com.yoyo.reminder.core.ui.component.YoyoChip
 import com.yoyo.reminder.core.ui.component.YoyoChipFlow
 import com.yoyo.reminder.core.ui.component.YoyoDivider
@@ -267,19 +269,23 @@ fun HolidaySettingsScreen(vm: HolidayViewModel = hiltViewModel()) {
                 setting.alertMode, { m -> vm.update(setting.copy(alertMode = m)) },
             )
             YoyoSectionHeader(stringResource(R.string.hs_preview))
-            YoyoCard {
-                if (s.preview.isEmpty()) YoyoListRow(stringResource(R.string.hs_preview_none), muted = true)
+            // W9-01b: every row its own capsule glass, 8 dp apart.
+            YoyoRowStack {
+                if (s.preview.isEmpty()) YoyoGlassRow { YoyoListRow(stringResource(R.string.hs_preview_none), muted = true) }
                 s.preview.forEach { p ->
                     val at = p.scheduledAt.atZone(s.zone).toLocalDateTime()
-                    YoyoListRow(stringResource(R.string.hs_preview_line, text.mdw(at.toLocalDate()), text.time(at), p.sourceId.split(':').getOrElse(1) { "" }))
+                    YoyoGlassRow {
+                        YoyoListRow(stringResource(R.string.hs_preview_line, text.mdw(at.toLocalDate()), text.time(at), p.sourceId.split(':').getOrElse(1) { "" }))
+                    }
                 }
             }
             YoyoSectionHeader(stringResource(R.string.hs_items))
-            YoyoCard {
-                s.byCategory[c].orEmpty().distinctBy { it.key }.forEachIndexed { i, h ->
-                    if (i > 0) YoyoDivider()
+            YoyoRowStack {
+                s.byCategory[c].orEmpty().distinctBy { it.key }.forEach { h ->
                     val muted = h.key in d.mutedHolidayKeys
-                    YoyoSwitchRow(h.name, !muted, { on -> vm.setMuted(h.key, !on) }, subtitle = if (muted) stringResource(R.string.hs_item_off) else text.mdw(h.dateLocal))
+                    YoyoGlassRow {
+                        YoyoSwitchRow(h.name, !muted, { on -> vm.setMuted(h.key, !on) }, subtitle = if (muted) stringResource(R.string.hs_item_off) else text.mdw(h.dateLocal))
+                    }
                 }
             }
             Spacer(Modifier.height(YoyoTheme.spacing.xxl))
@@ -297,6 +303,6 @@ fun HolidaySettingsScreen(vm: HolidayViewModel = hiltViewModel()) {
 private val LEAD_CHOICES = listOf(0, 1, 2, 3, 7, 14, 30)
 
 fun NavGraphBuilder.holidayGraph() {
-    composable(Routes.HOLIDAYS) { HolidayCenterScreen() }
-    composable(Routes.HOLIDAY_SETTINGS) { HolidaySettingsScreen() }
+    yoyoComposable(Routes.HOLIDAYS) { HolidayCenterScreen() }
+    yoyoComposable(Routes.HOLIDAY_SETTINGS) { HolidaySettingsScreen() }
 }

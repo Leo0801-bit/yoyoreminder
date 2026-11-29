@@ -60,6 +60,8 @@ import com.yoyo.reminder.core.ui.component.LocalSnackbar
 import com.yoyo.reminder.core.ui.component.SourceMark
 import com.yoyo.reminder.core.ui.component.YoyoButton
 import com.yoyo.reminder.core.ui.component.YoyoCard
+import com.yoyo.reminder.core.ui.component.YoyoRowStack
+import com.yoyo.reminder.core.ui.component.YoyoGlassRow
 import com.yoyo.reminder.core.ui.component.YoyoDialog
 import com.yoyo.reminder.core.ui.component.YoyoDivider
 import com.yoyo.reminder.core.ui.component.YoyoEmptyState
@@ -154,11 +156,13 @@ fun TodayScreen(vm: TodayViewModel = hiltViewModel()) {
                 ).filter { it.second.isNotEmpty() }.forEach { (title, items) ->
                     item { YoyoSectionHeader(stringResource(title)) }
                     item {
-                        YoyoCard {
-                            items.mapNotNull { s.entries[it] }.forEachIndexed { i, e ->
-                                if (i > 0) YoyoDivider(inset = true)
-                                SwipeRow(e, onComplete = { e.event?.let(vm::toggleDone) }, onMore = { actionsFor = e }) {
-                                    Entry(e, onToggle = e.event?.let { o -> { vm.toggleDone(o) } }) { open(e, nav) }
+                        // W9-01b: every entry its own capsule glass, 8 dp apart.
+                        YoyoRowStack {
+                            items.mapNotNull { s.entries[it] }.forEach { e ->
+                                YoyoGlassRow {
+                                    SwipeRow(e, onComplete = { e.event?.let(vm::toggleDone) }, onMore = { actionsFor = e }) {
+                                        Entry(e, onToggle = e.event?.let { o -> { vm.toggleDone(o) } }) { open(e, nav) }
+                                    }
                                 }
                             }
                         }
@@ -170,14 +174,15 @@ fun TodayScreen(vm: TodayViewModel = hiltViewModel()) {
                     }
                 }
                 item {
-                    YoyoCard {
-                        s.week.forEachIndexed { i, (date, entries) ->
-                            if (i > 0) YoyoDivider()
-                            YoyoListRow(
-                                title = text.relativeDay(date, s.today), subtitle = if (weekOpen) null else entries.take(3).joinToString("、") { it.plan.title },
-                                trailing = { Text(stringResource(R.string.today_week_count, entries.size), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary) },
-                            )
-                            if (weekOpen) entries.forEach { e -> Entry(e, compact = true) { open(e, nav) } }
+                    YoyoRowStack {
+                        s.week.forEach { (date, entries) ->
+                            YoyoGlassRow {
+                                YoyoListRow(
+                                    title = text.relativeDay(date, s.today), subtitle = if (weekOpen) null else entries.take(3).joinToString("、") { it.plan.title },
+                                    trailing = { Text(stringResource(R.string.today_week_count, entries.size), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary) },
+                                )
+                            }
+                            if (weekOpen) entries.forEach { e -> YoyoGlassRow { Entry(e, compact = true) { open(e, nav) } } }
                         }
                     }
                 }
@@ -293,7 +298,13 @@ fun Entry(e: AgendaEntry, compact: Boolean = false, onToggle: (() -> Unit)? = nu
         else -> text.time(p.startLocal)
     }
     val source = when (p.sourceType) { SourceType.EVENT -> SourceMark.EVENT; SourceType.COURSE -> SourceMark.COURSE; SourceType.HOLIDAY -> SourceMark.HOLIDAY }
-    val sourceLabel = stringResource(when (source) { SourceMark.EVENT -> R.string.today_source_event; SourceMark.COURSE -> R.string.today_source_course; SourceMark.HOLIDAY -> R.string.today_source_holiday })
+    val sourceLabel = stringResource(
+        when (source) {
+            SourceMark.EVENT -> R.string.today_source_event
+            SourceMark.COURSE -> if (p.cancelled) R.string.today_source_cancelled else R.string.today_source_course
+            SourceMark.HOLIDAY -> R.string.today_source_holiday
+        },
+    )
     val subtitle = when {
         e.course != null -> listOfNotNull(
             e.course!!.location.takeIf { it.isNotBlank() },

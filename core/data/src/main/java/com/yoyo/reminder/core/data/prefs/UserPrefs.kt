@@ -34,7 +34,8 @@ data class Prefs(
     /** The user chose "不同意，仅本地查看" (R22: local basic mode). */
     val localBasicMode: Boolean = false,
     val namespace: String = GUEST_NAMESPACE,
-    val theme: ThemePref = ThemePref.SYSTEM,
+    /** W9-01e: dark by default; "follow system" is opt-in (docs/decisions/W9-01e-decisions.md). */
+    val theme: ThemePref = ThemePref.DARK,
     val reduceMotion: Boolean = false,
     /** Anchor of all-day reminders, 09:00 by default (R34). */
     val allDayAnchor: LocalTime = LocalTime.of(TimeConstants.ALL_DAY_DEFAULT_HOUR, 0),
@@ -81,7 +82,7 @@ class PrefsStore(context: Context, scope: CoroutineScope) {
         privacyAcceptedVersion = p[K.privacy],
         localBasicMode = p[K.basic] ?: false,
         namespace = p[K.ns] ?: GUEST_NAMESPACE,
-        theme = p[K.theme]?.let { runCatching { ThemePref.valueOf(it) }.getOrNull() } ?: ThemePref.SYSTEM,
+        theme = p[K.theme]?.let { runCatching { ThemePref.valueOf(it) }.getOrNull() } ?: ThemePref.DARK,
         reduceMotion = p[K.motion] ?: false,
         allDayAnchor = p[K.anchor]?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: LocalTime.of(TimeConstants.ALL_DAY_DEFAULT_HOUR, 0),
         lockScreenDetails = p[K.lockDetails] ?: false,

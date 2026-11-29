@@ -73,4 +73,5 @@ object YoyoTheme {
     val radius: RadiusToken @Composable @ReadOnlyComposable get() = LocalRadius.current
     val elevation: ElevationToken @Composable @ReadOnlyComposable get() = LocalElevation.current
     val motion: MotionToken @Composable @ReadOnlyComposable get() = LocalMotion.current
+    val capsule: CapsuleToken @Composable @ReadOnlyComposable get() = LocalCapsule.current
 }

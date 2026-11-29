@@ -1,3 +1,5 @@
+import java.util.Properties
+
 // :core-data — Room, DataStore, repositories and the domain facade (PRD 1.4, R27).
 plugins {
     alias(libs.plugins.android.library)
@@ -10,6 +12,18 @@ plugins {
 android {
     namespace = "com.yoyo.reminder.core.data"
     sourceSets["test"].assets.srcDir("$projectDir/schemas")
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        // Built-in AI service for timetable recognition. The key comes from local.properties (deepseek.apiKey,
+        // git-ignored) or the DEEPSEEK_API_KEY environment variable, never from the repository. Without one the
+        // built-in service reports itself as not configured and users can set their own in AI 识别设置.
+        val local = Properties()
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { local.load(it) }
+        val aiKey = local.getProperty("deepseek.apiKey") ?: System.getenv("DEEPSEEK_API_KEY").orEmpty()
+        buildConfigField("String", "AI_API_KEY", "\"${aiKey.trim()}\"")
+        buildConfigField("String", "AI_BASE_URL", "\"https://api.deepseek.com\"")
+        buildConfigField("String", "AI_MODEL", "\"deepseek-flash\"")
+    }
 }
 
 room {

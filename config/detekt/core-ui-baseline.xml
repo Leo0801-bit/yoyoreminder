@@ -1,0 +1,264 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Components.kt$@Composable fun YoyoButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ButtonVariant = ButtonVariant.FILLED, emphasis: ButtonEmphasis = ButtonEmphasis.NORMAL, enabled: Boolean = true, loading: Boolean = false, icon: ImageVector? = null, )</ID>
+    <ID>CyclomaticComplexMethod:Glass.kt$@Composable fun GlassSurface( modifier: Modifier = Modifier, radius: Dp = YoyoTheme.radius.large, tint: Color = Color.Unspecified, shadow: Boolean = true, squish: Boolean = false, interactionSource: InteractionSource? = null, contentColor: Color = LocalContentColor.current, glass: GlassToken? = null, content: @Composable BoxScope.() -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LiquidGlassBar.kt$@Composable fun LiquidGlassBar( tabs: List&lt;GlassTab&gt;, selected: Int, onSelect: (Int) -&gt; Unit, actionIcon: ImageVector, actionLabel: String, onAction: () -&gt; Unit, backdrop: GlassBackdrop?, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:LiquidGlassBar.kt$@Composable private fun GlassCapsule(backdrop: GlassBackdrop?, modifier: Modifier)</ID>
+    <ID>CyclomaticComplexMethod:Shared.kt$@Composable fun YoyoEntryRow( title: String, subtitle: String, leading: String, color: Color, modifier: Modifier = Modifier, leadingSub: String? = null, done: Boolean = false, muted: Boolean = false, source: SourceMark? = null, sourceLabel: String? = null, onToggle: (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:Glass.kt$@Composable fun GlassSurface( modifier: Modifier = Modifier, radius: Dp = YoyoTheme.radius.large, tint: Color = Color.Unspecified, shadow: Boolean = true, squish: Boolean = false, interactionSource: InteractionSource? = null, contentColor: Color = LocalContentColor.current, glass: GlassToken? = null, content: @Composable BoxScope.() -&gt; Unit, )</ID>
+    <ID>LongMethod:LiquidGlassBar.kt$@Composable fun LiquidGlassBar( tabs: List&lt;GlassTab&gt;, selected: Int, onSelect: (Int) -&gt; Unit, actionIcon: ImageVector, actionLabel: String, onAction: () -&gt; Unit, backdrop: GlassBackdrop?, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:LiquidGlassBar.kt$@Composable private fun GlassCapsule(backdrop: GlassBackdrop?, modifier: Modifier)</ID>
+    <ID>LongParameterList:Components.kt$( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ButtonVariant = ButtonVariant.FILLED, emphasis: ButtonEmphasis = ButtonEmphasis.NORMAL, enabled: Boolean = true, loading: Boolean = false, icon: ImageVector? = null, )</ID>
+    <ID>LongParameterList:Components.kt$( title: String, modifier: Modifier = Modifier, subtitle: String? = null, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, muted: Boolean = false, struck: Boolean = false, onClick: (() -&gt; Unit)? = null, onClickLabel: String? = null, )</ID>
+    <ID>LongParameterList:Components.kt$( title: String, onDismiss: () -&gt; Unit, confirmText: String, onConfirm: () -&gt; Unit, dismissText: String? = null, danger: Boolean = false, confirmEnabled: Boolean = true, content: (@Composable ColumnScope.() -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:Components.kt$( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, supporting: String? = null, isError: Boolean = false, singleLine: Boolean = true, minLines: Int = 1, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default, password: Boolean = false, )</ID>
+    <ID>LongParameterList:Components.kt$(text: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, dot: Color? = null, icon: ImageVector? = null)</ID>
+    <ID>LongParameterList:Components.kt$(title: String, checked: Boolean, onChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, subtitle: String? = null, enabled: Boolean = true)</ID>
+    <ID>LongParameterList:Glass.kt$( modifier: Modifier = Modifier, radius: Dp = YoyoTheme.radius.large, tint: Color = Color.Unspecified, shadow: Boolean = true, squish: Boolean = false, interactionSource: InteractionSource? = null, contentColor: Color = LocalContentColor.current, glass: GlassToken? = null, content: @Composable BoxScope.() -&gt; Unit, )</ID>
+    <ID>LongParameterList:Glass.kt$GlassPainter$( rect: Rect, radius: Float, fill: Color, look: GlassLook, energy: Float = 0f, vertical: Boolean = false, dir: Float = 1f, shadowBlur: Float = GlassOptics.SHADOW_BLUR.toPx(), shadowDy: Float = GlassOptics.SHADOW_DY.toPx(), body: Boolean = true, )</ID>
+    <ID>LongParameterList:Glass.kt$GlassPainter$(rect: Rect, radius: Float, look: GlassLook, energy: Float, vertical: Boolean, dir: Float)</ID>
+    <ID>LongParameterList:LiquidGlassBar.kt$( tabs: List&lt;GlassTab&gt;, selected: Int, onSelect: (Int) -&gt; Unit, actionIcon: ImageVector, actionLabel: String, onAction: () -&gt; Unit, backdrop: GlassBackdrop?, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:LiquidGlassBar.kt$(paint: Paint, rect: Rect, radius: Float, color: Color, blur: Float, dy: Float)</ID>
+    <ID>LongParameterList:Shared.kt$( title: String, subtitle: String, leading: String, color: Color, modifier: Modifier = Modifier, leadingSub: String? = null, done: Boolean = false, muted: Boolean = false, source: SourceMark? = null, sourceLabel: String? = null, onToggle: (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:Shared.kt$(title: String, modifier: Modifier = Modifier, subtitle: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, status: (@Composable () -&gt; Unit)? = null, onClick: () -&gt; Unit)</ID>
+    <ID>LoopWithTooManyJumpStatements:LiquidGlassBar.kt$while</ID>
+    <ID>MagicNumber:Components.kt$3</ID>
+    <ID>MagicNumber:Glass.kt$0.01f</ID>
+    <ID>MagicNumber:Glass.kt$0.08f</ID>
+    <ID>MagicNumber:Glass.kt$0.1f</ID>
+    <ID>MagicNumber:Glass.kt$0.48f</ID>
+    <ID>MagicNumber:Glass.kt$0.70710677f</ID>
+    <ID>MagicNumber:Glass.kt$0.85f</ID>
+    <ID>MagicNumber:Glass.kt$0.8f</ID>
+    <ID>MagicNumber:Glass.kt$0.9f</ID>
+    <ID>MagicNumber:Glass.kt$0xFF15302A</ID>
+    <ID>MagicNumber:Glass.kt$0xFF173A31</ID>
+    <ID>MagicNumber:Glass.kt$0xFF221F38</ID>
+    <ID>MagicNumber:Glass.kt$0xFFDDF0E8</ID>
+    <ID>MagicNumber:Glass.kt$0xFFE9E4F6</ID>
+    <ID>MagicNumber:Glass.kt$0xFFFBE7DA</ID>
+    <ID>MagicNumber:Glass.kt$180f</ID>
+    <ID>MagicNumber:Glass.kt$2.02f</ID>
+    <ID>MagicNumber:Glass.kt$270f</ID>
+    <ID>MagicNumber:Glass.kt$4f</ID>
+    <ID>MagicNumber:Glass.kt$90f</ID>
+    <ID>MagicNumber:Glass.kt$GlassIndicationNode$0.01f</ID>
+    <ID>MagicNumber:Glass.kt$GlassMotion$0.02f</ID>
+    <ID>MagicNumber:Glass.kt$GlassMotion$70</ID>
+    <ID>MagicNumber:Glass.kt$GlassOptics$0xFF8FE3FF</ID>
+    <ID>MagicNumber:Glass.kt$GlassOptics$0xFFFFA8D8</ID>
+    <ID>MagicNumber:Glass.kt$GlassPainter$0.02f</ID>
+    <ID>MagicNumber:Glass.kt$GlassPainter$0.45f</ID>
+    <ID>MagicNumber:Glass.kt$GlassPainter$2.2f</ID>
+    <ID>MagicNumber:Glass.kt$GlassPainter$3</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.02f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.2f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.35f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.38f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.3f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.45f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.55f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.5f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.65f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.6f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0.7f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$0xFFFCFBFF</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$1.2f</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$3</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$BubbleLook$0xFF8FE3FF</ID>
+    <ID>MagicNumber:LiquidGlassBar.kt$BubbleLook$0xFFFFA8D8</ID>
+    <ID>MagicNumber:Tokens.kt$0x99000000</ID>
+    <ID>MagicNumber:Tokens.kt$0xCC000000</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF00382D</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF0B2A23</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF0B3B30</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF0D0F0D</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF103A31</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF121412</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF125244</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF1B1C19</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF1C1E1C</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF242624</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF2A1E00</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF2E7D6B</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF3A2800</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF3A3D39</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF3F6FD8</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF410E0B</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF55594F</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF5A4300</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF7D817A</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF81C784</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF8A8F88</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF8C918A</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF8DD5C1</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF93000A</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF9A6B12</ID>
+    <ID>MagicNumber:Tokens.kt$0xFF9A9D95</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFAAC7FF</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFB3261E</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFBEC2BA</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFC2415C</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFCDEBE2</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFDCDDD5</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFE3E3DE</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFE9E7E0</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFF2B544</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFF2C46B</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFF3F1EB</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFF8F6F1</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFFCE7B8</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFFFB1BF</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFFFB4AB</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFFFDAD6</ID>
+    <ID>MagicNumber:Tokens.kt$0xFFFFFFFF</ID>
+    <ID>MagicNumber:Tokens.kt$MotionToken$0.2f</ID>
+    <ID>MaxLineLength:Components.kt$.</ID>
+    <ID>MaxLineLength:Components.kt$// Filled / outlined: a liquid-glass capsule (coloured glass / clear glass); same size, semantics and click as before.</ID>
+    <ID>MaxLineLength:Components.kt$Box</ID>
+    <ID>MaxLineLength:Components.kt$Box(modifier.alpha(pulse).clip(RoundedCornerShape(YoyoTheme.radius.small)).background(YoyoTheme.colors.surfaceSunken))</ID>
+    <ID>MaxLineLength:Components.kt$Column</ID>
+    <ID>MaxLineLength:Components.kt$Column(Modifier.padding(horizontal = YoyoTheme.spacing.l).padding(bottom = YoyoTheme.spacing.xl), content = content)</ID>
+    <ID>MaxLineLength:Components.kt$GlassSurface</ID>
+    <ID>MaxLineLength:Components.kt$Icon(icon, contentDescription = null, tint = YoyoTheme.colors.textDisabled, modifier = Modifier.size(YoyoTheme.spacing.xxl + YoyoTheme.spacing.l))</ID>
+    <ID>MaxLineLength:Components.kt$IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back), tint = YoyoTheme.colors.textPrimary) }</ID>
+    <ID>MaxLineLength:Components.kt$LaunchedEffect(index) { if (reduced) pos.snapTo(index.toFloat()) else pos.animateTo(index.toFloat(), spring(dampingRatio = 0.78f, stiffness = 520f)) }</ID>
+    <ID>MaxLineLength:Components.kt$Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(vertical = YoyoTheme.spacing.xs)</ID>
+    <ID>MaxLineLength:Components.kt$Modifier.weight(1f).fillMaxHeight().selectable(selected = i == index, role = Role.RadioButton, onClick = { onSelect(value) })</ID>
+    <ID>MaxLineLength:Components.kt$Row</ID>
+    <ID>MaxLineLength:Components.kt$Text(label, style = YoyoTheme.type.caption, color = if (i == index) c.primary else c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:Components.kt$Text(reason, style = YoyoTheme.type.body, color = YoyoTheme.colors.onDangerContainer, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:Components.kt$Text(text, style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:Components.kt$Text(title, style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:Components.kt$TextButton(onClick, m, enabled = on, colors = ButtonDefaults.textButtonColors(contentColor = lineColor), content = content)</ID>
+    <ID>MaxLineLength:Components.kt$YoyoCard</ID>
+    <ID>MaxLineLength:Components.kt$animationSpec = infiniteRepeatable(tween(YoyoTheme.motion.long.coerceAtLeast(1) * 3), RepeatMode.Reverse)</ID>
+    <ID>MaxLineLength:Components.kt$confirmButton = { YoyoButton(confirmText, onConfirm, variant = ButtonVariant.TEXT, emphasis = if (danger) ButtonEmphasis.DANGER else ButtonEmphasis.NORMAL, enabled = confirmEnabled) }</ID>
+    <ID>MaxLineLength:Components.kt$drawGlassBody(rect, rect.height / 2, fill, look, e, false, dir, shadowBlur = SEGMENT_SHADOW.toPx(), shadowDy = SEGMENT_SHADOW.toPx() / 4)</ID>
+    <ID>MaxLineLength:Components.kt$fun</ID>
+    <ID>MaxLineLength:Components.kt$if (!subtitle.isNullOrBlank()) Text(subtitle, style = YoyoTheme.type.caption, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:Components.kt$if (subtitle != null) Text(subtitle, style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:Components.kt$keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default</ID>
+    <ID>MaxLineLength:Components.kt$modifier = Modifier.liquidGlassPanel(GlassTokens.Large, tint = c.surface, topRadius = SHEET_RADIUS, dark = c.isDark)</ID>
+    <ID>MaxLineLength:Components.kt$modifier.fillMaxWidth().padding(start = if (inset) YoyoTheme.spacing.xxl * 2 else YoyoTheme.spacing.none).height(YoyoTheme.spacing.hairline)</ID>
+    <ID>MaxLineLength:Components.kt$modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).heightIn(min = YoyoTheme.spacing.touch + YoyoTheme.spacing.s).padding(horizontal = YoyoTheme.spacing.xs)</ID>
+    <ID>MaxLineLength:Components.kt$text = content?.let { c -&gt; { Column(verticalArrangement = Arrangement.spacedBy(YoyoTheme.spacing.s), content = c) } }</ID>
+    <ID>MaxLineLength:Components.kt$tint = if (selected) c.accentContainer.copy(alpha = GlassOptics.TINT_COLORED) else c.textPrimary.copy(alpha = GlassOptics.SMOKE)</ID>
+    <ID>MaxLineLength:Components.kt$title</ID>
+    <ID>MaxLineLength:Components.kt$val lineColor = when (emphasis) { ButtonEmphasis.DANGER -&gt; c.danger; ButtonEmphasis.ON_ALARM -&gt; c.onAlarm; else -&gt; c.primary }</ID>
+    <ID>MaxLineLength:Components.kt$visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None</ID>
+    <ID>MaxLineLength:DateText.kt$DateText$fun mdw(d: LocalDate): String</ID>
+    <ID>MaxLineLength:Glass.kt$.</ID>
+    <ID>MaxLineLength:Glass.kt$/** Adds liquid-dom's rounded rect with superellipse corners; [smoothing] is reduced until it fits (capsules stay round). */</ID>
+    <ID>MaxLineLength:Glass.kt$Brush.radialGradient(listOf(look.pressLight.copy(alpha = look.pressLight.alpha * amount), Color.Transparent), center = at, radius = max(size.width, size.height) * 0.65f)</ID>
+    <ID>MaxLineLength:Glass.kt$GlassIndication$override fun create(interactionSource: InteractionSource): DelegatableNode</ID>
+    <ID>MaxLineLength:Glass.kt$GlassIndicationNode$is FocusInteraction.Focus -&gt; { focused = true; point = Offset.Unspecified; launch { light.animateTo(FOCUS_LIGHT, tween(GlassOptics.FADE_MS)) } }</ID>
+    <ID>MaxLineLength:Glass.kt$GlassIndicationNode$is FocusInteraction.Unfocus -&gt; { focused = false; launch { light.animateTo(0f, tween(GlassOptics.FADE_MS)) } }</ID>
+    <ID>MaxLineLength:Glass.kt$GlassMotion.&lt;no name provided&gt;$if (consumed.y != 0f) kick(abs(consumed.y) / GlassOptics.SCROLL_KICK_PX, vertical = true, dir = consumed.y)</ID>
+    <ID>MaxLineLength:Glass.kt$GlassOptics$/** Small pieces that often sit on a white sheet / card (chips, segmented track): faint smoky glass, so the outline reads. */</ID>
+    <ID>MaxLineLength:Glass.kt$GlassOptics$/** The aberration layer is recorded at this scale and drawn scaled back up: it is blurred anyway, a quarter of the pixels. */</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$// Recorded at the piece's size plus a margin: a blur renders only inside its layer, so the glow is not cut flat.</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$drawRect(Brush.linearGradient(0f to look.sheen, 0.45f to Color.Transparent, start = start, end = start + reach), rect.topLeft, rect.size)</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$fun</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$if (vertical) Brush.verticalGradient(listOf(from, to), startY = a, endY = b) else Brush.horizontalGradient(listOf(from, to), startX = a, endX = b)</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$translate(shift(-dir * trail).x, shift(-dir * trail).y) { drawPath(p, ghost, alpha = 0.35f * energy, style = stroke) }</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$translate(shift(-split * dir).x, shift(-split * dir).y) { drawPath(p, lead, alpha = 0.55f * energy, style = stroke) }</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$translate(shift(split * dir).x, shift(split * dir).y) { drawPath(p, tail, alpha = 0.50f * energy, style = stroke) }</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$val</ID>
+    <ID>MaxLineLength:Glass.kt$GlassPainter$val ghost = if (dir &gt; 0f) along(lo, lo + band, look.ghost, Color.Transparent) else along(hi - band, hi, Color.Transparent, look.ghost)</ID>
+    <ID>MaxLineLength:Glass.kt$at(rect.left + r, rect.bottom) to edge</ID>
+    <ID>MaxLineLength:Glass.kt$at(rect.left, rect.top + r) to edge</ID>
+    <ID>MaxLineLength:Glass.kt$at(rect.right - r, rect.top) to edge</ID>
+    <ID>MaxLineLength:Glass.kt$at(rect.right, rect.bottom - r) to edge</ID>
+    <ID>MaxLineLength:Glass.kt$drawGlassBody(rect, r, fill, look, e, vertical, dir, shadowBlur = if (shadow) GlassOptics.SHADOW_BLUR.toPx() else 0f, body = glass == null)</ID>
+    <ID>MaxLineLength:Glass.kt$fun</ID>
+    <ID>MaxLineLength:Glass.kt$if (glass != null) drawGlassBezel(path, rect, surfaceTint, max(1f, glass.bezelWidth.toPx())) else drawGlassRim(rect, r, look)</ID>
+    <ID>MaxLineLength:Glass.kt$listOf(Triple(Offset(0f, h * 0.08f), Color(0xFF173A31), 0.85f), Triple(Offset(w, h * 0.48f), Color(0xFF221F38), 0.9f), Triple(Offset(w * 0.1f, h), Color(0xFF15302A), 0.8f))</ID>
+    <ID>MaxLineLength:Glass.kt$listOf(Triple(Offset(0f, h * 0.08f), Color(0xFFDDF0E8), 0.85f), Triple(Offset(w, h * 0.48f), Color(0xFFE9E4F6), 0.9f), Triple(Offset(w * 0.1f, h), Color(0xFFFBE7DA), 0.8f))</ID>
+    <ID>MaxLineLength:Glass.kt$val brushes = fields.map { (at, color, reach) -&gt; Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), center = at, radius = w * reach + 1f) }</ID>
+    <ID>MaxLineLength:Glass.kt$val level = resolveGlassLevel(device, enabled = true, live = true, switchOn = GlassSwitch.effective)</ID>
+    <ID>MaxLineLength:Glass.kt$with(lens) { drawLiquidGlassBody(path, rect, rr, level, bitmap, glass, surfaceTint, offset, e, look.dark) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$*</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$.</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// ---- Base glass capsule: ONE shape, everything inside is a fill (no inner strokes, no steps). ----</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// ---- Motion-only chromatic-aberration layer: left / right edges only, blurred into a glow. ----</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// A faint, wide drop shadow outside the capsule only (no heavy shadow, nothing inside the glass).</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// A stiff spring rather than a snap: the bubble glides to where the drag began and trails</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Fixed-size indicator: 76 × 44 at rest; lifted 96 × 72, taller than the 60 dp bar so it overflows</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Keep the capsule inside the bar's rounded ends: on the first / last tab it is wider than its slot,</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// One continuous pill, fully rounded at every size: no corner radius that lags behind the height.</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Opaque frosted base — page colour plus the page behind, blurred. It hides the bar's own edge</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Own render layer: the per-frame bubble redraw re-records only this row, never the capsule and its blur.</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Recorded at the capsule's size plus a margin (not the bar's): a blur only renders inside its</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Soft top highlight and, while lifted, a diagonal liquid sheen that slides a little against the</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Switch the page once the lens has (nearly) arrived, so any hitch lands on the settle, not the glide.</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// W9-01a D-001: with the glass switch off the indicator does not sample the page either (opaque frosted base).</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// Where the lens is going. It moves first; the page switch follows once it has arrived, because composing the</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// and shadow underneath, so where the capsule overflows the bar there is no visible boundary.</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$// its top and bottom edges. Squash &amp; stretch: faster travel stretches it and flattens it a little.</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$Box</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$BubbleLook$val</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$BubbleLook$val bottomGlow = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = if (dark) 0.05f else 0.22f)))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$BubbleLook$val rim = Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.35f else 0.85f), Color.White.copy(alpha = if (dark) 0.05f else 0.15f)))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$BubblePx$/** RGB split: how far the cyan / pink edges part at full speed; stroke width; blur that softens them into a glow. */</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$Icon(icon, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(LiquidGlass.ACTION_ICON))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$Icon(if (lit) tab.selectedIcon else tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(LiquidGlass.ICON))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$TabItem(t, lit = i == highlighted, selected = i == selected, Modifier.width(slotDp).fillMaxHeight()) { onSelect(i) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$Text(tab.label, color = color, style = YoyoTheme.type.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 1.dp))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$aberrationLayer</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$aberrationLayer.renderEffect = BlurEffect(px.aberrationBlur, px.aberrationBlur, TileMode.Decal)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$drawIntoCanvas { it.nativeCanvas.drawRoundRect(rect.left, rect.top, rect.right, rect.bottom, radius, radius, paint) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$drawRect(look.bottomGlow, Offset(rect.left, rect.top + rect.height * 0.55f), Size(rect.width, rect.height * 0.45f))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$if</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$if (!reduceMotion) withTimeoutOrNull(NAV_MAX_DELAY_MS) { snapshotFlow { abs(lensX.value - centerOf(tab)) &lt; slotPx * ARRIVED }.first { it } }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$if (lensLayer.renderEffect == null) lensLayer.renderEffect = BlurEffect(lensBlurPx, lensBlurPx, TileMode.Clamp)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$liquidGlassRenderEffect(size, r, token, density.density, c.surface, c.isDark, blurPx) ?: BlurEffect(blurPx, blurPx, TileMode.Clamp)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$radius = GlassCapsule</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$scope.launch { lensX.animateTo(x, spring(dampingRatio = 0.85f, stiffness = FOLLOW_STIFFNESS)) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$scope.launch { lift.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = LIFT_STIFFNESS)) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$softShadow(shadowPaint, rect, h / 2, look.bubbleShadow, px.bubbleShadowBlur, px.bubbleShadowDy)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$start = Offset(rect.left + lag, rect.top)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$translate(left = -dir * moving * px.trail) { drawRoundRect(ghost, rect.topLeft, rect.size, radius, style = Stroke(px.aberration), alpha = 0.35f * moving) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$translate(left = -split * dir) { drawRoundRect(left, rect.topLeft, rect.size, radius, style = Stroke(px.aberration), alpha = 0.55f * moving) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$translate(left = split * dir) { drawRoundRect(right, rect.topLeft, rect.size, radius, style = Stroke(px.aberration), alpha = 0.50f * moving) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val color by animateColorAsState(if (lit) c.primary else c.textPrimary, tween(YoyoTheme.motion.short), label = "tab")</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val edgeGlow = Brush.verticalGradient(listOf(Color.White.copy(alpha = if (c.isDark) 0.10f else 0.45f), Color.White.copy(alpha = if (c.isDark) 0.04f else 0.20f)))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val left = Brush.horizontalGradient(0f to look.fringeA, 0.3f to Color.Transparent, 1f to Color.Transparent, startX = rect.left, endX = rect.right)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val move = launch { lensX.animateTo(target, spring(dampingRatio = 0.78f, stiffness = TRAVEL_STIFFNESS)) }</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val right = Brush.horizontalGradient(0f to Color.Transparent, 0.7f to Color.Transparent, 1f to look.fringeB, startX = rect.left, endX = rect.right)</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val topRim = Brush.verticalGradient(0f to Color.White.copy(alpha = if (c.isDark) 0.30f else 0.85f), 0.6f to Color.White.copy(alpha = 0.08f))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$val topSheen = Brush.verticalGradient(0f to Color.White.copy(alpha = if (c.isDark) 0.08f else LiquidGlass.TOP_HIGHLIGHT), 0.5f to Color.White.copy(alpha = 0f))</ID>
+    <ID>MaxLineLength:LiquidGlassBar.kt$with(fake) { drawLiquidGlassBody(path, rect, r, GlassLevel.FAKE, null, token, c.surface, Offset.Zero, 0f, c.isDark) }</ID>
+    <ID>MaxLineLength:Shared.kt$Box(Modifier.width(YoyoTheme.spacing.xs).height(YoyoTheme.spacing.xxl + YoyoTheme.spacing.xs).clip(RoundedCornerShape(YoyoTheme.radius.small)).background(if (faded) color.copy(alpha = FADED_ALPHA) else color))</ID>
+    <ID>MaxLineLength:Shared.kt$Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = YoyoTheme.colors.outline)</ID>
+    <ID>MaxLineLength:Shared.kt$Icon(if (done) Icons.Filled.CheckCircle else Icons.Outlined.Circle, contentDescription = toggleLabel, tint = if (done) c.primary else c.outline)</ID>
+    <ID>MaxLineLength:Shared.kt$YoyoBadge(sourceLabel, when (source) { SourceMark.EVENT -&gt; BadgeTone.PRIMARY; SourceMark.COURSE -&gt; BadgeTone.WARNING; SourceMark.HOLIDAY -&gt; BadgeTone.HOLIDAY })</ID>
+    <ID>MaxLineLength:Shared.kt$fun</ID>
+    <ID>MaxLineLength:Shared.kt$if (leadingSub != null) Text(leadingSub, style = YoyoTheme.type.label, color = c.textSecondary, maxLines = 1)</ID>
+    <ID>MaxLineLength:Shared.kt$if (onToggle != null) customActions = listOf(CustomAccessibilityAction(toggleLabel) { onToggle(); true })</ID>
+    <ID>MaxLineLength:Shared.kt$if (subtitle.isNotBlank()) Text(subtitle, style = YoyoTheme.type.caption, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:Shared.kt$showSnackbar(message, actionLabel = undoLabel, duration = SnackbarDuration.Short, withDismissAction = false) == SnackbarResult.ActionPerformed</ID>
+    <ID>MaxLineLength:Shared.kt$textDecoration = if (done) TextDecoration.LineThrough else null</ID>
+    <ID>MaxLineLength:Shared.kt$title</ID>
+    <ID>MaxLineLength:Tokens.kt$MotionToken$data</ID>
+    <ID>MaxLineLength:Tokens.kt$TypeToken$val label: TextStyle = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp)</ID>
+    <ID>MaxLineLength:Tokens.kt$background = Color(0xFF121412)</ID>
+    <ID>MaxLineLength:Tokens.kt$background = Color(0xFFF8F6F1)</ID>
+    <ID>MaxLineLength:YoyoTheme.kt$primary = c.primary</ID>
+    <ID>MaxLineLength:YoyoTheme.kt$secondary = c.accent</ID>
+    <ID>MaxLineLength:YoyoTheme.kt$surfaceContainerLowest = c.surface</ID>
+    <ID>MaxLineLength:YoyoTheme.kt$surfaceVariant = c.surfaceSunken</ID>
+    <ID>MaxLineLength:YoyoTheme.kt$tertiary = c.holiday</ID>
+    <ID>SpreadOperator:Glass.kt$(*(listOf(0f to edge) + stops + listOf(1f to edge)).toTypedArray(), center = c)</ID>
+    <ID>TooManyFunctions:Components.kt$com.yoyo.reminder.core.ui.component.Components.kt</ID>
+    <ID>TooManyFunctions:Glass.kt$com.yoyo.reminder.core.ui.component.Glass.kt</ID>
+    <ID>UnusedPrivateProperty:LiquidGlassBar.kt$val edgeGlow = Brush.verticalGradient(listOf(Color.White.copy(alpha = if (c.isDark) 0.10f else 0.45f), Color.White.copy(alpha = if (c.isDark) 0.04f else 0.20f)))</ID>
+    <ID>UnusedPrivateProperty:LiquidGlassBar.kt$val glowPx = with(density) { 6.dp.toPx() }</ID>
+    <ID>UnusedPrivateProperty:LiquidGlassBar.kt$val rimPx = with(density) { 1.dp.toPx() }</ID>
+    <ID>UnusedPrivateProperty:LiquidGlassBar.kt$val topRim = Brush.verticalGradient(0f to Color.White.copy(alpha = if (c.isDark) 0.30f else 0.85f), 0.6f to Color.White.copy(alpha = 0.08f))</ID>
+  </CurrentIssues>
+</SmellBaseline>

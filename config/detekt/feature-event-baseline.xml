@@ -1,0 +1,215 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BatchScreen.kt$@Composable fun BatchScreen(vm: BatchViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:EventDetailScreen.kt$@Composable fun EventDetailScreen(vm: EventDetailViewModel = hiltViewModel(), onClose: (() -&gt; Unit)? = null)</ID>
+    <ID>CyclomaticComplexMethod:EventDetailScreen.kt$@Composable fun ruleText(e: Event): String</ID>
+    <ID>CyclomaticComplexMethod:EventEditScreen.kt$@Composable fun EventEditScreen(vm: EventEditViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:EventEditScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RepeatSection(f: EventForm, vm: EventEditViewModel)</ID>
+    <ID>CyclomaticComplexMethod:EventForm.kt$EventForm$fun toEvent(base: Event, lunar: LunarOf): Event</ID>
+    <ID>CyclomaticComplexMethod:EventForm.kt$EventForm.Companion$fun from(e: Event, specs: List&lt;ReminderSpec&gt;, tagIds: Set&lt;String&gt;, zone: ZoneId, fallbackDate: LocalDate): EventForm</ID>
+    <ID>CyclomaticComplexMethod:EventForm.kt$EventForm.Companion$private fun fromRrule(form: EventForm, text: String): EventForm</ID>
+    <ID>CyclomaticComplexMethod:QuickCreateSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun QuickCreateSheet(date: LocalDate?, onDismiss: () -&gt; Unit, vm: QuickCreateViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:SearchScreen.kt$@Composable fun SearchScreen(vm: SearchViewModel = hiltViewModel())</ID>
+    <ID>EmptyElseBlock:EventDetailScreen.kt$if (i &gt; 0) YoyoDivider()</ID>
+    <ID>LongMethod:BatchScreen.kt$@Composable fun BatchScreen(vm: BatchViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:EventDetailScreen.kt$@Composable fun EventDetailScreen(vm: EventDetailViewModel = hiltViewModel(), onClose: (() -&gt; Unit)? = null)</ID>
+    <ID>LongMethod:EventEditScreen.kt$@Composable fun EventEditScreen(vm: EventEditViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:EventEditScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun RepeatSection(f: EventForm, vm: EventEditViewModel)</ID>
+    <ID>LongMethod:QuickCreateSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun QuickCreateSheet(date: LocalDate?, onDismiss: () -&gt; Unit, vm: QuickCreateViewModel = hiltViewModel())</ID>
+    <ID>MagicNumber:BatchScreen.kt$10L</ID>
+    <ID>MagicNumber:BatchScreen.kt$24</ID>
+    <ID>MagicNumber:BatchScreen.kt$30L</ID>
+    <ID>MagicNumber:BatchScreen.kt$60L</ID>
+    <ID>MagicNumber:EventEditScreen.kt$10L</ID>
+    <ID>MagicNumber:EventEditScreen.kt$15L</ID>
+    <ID>MagicNumber:EventEditScreen.kt$24</ID>
+    <ID>MagicNumber:EventEditScreen.kt$30L</ID>
+    <ID>MagicNumber:EventEditScreen.kt$5L</ID>
+    <ID>MagicNumber:EventEditScreen.kt$60L</ID>
+    <ID>MagicNumber:EventEditViewModel.kt$EditUiState$9</ID>
+    <ID>MagicNumber:QuickCreateSheet.kt$10L</ID>
+    <ID>MagicNumber:QuickCreateSheet.kt$30L</ID>
+    <ID>MagicNumber:QuickCreateSheet.kt$60L</ID>
+    <ID>MatchingDeclarationName:ListsScreen.kt$ListsViewModel : ViewModel</ID>
+    <ID>MatchingDeclarationName:QuickCreateSheet.kt$QuickCreateViewModel : ViewModel</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchTab.COURSES -&gt; YoyoButton(stringResource(R.string.batch_delete_courses), { vm.deleteSlots(selected); selected = emptySet(); scope.launch { snackbar.showSnackbar(doneMsg) } }, enabled = !none, emphasis = ButtonEmphasis.DANGER)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchTab.COURSES -&gt; d.semesterSlots.mapNotNull { sl -&gt; d.courses.firstOrNull { it.id == sl.courseId }?.let { c -&gt; sl.id to (c.name to "${text.weekday(sl.weekday)} ${sl.startSection}-${sl.endSection} · ${sl.weekPattern}") } }</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchTab.EVENTS -&gt; d.activeEvents.filter { it.status != EventStatus.COMPLETED }.sortedBy { it.title }.map { it.id to (it.title to d.listName(it.listId)) }</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchTab.HOLIDAYS -&gt; YoyoButton(stringResource(R.string.batch_mute), { vm.mute(selected); selected = emptySet(); scope.launch { snackbar.showSnackbar(doneMsg) } }, enabled = !none)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchTab.HOLIDAYS -&gt; s.holidays.filter { it.key !in d.mutedHolidayKeys }.map { it.key to (it.name to text.mdw(it.dateLocal)) }</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchUiState</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchViewModel$.</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchViewModel$events.completeAll(d.activeEvents.filter { it.id in ids }.mapNotNull { agenda.nextOccurrence(d, it, now, zone) })</ID>
+    <ID>MaxLineLength:BatchScreen.kt$BatchViewModel$fun setReminders(ids: Set&lt;String&gt;, offsets: List&lt;Long&gt;, mode: AlertMode)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$Row</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoButton(stringResource(R.string.batch_complete), { vm.complete(selected); selected = emptySet(); scope.launch { snackbar.showSnackbar(doneMsg) } }, enabled = !none)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoButton(stringResource(R.string.batch_move), { pickList = true }, enabled = !none, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoButton(stringResource(R.string.batch_reminders), { pickReminders = true }, enabled = !none, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoButton(stringResource(R.string.batch_select_all), { selected = if (selected.size == rows.size) emptySet() else rows.map { it.first }.toSet() }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoChipFlow { listOf(0L, 10L, 30L, 60L, 60L * 24).forEach { o -&gt; YoyoChip(text.offset(o), o in offsets, { offsets = if (o in offsets) offsets - o else offsets + o }) } }</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoDialog</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoSegmented(listOf(AlertMode.ALARM to stringResource(R.string.ev_alert_alarm), AlertMode.RING to stringResource(R.string.ev_alert_ring), AlertMode.SILENT to stringResource(R.string.ev_alert_silent)), mode, { mode = it })</ID>
+    <ID>MaxLineLength:BatchScreen.kt$YoyoTopBar(stringResource(R.string.batch_title), subtitle = stringResource(R.string.batch_selected, selected.size), onBack = nav::back)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm)</ID>
+    <ID>MaxLineLength:BatchScreen.kt$d.visibleLists.forEach { l -&gt; YoyoListRow(l.name, leading = { com.yoyo.reminder.core.ui.component.ColorDot(Color(l.color), large = true) }, onClick = { vm.moveTo(selected, l.id); pickList = false; selected = emptySet() }) }</ID>
+    <ID>MaxLineLength:BatchScreen.kt$leading = { Checkbox(checked = on, onCheckedChange = { selected = if (on) selected - id else selected + id }) }</ID>
+    <ID>MaxLineLength:BatchScreen.kt$listOf(BatchTab.EVENTS to stringResource(R.string.batch_events), BatchTab.COURSES to stringResource(R.string.batch_courses), BatchTab.HOLIDAYS to stringResource(R.string.batch_holidays))</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$EventDetailViewModel$loading = false</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$EventDetailViewModel$records = alarms.logs.filter { it.sourceType == SourceType.EVENT &amp;&amp; it.sourceId == e.id }.sortedByDescending { it.log.scheduledAt }.take(MAX_RECORDS)</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$EventDetailViewModel$val</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$IconButton</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$RuleKind.LUNAR_YEARLY -&gt; stringResource(R.string.rep_lunar) + (e.lunarAnchor?.let { " " + LunarText.full(it.month, it.day, it.isLeapMonth) } ?: "")</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$YoyoButton(stringResource(R.string.det_postpone), { vm.postpone(o) }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_back), close, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$YoyoButton(stringResource(if (o.done) R.string.det_uncomplete else R.string.det_complete), { vm.toggleDone(o) })</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$YoyoListRow(text.relativeDay(t.toLocalDate(), s.today), subtitle = (if (e.allDay || e.startLocal == null) "" else text.time(t) + " · ") + LunarText.full(l.month, l.day, l.leap))</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$else</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$if (e.ruleKind != RuleKind.NONE) YoyoButton(stringResource(R.string.det_skip), { vm.skip(o) }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$sp.offsetMinutes?.let(text::offset) ?: sp.absoluteAt?.atZone(s.zone)?.toLocalDateTime()?.let { "${text.md(it.toLocalDate())} ${text.time(it)}" }.orEmpty()</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$val start = o?.startLocal ?: e.startLocal ?: e.dueDateLocal?.atStartOfDay() ?: return stringResource(R.string.det_no_time)</ID>
+    <ID>MaxLineLength:EventDetailScreen.kt$}</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Column</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$DateMode.DATE_ONLY to stringResource(R.string.ev_mode_date_only)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$DateMode.TIMED to stringResource(R.string.ev_mode_timed)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$EndKind.UNTIL -&gt; YoyoButton(stringResource(R.string.rep_until, text.ymd(f.until)), { pickUntil = true }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$PRESET_OFFSETS.forEach { o -&gt; YoyoChip(text.offset(o), o in f.offsets, { vm.toggleOffset(o) }, enabled = o in f.offsets || !full) }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$RepeatKind.MONTHLY_LAST to R.string.rep_monthly_last</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$RepeatKind.NONE to R.string.rep_none</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$RepeatKind.WORKDAYS to R.string.rep_workdays</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Row</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Text("${text.relativeDay(t.toLocalDate(), today)} $timeText ${LunarText.full(l.month, l.day, l.leap)}", style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Text(stringResource(R.string.ev_all_day_anchor, text.time(f.date.atTime(s.allDayAnchor))), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Text(stringResource(R.string.ev_lunar, lunar), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Text(stringResource(R.string.rep_end), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary, modifier = Modifier.padding(top = YoyoTheme.spacing.s))</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$Text(stringResource(R.string.rep_leap_title), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoButton("${text.ymd(f.date)} ${text.weekday(f.date.dayOfWeek)}", { pickDate = true }, variant = ButtonVariant.OUTLINED, icon = Icons.Outlined.CalendarToday)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoButton(f.endTime?.let { stringResource(R.string.ev_end_time, text.time(f.date.atTime(it))) } ?: stringResource(R.string.ev_no_end), { pickTime = "end" }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoButton(stringResource(R.string.ev_delete), { confirmDelete = true }, variant = ButtonVariant.TEXT, emphasis = ButtonEmphasis.DANGER)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoButton(stringResource(R.string.ev_save), { if (s.asksScope) askScope = true else vm.save() }, enabled = s.canSave, loading = s.saving, modifier = Modifier.padding(end = YoyoTheme.spacing.s))</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoButton(stringResource(label), { askScope = false; vm.save(scope) }, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoChipFlow { kinds.forEach { (k, label) -&gt; YoyoChip(stringResource(label), f.repeat == k, { vm.update { it.copy(repeat = k) } }) } }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoDialog</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$YoyoTextField(f.note, { v -&gt; vm.update { it.copy(note = v) } }, stringResource(R.string.ev_note_label), singleLine = false, minLines = 2, isError = !s.noteCheck.ok)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$absoluteDate = dateState.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: f.date</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$appScope.launch { if (snackbar.undoBar(msgDeleted.replace("%s", e.title), undoLabel) &amp;&amp; !vm.undo(e.undo)) snackbar.showSnackbar(msgExpired) }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$confirmEnabled = name.isNotBlank()</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_delete)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$f.absolutes.forEach { a -&gt; YoyoChip(stringResource(R.string.ev_reminder_at, text.md(a.toLocalDate()), text.time(a)), true, { vm.removeAbsolute(a) }) }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$f.count.toString()</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$f.interval.toString()</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$f.offsets.filter { it !in PRESET_OFFSETS }.forEach { o -&gt; YoyoChip(text.offset(o), true, { vm.toggleOffset(o) }) }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$f.title</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$if</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$if (f.endTime != null) YoyoButton(stringResource(R.string.ev_no_end), { vm.update { it.copy(endTime = null) } }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$if (f.mode == DateMode.TIMED) YoyoButton(text.time(f.date.atTime(f.time)), { pickTime = "start" }, variant = ButtonVariant.OUTLINED, icon = Icons.Outlined.AccessTime)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$if (s.draftRestored) Text(stringResource(R.string.ev_draft_restored), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$if (s.skippedLunarYears.isNotEmpty()) Text(stringResource(R.string.ev_preview_skipped, s.skippedLunarYears.joinToString("、")), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$if (snackbar.showSnackbar(msgExact, actionLabel = grantLabel) == androidx.compose.material3.SnackbarResult.ActionPerformed) SystemSettings.exactAlarm(context)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$listOf(AlertMode.ALARM to stringResource(R.string.ev_alert_alarm), AlertMode.RING to stringResource(R.string.ev_alert_ring), AlertMode.SILENT to stringResource(R.string.ev_alert_silent))</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$listOf(EditScope.THIS_ONLY to R.string.scope_this, EditScope.THIS_AND_FOLLOWING to R.string.scope_following, EditScope.WHOLE_SERIES to R.string.scope_all)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$listOf(EndKind.NEVER to stringResource(R.string.rep_end_never), EndKind.COUNT to stringResource(R.string.rep_end_count), EndKind.UNTIL to stringResource(R.string.rep_end_until))</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$listOf(LeapPolicy.SKIP to stringResource(R.string.rep_leap_skip), LeapPolicy.FALLBACK_TO_NORMAL to stringResource(R.string.rep_leap_fallback))</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$r.getOrThrow().isEmpty() -&gt; Text(stringResource(R.string.ev_preview_none), color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$r.isFailure -&gt; Text(stringResource(R.string.ev_preview_invalid, r.exceptionOrNull()?.message.orEmpty()), color = YoyoTheme.colors.danger, style = YoyoTheme.type.caption)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$s.lists.forEach { l -&gt; YoyoChip(l.name, f.listId == l.id, { vm.update { it.copy(listId = l.id) } }, dot = Color(l.color)) }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$s.tags.forEach { t -&gt; YoyoChip(t.name, t.id in f.tagIds, { vm.update { it.copy(tagIds = if (t.id in it.tagIds) it.tagIds - t.id else it.tagIds + t.id) } }, dot = Color(t.color)) }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$state.selectedDateMillis?.let { ms -&gt; vm.update { it.copy(date = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()) } }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$state.selectedDateMillis?.let { ms -&gt; vm.update { it.copy(until = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()) } }</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$stringResource(R.string.ev_reminder_custom)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$stringResource(R.string.ev_tag_new)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$stringResource(R.string.rep_count)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$stringResource(R.string.rep_interval)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$stringResource(when (f.alertMode) { AlertMode.ALARM -&gt; R.string.ev_alert_alarm_desc; AlertMode.RING -&gt; R.string.ev_alert_ring_desc; AlertMode.SILENT -&gt; R.string.ev_alert_silent_desc })</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$style = YoyoTheme.type.caption</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$supporting = if (tc.remaining &lt; 0) stringResource(R.string.ev_title_over, -tc.remaining) else stringResource(R.string.ev_title_count, tc.length, LimitedField.EVENT_TITLE.max)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$val dateState = rememberDatePickerState(initialSelectedDateMillis = f.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$val prompts = PermissionPlanner.promptsFor(PermissionTrigger.SAVE_TIMED_REMINDER, Build.VERSION.SDK_INT, health.granted())</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$val rruleBased = f.repeat in setOf(RepeatKind.DAILY, RepeatKind.EVERY_N_DAYS, RepeatKind.WEEKLY, RepeatKind.MONTHLY_DAY, RepeatKind.MONTHLY_LAST, RepeatKind.YEARLY)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$val state = rememberDatePickerState(initialSelectedDateMillis = f.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$val state = rememberDatePickerState(initialSelectedDateMillis = f.until.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$val timeText = if (f != null &amp;&amp; f.mode == DateMode.TIMED) text.time(t) else stringResource(R.string.ev_mode_all_day)</ID>
+    <ID>MaxLineLength:EventEditScreen.kt$}</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EditEvent$Saved : EditEvent</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$.</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$EventForm.from(e, d.specsOf(e.id), d.eventTags.filter { it.eventId == e.id }.map { it.tagId }.toSet(), zone, today)</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$LunarYearlyRule(IcuLunarCalendar).occurrences(today.year, LUNAR_PREVIEW_YEARS, LunarDate(a.month, a.day, true), a.leapPolicy).second</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$_events.send(EditEvent.Saved(event.title, s.isNew, undo, needsExactAlarm = timed &amp;&amp; f.alertMode == AlertMode.ALARM, asksNotifications = timed))</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$fun addAbsolute(at: LocalDateTime)</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$lists = d.visibleLists</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$loading = false</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$val base = s.original ?: actions.newDraft(d.namespace, f.date, repo.time.now().atZone(zone).toLocalDateTime()).copy(id = f.id)</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$val base = s.original ?: actions.newDraft(repo.namespace, f.date, repo.time.now().atZone(zone).toLocalDateTime()).copy(id = f.id)</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$val form = drafts.load(d.namespace, DraftStore.FORM_EVENT_EDIT)?.let(EventForm::fromJson)?.takeIf { it.id == base.id &amp;&amp; it != base }</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$val quick = if (existing == null) drafts.load(d.namespace, DraftStore.FORM_QUICK_CREATE)?.let(EventForm::fromJson) else null</ID>
+    <ID>MaxLineLength:EventEditViewModel.kt$EventEditViewModel$val undo = if (s.asksScope) actions.saveOccurrence(s.original!!, s.occurrence!!, event, reminders, scope, f.tagIds) else actions.save(event, reminders, f.tagIds)</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm$.</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm$endLocal = if (mode == DateMode.TIMED) endTime?.let { e -&gt; date.atTime(e).let { if (e.isBefore(time)) it.plusDays(1) else it } } else null</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$end = EndKind.valueOf(o.optString("end", EndKind.NEVER.name))</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$fun</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$fun arr(k: String)</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$id = o.getString("id")</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$leapPolicy = LeapPolicy.valueOf(o.optString("leap", LeapPolicy.SKIP.name))</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$mode = DateMode.valueOf(o.getString("mode"))</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$offsets = specs.mapNotNull { it.offsetMinutes }</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$r.freq == Freq.MONTHLY &amp;&amp; r.interval == 1 &amp;&amp; r.byDay.isEmpty() &amp;&amp; (r.byMonthDay.isEmpty() || r.byMonthDay == listOf(form.date.dayOfMonth)) -&gt; RepeatKind.MONTHLY_DAY</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$r.freq == Freq.MONTHLY &amp;&amp; r.interval == 1 &amp;&amp; r.byMonthDay == listOf(-1) &amp;&amp; r.byDay.isEmpty() -&gt; RepeatKind.MONTHLY_LAST</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$r.freq == Freq.YEARLY &amp;&amp; r.interval == 1 &amp;&amp; r.byDay.isEmpty() &amp;&amp; r.byMonthDay.isEmpty() -&gt; RepeatKind.YEARLY</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$repeat = RepeatKind.valueOf(o.getString("repeat"))</ID>
+    <ID>MaxLineLength:EventForm.kt$EventForm.Companion$val r = runCatching { RRuleParser.parse(text) }.getOrNull() ?: return form.copy(repeat = RepeatKind.CUSTOM, customRrule = text)</ID>
+    <ID>MaxLineLength:EventForm.kt$RepeatKind$enum</ID>
+    <ID>MaxLineLength:EventFormDraftTest.kt$EventFormDraftTest$id = "e1"</ID>
+    <ID>MaxLineLength:EventFormDraftTest.kt$EventFormDraftTest$leapPolicy = LeapPolicy.FALLBACK_TO_NORMAL</ID>
+    <ID>MaxLineLength:EventFormDraftTest.kt$EventFormDraftTest$weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$@ValueSource(strings = ["FREQ=DAILY", "FREQ=DAILY;INTERVAL=4", "FREQ=WEEKLY;BYDAY=TU,TH", "FREQ=MONTHLY;BYMONTHDAY=-1", "FREQ=YEARLY;COUNT=3", "FREQ=WEEKLY;BYDAY=FR;UNTIL=20270101"])</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$ReminderSpec("s1", "ns", SourceType.EVENT, "e", offsetMinutes = 15, alertMode = AlertMode.SILENT, createdAt = now, updatedAt = now)</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$ReminderSpec("s2", "ns", SourceType.EVENT, "e", absoluteAt = Instant.parse("2026-11-22T12:00:00Z"), alertMode = AlertMode.SILENT, createdAt = now, updatedAt = now)</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$assertEquals("FREQ=DAILY;UNTIL=20261231", form().copy(repeat = RepeatKind.DAILY, end = EndKind.UNTIL, until = LocalDate.of(2026, 12, 31)).rrule())</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$assertEquals("FREQ=WEEKLY;BYDAY=TU,TH", form().copy(repeat = RepeatKind.WEEKLY, weekdays = setOf(DayOfWeek.THURSDAY, DayOfWeek.TUESDAY)).rrule())</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$assertEquals("FREQ=YEARLY;COUNT=5", form().copy(repeat = RepeatKind.YEARLY, end = EndKind.COUNT, count = 5).rrule())</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$assertEquals(RuleKind.LAST_WORKDAY_OF_MONTH, form().copy(repeat = RepeatKind.LAST_WORKDAY).toEvent(base, noLunar).ruleKind)</ID>
+    <ID>MaxLineLength:EventFormTest.kt$EventFormTest$val r = form().copy(offsets = listOf(0, 60), absolutes = listOf(at), alertMode = AlertMode.ALARM).reminders(zone)</ID>
+    <ID>MaxLineLength:ListsScreen.kt$IconButton(onClick = { adding = true }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.lists_new)) }</ID>
+    <ID>MaxLineLength:ListsScreen.kt$arguments = listOf("id", "date", "occ").map { n -&gt; navArgument(n) { type = NavType.StringType; nullable = true; defaultValue = null } }</ID>
+    <ID>MaxLineLength:ListsScreen.kt$arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("occ") { type = NavType.StringType; nullable = true; defaultValue = null })</ID>
+    <ID>MaxLineLength:ListsScreen.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm)</ID>
+    <ID>MaxLineLength:ListsScreen.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_delete)</ID>
+    <ID>MaxLineLength:ListsScreen.kt$l.name</ID>
+    <ID>MaxLineLength:ListsScreen.kt$onConfirm = { vm.add(name, ColorToken.PALETTE[data.lists.size % ColorToken.PALETTE.size].toArgb()); name = ""; adding = false }</ID>
+    <ID>MaxLineLength:ListsScreen.kt$stringResource(R.string.lists_delete_title, preview.listName)</ID>
+    <ID>MaxLineLength:ListsScreen.kt$trailing = if (l.type == ListType.NORMAL) ({ IconButton(onClick = { confirm = l.id }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(com.yoyo.reminder.core.ui.R.string.ui_delete)) } }) else null</ID>
+    <ID>MaxLineLength:ListsScreen.kt$vm.delete(pendingDelete.id)?.let { del -&gt; scope.launch { if (snackbar.undoBar(deletedMsg.replace("%s", preview.listName), undoLabel)) vm.undo(del) } }</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$PermissionPlanner.POST_NOTIFICATIONS in PermissionPlanner.promptsFor(PermissionTrigger.SAVE_TIMED_REMINDER, Build.VERSION.SDK_INT, granted)</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$QuickCreateViewModel$val base = actions.newDraft(repo.namespace, f.date, repo.time.now().atZone(repo.time.zone()).toLocalDateTime()).copy(id = f.id)</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$Row</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$Text(stringResource(R.string.quick_title), style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$YoyoButton(stringResource(R.string.quick_more), { vm.expand { d -&gt; onDismiss(); nav.open(Routes.eventEdit(null, d)) } }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), { vm.update { it.copy(time = LocalTime.of(state.hour, state.minute)) }; pickTime = false }, Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$YoyoChip(stringResource(R.string.quick_no_date), form.mode == DateMode.NONE, { vm.update { it.copy(mode = DateMode.NONE) } })</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$YoyoChip(stringResource(R.string.quick_today), form.mode != DateMode.NONE &amp;&amp; form.date == vm.today, { vm.update { it.copy(mode = DateMode.TIMED, date = vm.today) } })</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$YoyoChip(stringResource(R.string.quick_tomorrow), form.mode != DateMode.NONE &amp;&amp; form.date == vm.today.plusDays(1), { vm.update { it.copy(mode = DateMode.TIMED, date = vm.today.plusDays(1)) } })</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_close)</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$if (form.mode == DateMode.TIMED) YoyoChip(text.time(form.date.atTime(form.time)), false, { pickTime = true }, icon = Icons.Outlined.AccessTime)</ID>
+    <ID>MaxLineLength:QuickCreateSheet.kt$listOf(0L, 10L, 30L, 60L).forEach { o -&gt; YoyoChip(text.offset(o), form.offsets == listOf(o), { vm.update { it.copy(offsets = listOf(o)) } }) }</ID>
+    <ID>MaxLineLength:SearchScreen.kt$SearchViewModel$val next = hits.filterIsInstance&lt;Search.Hit.EventHit&gt;().take(MAX_NEXT).mapNotNull { h -&gt; agenda.nextOccurrence(d, h.event, now, zone)?.let { h.event.id to it.startLocal } }.toMap()</ID>
+    <ID>MaxLineLength:SearchScreen.kt$YoyoButton(stringResource(R.string.search_clear), { vm.setFilters(Search.Filters()); vm.setQuery("") }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:SearchScreen.kt$YoyoChip(stringResource(R.string.search_courses), s.filters.includeCourses, { vm.setFilters(s.filters.copy(includeCourses = !s.filters.includeCourses)) })</ID>
+    <ID>MaxLineLength:SearchScreen.kt$YoyoChip(stringResource(R.string.search_include_done), s.filters.includeCompleted, { vm.setFilters(s.filters.copy(includeCompleted = !s.filters.includeCompleted)) })</ID>
+    <ID>MaxLineLength:SearchScreen.kt$YoyoTopBar(stringResource(R.string.search_hint), subtitle = stringResource(R.string.search_saved_local), onBack = nav::back)</ID>
+    <ID>MaxLineLength:SearchScreen.kt$color = Color(s.data?.listColor(e.listId) ?: 0)</ID>
+    <ID>MaxLineLength:SearchScreen.kt$d?.tags?.forEach { t -&gt; YoyoChip("#${t.name}", s.filters.tagId == t.id, { vm.setFilters(s.filters.copy(tagId = if (s.filters.tagId == t.id) null else t.id)) }) }</ID>
+    <ID>MaxLineLength:SearchScreen.kt$d?.visibleLists?.forEach { l -&gt; YoyoChip(l.name, s.filters.listId == l.id, { vm.setFilters(s.filters.copy(listId = if (s.filters.listId == l.id) null else l.id)) }, dot = Color(l.color)) }</ID>
+    <ID>MaxLineLength:SearchScreen.kt$leading = next?.let { text.md(it.toLocalDate()) } ?: "—"</ID>
+    <ID>MaxLineLength:SearchScreen.kt$s.hits.isEmpty()</ID>
+    <ID>MaxLineLength:SearchScreen.kt$s.query.isBlank() &amp;&amp; s.filters.listId == null &amp;&amp; s.filters.tagId == null -&gt; YoyoEmptyState(stringResource(R.string.search_empty_query), icon = Icons.Outlined.Search)</ID>
+    <ID>MaxLineLength:SearchScreen.kt$title = c.name</ID>
+    <ID>MaxLineLength:SearchScreen.kt$title = e.title</ID>
+    <ID>ReturnCount:EventForm.kt$EventForm$fun rrule(): String?</ID>
+    <ID>ReturnCount:EventForm.kt$EventForm.Companion$private fun fromRrule(form: EventForm, text: String): EventForm</ID>
+    <ID>ReturnCount:QuickCreateSheet.kt$QuickCreateViewModel$fun save(): Pair&lt;com.yoyo.reminder.core.data.actions.Undo, String&gt;?</ID>
+    <ID>SwallowedException:EventEditViewModel.kt$EventEditViewModel$e: IllegalArgumentException</ID>
+    <ID>TooManyFunctions:EventEditViewModel.kt$EventEditViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -23,6 +23,7 @@
     <string name="today_source_event">事件</string>
     <string name="today_source_course">课程</string>
     <string name="today_source_holiday">节日</string>
+    <string name="today_source_cancelled">停课</string>
     <string name="today_course_cancelled">停课</string>
 
     <string name="today_stat_todo">待办</string>

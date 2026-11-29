@@ -1,0 +1,8 @@
+# detekt (W9-01a gates), on top of the default config. Compose functions are PascalCase by convention.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+style:
+  # Same limit as ktlint's ktlint_official code style (140); the two tools must not disagree.
+  MaxLineLength:
+    maxLineLength: 140

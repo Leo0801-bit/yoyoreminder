@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.calendar
 
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -55,7 +56,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.yoyo.reminder.core.data.agenda.AgendaEntry
 import com.yoyo.reminder.core.data.agenda.EventOccurrence
 import com.yoyo.reminder.core.domain.workday.DayKind
@@ -323,5 +323,5 @@ private fun RescheduleDialog(occ: EventOccurrence, onDismiss: () -> Unit, onPick
 }
 
 fun NavGraphBuilder.calendarGraph() {
-    composable(Routes.CALENDAR) { CalendarScreen() }
+    yoyoComposable(Routes.CALENDAR) { CalendarScreen() }
 }

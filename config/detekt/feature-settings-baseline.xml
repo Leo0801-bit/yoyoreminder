@@ -1,0 +1,115 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DataScreens.kt$@Composable fun BackupScreen(vm: BackupViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:HealthScreens.kt$@Composable fun PermissionScreen(vm: SettingsViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:HealthScreens.kt$@Composable fun SelfCheckScreen(vm: SettingsViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:DataScreens.kt$@Composable fun BackupScreen(vm: BackupViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:HealthScreens.kt$@Composable fun SelfCheckScreen(vm: SettingsViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:SettingsScreens.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen(vm: SettingsViewModel = hiltViewModel())</ID>
+    <ID>MagicNumber:HealthScreens.kt$3</ID>
+    <ID>MagicNumber:HealthScreens.kt$4</ID>
+    <ID>MagicNumber:SettingsScreens.kt$3</ID>
+    <ID>MaxLineLength:DataScreens.kt$BackupViewModel$class</ID>
+    <ID>MaxLineLength:DataScreens.kt$BackupViewModel$suspend fun restore(bytes: ByteArray, password: CharArray, mode: RestoreMode)</ID>
+    <ID>MaxLineLength:DataScreens.kt$Column</ID>
+    <ID>MaxLineLength:DataScreens.kt$FeedbackViewModel$mapOf("notifications" to health.notifications, "exactAlarm" to health.exactAlarm, "fullScreen" to health.fullScreen, "battery" to health.batteryUnrestricted)</ID>
+    <ID>MaxLineLength:DataScreens.kt$FeedbackViewModel$suspend</ID>
+    <ID>MaxLineLength:DataScreens.kt$FeedbackViewModel$val secrets = d.activeEvents.flatMap { listOf(it.title, it.note) } + d.courses.flatMap { listOf(it.name, it.location, it.teacher) }</ID>
+    <ID>MaxLineLength:DataScreens.kt$Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(YoyoTheme.spacing.l)); Text(t, style = YoyoTheme.type.body) }</ID>
+    <ID>MaxLineLength:DataScreens.kt$Text("sdk=${p.sdkInt} · ${p.oemCategory} · ${p.appVersion}", style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:DataScreens.kt$Text(stringResource(R.string.bk_password_hint, BackupCodec.MIN_PASSWORD_LENGTH), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:DataScreens.kt$Text(stringResource(R.string.bk_sensitive), Modifier.padding(top = YoyoTheme.spacing.m), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:DataScreens.kt$Text(stringResource(R.string.bk_summary, s.created, s.schema, s.counts), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:DataScreens.kt$Text(stringResource(R.string.fb_scope), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:DataScreens.kt$Text(stringResource(label), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoButton(stringResource(R.string.fb_build), { scope.launch { pkg = vm.build(desc, typeLabel, PlatformHealth.read(context, null), version) } }, Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoChipFlow { listOf(R.string.fb_type_missed, R.string.fb_type_late, R.string.fb_type_data, R.string.fb_type_other).forEach { t -&gt; YoyoChip(stringResource(t), type == t, { type = t }) } }</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoDialog</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoNavRow(stringResource(R.string.bk_export), subtitle = stringResource(R.string.bk_export_desc), icon = Icons.Outlined.Backup) { step = BackupStep.Password }</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoNavRow(stringResource(R.string.bk_ics), subtitle = stringResource(R.string.bk_ics_desc), icon = Icons.Outlined.Event) { step = BackupStep.Ics(vm.ics()) }</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoNavRow(stringResource(R.string.bk_restore), subtitle = stringResource(R.string.bk_restore_desc), icon = Icons.Outlined.Restore) { open.launch(arrayOf("*/*")) }</ID>
+    <ID>MaxLineLength:DataScreens.kt$YoyoTextField(again, { again = it }, stringResource(R.string.bk_password_again), password = true, isError = again.isNotEmpty() &amp;&amp; again != pw)</ID>
+    <ID>MaxLineLength:DataScreens.kt$confirmEnabled = pw.length &gt;= BackupCodec.MIN_PASSWORD_LENGTH &amp;&amp; pw == again</ID>
+    <ID>MaxLineLength:DataScreens.kt$confirmText = stringResource(if (mode == RestoreMode.REPLACE &amp;&amp; confirmReplace) R.string.bk_confirm_replace else R.string.bk_continue)</ID>
+    <ID>MaxLineLength:DataScreens.kt$context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), null))</ID>
+    <ID>MaxLineLength:DataScreens.kt$if (mode == RestoreMode.REPLACE &amp;&amp; confirmReplace) Text(stringResource(R.string.bk_replace_confirm), style = YoyoTheme.type.caption, color = YoyoTheme.colors.danger)</ID>
+    <ID>MaxLineLength:DataScreens.kt$is BackupStep.Message -&gt; YoyoDialog(s.text, onDismiss = { step = null }, confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_close), onConfirm = { step = null })</ID>
+    <ID>MaxLineLength:DataScreens.kt$listOf(RestoreMode.MERGE to R.string.bk_merge, RestoreMode.REPLACE to R.string.bk_replace)</ID>
+    <ID>MaxLineLength:DataScreens.kt$restoreError?.let { e -&gt; YoyoDialog(stringResource(R.string.bk_failed, backupError(e)), onDismiss = { restoreError = null }, confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_close), onConfirm = { restoreError = null }) }</ID>
+    <ID>MaxLineLength:DataScreens.kt$step = BackupStep.Restore(bytes, s.createdAt.atZone(vm.zone).toLocalDate().toString(), s.schemaVersion, counts)</ID>
+    <ID>MaxLineLength:DataScreens.kt$stringResource(R.string.bk_ics)</ID>
+    <ID>MaxLineLength:DataScreens.kt$stringResource(R.string.bk_password)</ID>
+    <ID>MaxLineLength:DataScreens.kt$stringResource(R.string.bk_restore)</ID>
+    <ID>MaxLineLength:DataScreens.kt$stringResource(R.string.fb_preview)</ID>
+    <ID>MaxLineLength:DataScreens.kt$val</ID>
+    <ID>MaxLineLength:DataScreens.kt$val body = (listOf(header.replace("%1", shared.from.toString()).replace("%2", shared.to.toString()), "sdk=${shared.sdkInt} oem=${shared.oemCategory} app=${shared.appVersion}", "permissions=${shared.permissions}") + shared.lines).joinToString("\n")</ID>
+    <ID>MaxLineLength:DataScreens.kt$val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: return@launch</ID>
+    <ID>MaxLineLength:DataScreens.kt$val skipped = if (r.skippedUnsupportedRule.isEmpty()) "" else stringResource(R.string.bk_ics_skipped, r.skippedUnsupportedRule.joinToString("、"))</ID>
+    <ID>MaxLineLength:DataScreens.kt$val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }</ID>
+    <ID>MaxLineLength:DataScreens.kt${ e -&gt; if (e is BackupException) context.getString(R.string.bk_err_password) else context.getString(R.string.bk_failed, e.message.orEmpty()) }</ID>
+    <ID>MaxLineLength:DataScreens.kt${ res -&gt; if (res.replaced) context.getString(R.string.bk_replace_done, res.added) else context.getString(R.string.bk_restore_done, res.added, res.unchanged, res.conflictsKeptBoth) }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$Column</ID>
+    <ID>MaxLineLength:HealthScreens.kt$Modifier.padding(YoyoTheme.spacing.l)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$Text(stringResource(R.string.oem_current, "${Build.MANUFACTURER} ${Build.MODEL}"), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$Text(stringResource(R.string.oem_recheck), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$Text(stringResource(R.string.pg_manual, stringResource(manual)), Modifier.padding(horizontal = YoyoTheme.spacing.l), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$YoyoButton(stringResource(label), { vm.test(m); scope.launch { snackbar.showSnackbar(scheduled) } }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$YoyoCard { report.failReasons.forEach { (r, n) -&gt; YoyoListRow(stringResource(R.string.sc_reason_line, reasonLabel(r), n)) } }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$YoyoCard(emphasis = CardEmphasis.DANGER) { YoyoListRow(stringResource(R.string.rc_save_failed), trailing = { YoyoButton(stringResource(R.string.rc_retry_save), vm::retrySave, variant = ButtonVariant.TEXT) }) }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$YoyoCard(emphasis = CardEmphasis.WARNING) { YoyoListRow(stringResource(R.string.rc_permission_lost, names), trailing = { YoyoButton(stringResource(R.string.rc_fix), { nav.open(Routes.PERMISSIONS) }, variant = ButtonVariant.TEXT) }) }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$YoyoListRow(healthLabel(h.item), subtitle = stringResource(desc), trailing = { if (h.ok == true) YoyoBadge(stringResource(R.string.pg_done), BadgeTone.PRIMARY) })</ID>
+    <ID>MaxLineLength:HealthScreens.kt$YoyoListRow(m.title.ifBlank { stringResource(R.string.sc_missed_untitled) }, subtitle = "${text.mdw(at.toLocalDate())} ${text.time(at)} · ${tierLabel(m.log.scheduleTier)} · $reason")</ID>
+    <ID>MaxLineLength:HealthScreens.kt$if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.TIRAMISU) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) else SystemSettings.notifications(context)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$if (dbOk == true &amp;&amp; save != SaveState.SAVE_FAILED &amp;&amp; lost.isEmpty()) YoyoCard(emphasis = CardEmphasis.HIGHLIGHT) { YoyoListRow(stringResource(R.string.rc_none)) }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$listOf(AlertMode.RING to R.string.mode_ring, AlertMode.ALARM to R.string.mode_alarm, AlertMode.SILENT to R.string.mode_silent)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$listOf(am.getStreamVolume(AudioManager.STREAM_ALARM), am.getStreamMaxVolume(AudioManager.STREAM_ALARM), am.getStreamVolume(AudioManager.STREAM_NOTIFICATION), am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION), am.ringerMode)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$private</ID>
+    <ID>MaxLineLength:HealthScreens.kt$stringResource(when (dbOk) { null -&gt; R.string.rc_checking; true -&gt; R.string.rc_db_ok; false -&gt; R.string.rc_db_bad })</ID>
+    <ID>MaxLineLength:HealthScreens.kt$subtitle = if (volumes[0] == 0 || volumes[2] == 0) stringResource(R.string.sc_volume_zero) else null</ID>
+    <ID>MaxLineLength:HealthScreens.kt$subtitle = stringResource(R.string.sc_rate, st.planned, st.delivered, st.rate?.let(::percent) ?: stringResource(R.string.sc_insufficient))</ID>
+    <ID>MaxLineLength:HealthScreens.kt$trailing = if (dbOk == false) ({ YoyoButton(stringResource(R.string.rc_backup_first), { nav.open(Routes.BACKUP) }, variant = ButtonVariant.TEXT) }) else null</ID>
+    <ID>MaxLineLength:HealthScreens.kt$trailing = { YoyoBadge(stringResource(R.string.sc_target, percent(TierStats.target(t))), if (st.meetsTarget() == false) BadgeTone.DANGER else BadgeTone.NEUTRAL) }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$val missed = alarms.logs.filter { MissedDetector.isMissed(it.log, vm.now) }.sortedByDescending { it.log.scheduledAt }</ID>
+    <ID>MaxLineLength:HealthScreens.kt$val reason = if (m.log.firedAt != null &amp;&amp; m.log.failReason == null) stringResource(R.string.reason_unhandled) else reasonLabel(m.log.failReason ?: FailReason.UNKNOWN)</ID>
+    <ID>MaxLineLength:HealthScreens.kt$val ringer = stringResource(when (volumes[4]) { AudioManager.RINGER_MODE_NORMAL -&gt; R.string.sc_ringer_normal; AudioManager.RINGER_MODE_VIBRATE -&gt; R.string.sc_ringer_vibrate; else -&gt; R.string.sc_ringer_silent })</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$!h.readable -&gt; YoyoButton(stringResource(R.string.health_manual), { nav.open(Routes.OEM_GUIDE) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$Column</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$SnoozePolicy.allowedMinutes.sorted().forEach { m -&gt; YoyoChip(stringResource(R.string.sn_minutes, m.toInt()), p.defaultSnoozeMinutes == m, { vm.setSnooze(m) }) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$Text(stringResource(R.string.ab_sdk_none), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$Text(stringResource(R.string.privacy_policy_text), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$Text(stringResource(R.string.pv_body), style = YoyoTheme.type.body, color = YoyoTheme.colors.textSecondary, modifier = Modifier.padding(vertical = YoyoTheme.spacing.m))</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$Text(stringResource(R.string.pv_title), style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary, modifier = Modifier.padding(top = YoyoTheme.spacing.xl))</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$Text(stringResource(R.string.wg_hint), Modifier.padding(top = YoyoTheme.spacing.l), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoButton(stringResource(R.string.pv_exit), { (context as? Activity)?.finish() }, Modifier.fillMaxWidth(), variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoButton(stringResource(R.string.pv_local), { vm.localBasicMode(); onAccepted() }, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), { vm.setAllDayAnchor(LocalTime.of(state.hour, state.minute)); pickAnchor = false }, Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoCard { Text(stringResource(R.string.privacy_policy_text), Modifier.padding(YoyoTheme.spacing.l), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoCard { YoyoEntryRow(stringResource(R.string.ap_preview_title), stringResource(R.string.ap_preview_sub), "18:00", YoyoTheme.colors.primary, onToggle = {}) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoCard { YoyoSwitchRow(stringResource(R.string.ap_glass), GlassSwitch.localEnabled, { GlassSwitch.localEnabled = it }, subtitle = stringResource(R.string.ap_glass_desc)) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoCard { YoyoSwitchRow(stringResource(R.string.ap_motion), p.reduceMotion, { vm.setReduceMotion(it) }, subtitle = stringResource(R.string.ap_motion_desc)) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoChip(stringResource(R.string.wg_all), p.widgetListId == null, { vm.setWidget(null, p.widgetDensity) })</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoListRow(if (bad.isEmpty()) stringResource(R.string.set_health_ok) else stringResource(R.string.set_health_issues, bad.size))</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoListRow(stringResource(R.string.health_channels_off, health.disabledChannels.joinToString("、")), onClick = { SystemSettings.notifications(context) })</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoListRow(stringResource(R.string.set_all_day_anchor), trailing = { YoyoButton(text.time(vm.today.atTime(p.allDayAnchor)), { pickAnchor = true }, variant = ButtonVariant.TEXT) })</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_appearance), icon = Icons.Outlined.Palette) { nav.open(Routes.APPEARANCE) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_feedback), icon = Icons.Outlined.BugReport) { nav.open(Routes.FEEDBACK) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_holidays), icon = Icons.Outlined.Celebration) { nav.open(Routes.HOLIDAYS) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_oem), icon = Icons.Outlined.BatteryAlert) { nav.open(Routes.OEM_GUIDE) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_permissions), icon = Icons.Outlined.Security) { nav.open(Routes.PERMISSIONS) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_selfcheck), icon = Icons.Outlined.Insights) { nav.open(Routes.SELF_CHECK) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_semesters), icon = Icons.Outlined.School) { nav.open(Routes.SEMESTERS) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_snooze), icon = Icons.Outlined.Snooze) { nav.open(Routes.SNOOZE_INFO) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoNavRow(stringResource(R.string.set_widget), icon = Icons.Outlined.Widgets) { nav.open(Routes.WIDGET_CONFIG) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoSegmented(listOf(ThemePref.SYSTEM to stringResource(R.string.ap_system), ThemePref.LIGHT to stringResource(R.string.ap_light), ThemePref.DARK to stringResource(R.string.ap_dark)), p.theme, { vm.setTheme(it) })</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoSegmented(listOf(WidgetDensity.COMFORTABLE to stringResource(R.string.wg_comfortable), WidgetDensity.COMPACT to stringResource(R.string.wg_compact)), p.widgetDensity, { vm.setWidget(p.widgetListId, it) })</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoSwitchRow(stringResource(R.string.set_alarm_loud), p.alarmIgnoresSilent, { vm.setAlarmLoud(it) }, subtitle = stringResource(R.string.set_alarm_loud_desc))</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$YoyoSwitchRow(stringResource(R.string.set_lock_details), p.lockScreenDetails, { vm.setLockDetails(it) }, subtitle = stringResource(R.string.set_lock_details_desc))</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("version", "$version ($code)"))</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$d?.visibleLists?.forEach { l -&gt; YoyoChip(l.name, p.widgetListId == l.id, { vm.setWidget(l.id, p.widgetDensity) }, dot = Color(l.color)) }</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$else -&gt; YoyoButton(stringResource(R.string.health_fix), { nav.open(Routes.PERMISSIONS) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SettingsScreens.kt$listOf(R.string.sn_rule_1, R.string.sn_rule_2, R.string.sn_rule_3).forEach { YoyoListRow(stringResource(it)) }</ID>
+    <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

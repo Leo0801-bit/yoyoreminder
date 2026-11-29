@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 教务导课 / AI 识别: the in-app browser loads the school's 教务 site and AI recognition calls the user's AI service. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

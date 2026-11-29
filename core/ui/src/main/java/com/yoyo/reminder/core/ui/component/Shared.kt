@@ -116,7 +116,13 @@ fun YoyoEntryRow(
                 )
                 if (source != null && sourceLabel != null) {
                     Spacer(Modifier.width(YoyoTheme.spacing.s))
-                    YoyoBadge(sourceLabel, when (source) { SourceMark.EVENT -> BadgeTone.PRIMARY; SourceMark.COURSE -> BadgeTone.WARNING; SourceMark.HOLIDAY -> BadgeTone.HOLIDAY })
+                    // W9-01c: type label capsule; a cancelled course reads as a neutral grey 停课 capsule.
+                    val tone = when (source) {
+                        SourceMark.EVENT -> BadgeTone.PRIMARY
+                        SourceMark.COURSE -> if (muted) BadgeTone.NEUTRAL else BadgeTone.WARNING
+                        SourceMark.HOLIDAY -> BadgeTone.HOLIDAY
+                    }
+                    YoyoCapsule(CapsuleSize.SMALL, tone = tone) { Text(sourceLabel, maxLines = 1) }
                 }
             }
             if (subtitle.isNotBlank()) Text(subtitle, style = YoyoTheme.type.caption, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -135,11 +141,9 @@ private const val FADED_ALPHA = 0.35f
 /** A card of rows with inset dividers in between. */
 @Composable
 fun <T> YoyoRowsCard(items: List<T>, modifier: Modifier = Modifier, row: @Composable (T) -> Unit) {
-    YoyoCard(modifier) {
-        items.forEachIndexed { i, item ->
-            if (i > 0) YoyoDivider(inset = true)
-            row(item)
-        }
+    // W9-01b: every row its own capsule glass, 8 dp apart, no dividers.
+    YoyoRowStack(modifier) {
+        items.forEach { item -> YoyoGlassRow { row(item) } }
     }
 }
 

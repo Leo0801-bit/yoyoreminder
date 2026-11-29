@@ -1,13 +1,9 @@
 package com.yoyo.reminder.core.domain.importing
 
-import com.yoyo.reminder.core.domain.timetable.WeekPatternParser
-import com.yoyo.reminder.core.domain.validation.FieldLimits
-import com.yoyo.reminder.core.domain.validation.LimitedField
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.Charset
 import java.nio.charset.CodingErrorAction
-import java.security.MessageDigest
 import java.time.DayOfWeek
 
 data class DecodedText(val text: String, val charset: String)
@@ -118,29 +114,22 @@ object CourseCsvImporter {
         for ((idx, cells) in table.drop(1).withIndex()) {
             val line = idx + 2
             fun cell(c: CourseColumn) = map[c]?.let { cells.getOrNull(it)?.trim() } ?: ""
-            val name = cell(CourseColumn.NAME)
-            val teacher = cell(CourseColumn.TEACHER)
-            val location = cell(CourseColumn.LOCATION)
-            val problems = buildList {
-                if (!FieldLimits.check(LimitedField.COURSE_NAME, name).ok) add("课程名需为 1–100 个字符")
-                if (!FieldLimits.check(LimitedField.TEACHER, teacher).ok) add("教师最多 100 个字符")
-                if (!FieldLimits.check(LimitedField.LOCATION, location).ok) add("教室最多 100 个字符")
-            }.toMutableList()
-            val weekday = parseWeekday(cell(CourseColumn.WEEKDAY)).also { if (it == null) problems += "星期无法识别：${cell(CourseColumn.WEEKDAY)}" }
-            val start = cell(CourseColumn.START_SECTION).toIntOrNull()
-            val end = cell(CourseColumn.END_SECTION).toIntOrNull()
-            if (start == null || end == null || start !in 1..12 || end !in 1..12 || start > end) {
-                problems += "节次需为 1–12 且开始不晚于结束"
+            val input =
+                CourseRowInput(
+                    line = line,
+                    name = cell(CourseColumn.NAME),
+                    teacher = cell(CourseColumn.TEACHER),
+                    location = cell(CourseColumn.LOCATION),
+                    weekday = parseWeekday(cell(CourseColumn.WEEKDAY)),
+                    weekdayRaw = cell(CourseColumn.WEEKDAY),
+                    start = cell(CourseColumn.START_SECTION).toIntOrNull(),
+                    end = cell(CourseColumn.END_SECTION).toIntOrNull(),
+                    weeksRaw = cell(CourseColumn.WEEKS).ifEmpty { "1-$totalWeeks" },
+                )
+            when (val r = CourseRows.build(input, totalWeeks)) {
+                is CourseRowOutcome.Ok -> rows += r.row
+                is CourseRowOutcome.Bad -> errors += r.error
             }
-            if (problems.isNotEmpty()) {
-                errors += RowError(line, problems.joinToString("；"))
-                continue
-            }
-            val weeksRaw = cell(CourseColumn.WEEKS).ifEmpty { "1-$totalWeeks" }
-            val parsed = WeekPatternParser.parse(weeksRaw, totalWeeks)
-            val ruleHash = sha("${weekday!!}|$start|$end|${parsed.weeks}")
-            val sourceId = sha("${name.lowercase()}|$teacher|$location|$ruleHash")
-            rows += ImportedCourseRow(line, name, teacher, location, weekday, start!!, end!!, weeksRaw, parsed.needsConfirmation, sourceId, ruleHash)
         }
         return CsvImportResult(rows, errors, decoded.charset, map)
     }
@@ -150,8 +139,6 @@ object CourseCsvImporter {
         s.toIntOrNull()?.let { return if (it in 1..7) DayOfWeek.of(it) else null }
         return weekdayWords[s.take(3)]?.let { DayOfWeek.of(it) } ?: weekdayWords[s]?.let { DayOfWeek.of(it) }
     }
-
-    private fun sha(s: String): String = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(24)
 }
 
 /** Import idempotency (PRD R27.3, R28.3): one record per sourceType + sourceId + ruleHash. */

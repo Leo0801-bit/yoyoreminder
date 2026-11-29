@@ -1,0 +1,53 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:CalendarScreen.kt$@Composable fun CalendarScreen(vm: CalendarViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:CalendarScreen.kt$@Composable private fun Cell(c: DayCell, isToday: Boolean, hovered: Boolean, modifier: Modifier, onClick: () -&gt; Unit)</ID>
+    <ID>ForEachOnRange:CalendarScreen.kt$0 until 7</ID>
+    <ID>LongMethod:CalendarScreen.kt$@Composable fun CalendarScreen(vm: CalendarViewModel = hiltViewModel())</ID>
+    <ID>LongParameterList:CalendarScreen.kt$( cells: List&lt;DayCell&gt;, s: CalendarUiState, drag: Drag?, onTap: (LocalDate) -&gt; Unit, onSwipe: (Long) -&gt; Unit, onDragStart: (LocalDate, Offset) -&gt; Unit, onDragMove: (Offset, LocalDate?, Float) -&gt; Unit, onDragEnd: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:CalendarScreen.kt$(day: LocalDate, entries: List&lt;AgendaEntry&gt;, onDismiss: () -&gt; Unit, onAdd: () -&gt; Unit, onOpen: (AgendaEntry) -&gt; Unit, onReschedule: (EventOccurrence) -&gt; Unit)</ID>
+    <ID>MagicNumber:CalendarScreen.kt$3</ID>
+    <ID>MagicNumber:CalendarScreen.kt$7</ID>
+    <ID>MagicNumber:CalendarScreen.kt$9</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$.</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Box</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Column</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$DaySheet</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$IconButton(onClick = { vm.shift(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.cal_prev)) }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$IconButton(onClick = { vm.shift(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.cal_next)) }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Modifier.offset { IntOffset(d.pos.x.roundToInt(), d.pos.y.roundToInt()) }.clip(RoundedCornerShape(YoyoTheme.radius.small))</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Row</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Text(c.sub, style = YoyoTheme.type.label, color = if (c.festival &amp;&amp; c.inMonth) colors.holiday else colors.textSecondary, maxLines = 1, overflow = TextOverflow.Clip)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Text(stringResource(R.string.cal_day_title, text.mdw(day), lunar), style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.textPrimary, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Text(stringResource(R.string.cal_legend_off), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Text(stringResource(R.string.cal_legend_work), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Text(stringResource(R.string.cal_lunar_month, s.lunarMonth), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$Text(stringResource(com.yoyo.reminder.core.ui.R.string.fmt_year_month, s.month.year, s.month.monthValue), style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), { state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$dismissButton = { YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_cancel), onDismiss, variant = ButtonVariant.TEXT) }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$edge = when { pos.x &lt; width * EDGE_FRACTION -&gt; -1; pos.x &gt; width * (1 - EDGE_FRACTION) -&gt; 1; else -&gt; 0 }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$if (c.kind == DayKind.LEGAL_HOLIDAY) BadgeTone.HOLIDAY else BadgeTone.WORKDAY</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$if (c.markers.size &gt; shown) Text(stringResource(R.string.cal_more, c.markers.size - shown), style = YoyoTheme.type.label, color = colors.textSecondary, maxLines = 1, softWrap = false)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$if (drag != null) Text(stringResource(R.string.cal_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary, modifier = Modifier.padding(top = YoyoTheme.spacing.xs))</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$leading = when { p.allDay -&gt; stringResource(R.string.cal_all_day); p.dateOnly -&gt; stringResource(R.string.cal_untimed); else -&gt; text.time(p.startLocal) }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$onDragStart = { d, pos -&gt; cells.firstOrNull { it.date == d }?.movable?.firstOrNull()?.let { drag = Drag(it, pos, d) } }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$private</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$rescheduling?.let { occ -&gt; RescheduleDialog(occ, onDismiss = { rescheduling = null }) { to -&gt; vm.reschedule(occ, to); rescheduling = null; vm.select(null) } }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$row.forEach { c -&gt; Cell(c, c.date == s.today, c.date == drag?.over, Modifier.width(cellW).height(cellH)) { onTap(c.date) } }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$stringResource(if (c.kind == DayKind.LEGAL_HOLIDAY) R.string.cal_badge_off else R.string.cal_badge_work)</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$subtitle = listOfNotNull(e.course?.location, e.listName.takeIf { it.isNotBlank() }, if (p.cancelled) stringResource(R.string.cal_course_cancelled) else null).joinToString(" · ")</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$text.weekdayShort(java.time.DayOfWeek.of(i + 1))</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$trailing = e.event?.let { o -&gt; { YoyoButton(stringResource(R.string.cal_reschedule), { onReschedule(o) }, variant = ButtonVariant.TEXT) } }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$val lunar = com.yoyo.reminder.core.data.lunar.IcuLunarCalendar.fromSolar(day).let { com.yoyo.reminder.core.data.lunar.LunarText.full(it.month, it.day, it.leap) }</ID>
+    <ID>MaxLineLength:CalendarScreen.kt$val state = rememberDatePickerState(initialSelectedDateMillis = occ.startLocal.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())</ID>
+    <ID>MaxLineLength:CalendarViewModel.kt$CalendarViewModel$DayCell(d, YearMonth.from(d) == m, agenda.workdays.kindOf(d), sub, festival != null, markers, dayEvents.filter { !it.done })</ID>
+    <ID>MaxLineLength:CalendarViewModel.kt$CalendarViewModel$dayEntries = sel?.let { d -&gt; agenda.dayEntries(data, d, zone).sortedWith(compareBy({ !it.plan.allDay }, { it.plan.startLocal })) }.orEmpty()</ID>
+    <ID>MaxLineLength:CalendarViewModel.kt$CalendarViewModel$val classes = agenda.courseSchedule(data, days.first(), GRID_DAYS.toLong()).occurrences.filter { it.status == CourseStatus.SCHEDULED }.groupBy { it.dateLocal }</ID>
+    <ID>MaxLineLength:CalendarViewModel.kt$CalendarViewModel$val markers = dayEvents.map { data.listColor(it.event.listId) } + classes[d].orEmpty().map { courseColor[it.courseId] ?: 0 }</ID>
+    <ID>MaxLineLength:CalendarViewModel.kt$CalendarViewModel$val sub = festival?.name ?: if (lunar.day == 1) LunarText.month(lunar.month, lunar.leap) else LunarText.day(lunar.day)</ID>
+    <ID>MaxLineLength:CalendarViewModel.kt$CalendarViewModel$}</ID>
+  </CurrentIssues>
+</SmellBaseline>

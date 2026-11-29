@@ -1,0 +1,16 @@
+# 服务端接口契约 —— 空骨架
+#
+# 状态：W0-06 未完成，本任务（W9-01a）不依赖本文件。
+# 当前版本不连接服务端，所有数据只保存在本机。远程配置也没有拉取通道，
+# 只有 :core-domain 中的解析器 RemoteConfigParser。
+openapi: 3.0.3
+info:
+  title: Yoyo Reminder API
+  version: 0.0.0
+  description: 空骨架（W0-06 未完成）。
+paths: {}
+components:
+  schemas: {}
+
+# ---- 变更记录（R31.8）--------------------------------------------------------
+# 2026-11-23 · 远程配置新增 decorativeBlur: bool（W9-01a；默认 true，用于开关液态玻璃，见 docs/decisions/W9-01a-decisions.md D-003）

@@ -1,0 +1,154 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:CourseEditScreen.kt$@Composable fun CourseEditScreen(vm: CourseEditViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:ImportScreens.kt$@Composable fun ImportPreviewScreen(vm: ImportViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:SemesterScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SemesterScreen(vm: SemesterViewModel = hiltViewModel())</ID>
+    <ID>CyclomaticComplexMethod:TimetableScreen.kt$@Composable private fun Grid( s: TimetableUiState, drag: CourseDrag?, onCell: (DayOfWeek, Int) -&gt; Unit, onCourse: (CourseOccurrence) -&gt; Unit, onDragStart: (CourseOccurrence, Offset) -&gt; Unit, onDragMove: (Offset, DayOfWeek?, Int?) -&gt; Unit, onDragEnd: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:TimetableScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TimetableScreen(vm: TimetableViewModel = hiltViewModel())</ID>
+    <ID>ForEachOnRange:CourseEditScreen.kt$1..s.sectionCount</ID>
+    <ID>ForEachOnRange:CourseEditScreen.kt$i.startSection..s.sectionCount</ID>
+    <ID>ForEachOnRange:TimetableScreen.kt$0 until TimetableViewModel.DAYS_PER_WEEK</ID>
+    <ID>LongMethod:CourseEditScreen.kt$@Composable fun CourseEditScreen(vm: CourseEditViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:ImportScreens.kt$@Composable fun ImportPreviewScreen(vm: ImportViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:SemesterScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SemesterScreen(vm: SemesterViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:TimetableScreen.kt$@Composable private fun Grid( s: TimetableUiState, drag: CourseDrag?, onCell: (DayOfWeek, Int) -&gt; Unit, onCourse: (CourseOccurrence) -&gt; Unit, onDragStart: (CourseOccurrence, Offset) -&gt; Unit, onDragMove: (Offset, DayOfWeek?, Int?) -&gt; Unit, onDragEnd: () -&gt; Unit, )</ID>
+    <ID>LongMethod:TimetableScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TimetableScreen(vm: TimetableViewModel = hiltViewModel())</ID>
+    <ID>LongParameterList:TimetableScreen.kt$( s: TimetableUiState, drag: CourseDrag?, onCell: (DayOfWeek, Int) -&gt; Unit, onCourse: (CourseOccurrence) -&gt; Unit, onDragStart: (CourseOccurrence, Offset) -&gt; Unit, onDragMove: (Offset, DayOfWeek?, Int?) -&gt; Unit, onDragEnd: () -&gt; Unit, )</ID>
+    <ID>MagicNumber:CourseEditScreen.kt$10L</ID>
+    <ID>MagicNumber:CourseEditScreen.kt$15L</ID>
+    <ID>MagicNumber:CourseEditScreen.kt$30L</ID>
+    <ID>MagicNumber:CourseEditScreen.kt$5L</ID>
+    <ID>MagicNumber:TimetableScreen.kt$12</ID>
+    <ID>MagicNumber:TimetableScreen.kt$3</ID>
+    <ID>MatchingDeclarationName:ImportScreens.kt$ImportViewModel : ViewModel</ID>
+    <ID>MatchingDeclarationName:SemesterScreen.kt$SemesterViewModel : ViewModel</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$!s.hasSemester -&gt; YoyoEmptyState(stringResource(R.string.ce_no_semester)) { YoyoButton(stringResource(R.string.tt_menu_semesters), { nav.open(Routes.SEMESTERS) }) }</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$CourseEditViewModel$CourseActions.CourseInput("", "", "", ColorToken.PALETTE[d.semesterCourses.size % ColorToken.PALETTE.size].toArgb(), weekday?.let(DayOfWeek::of) ?: DayOfWeek.MONDAY, start, start + 1, "1-${sem.totalWeeks}")</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$CourseEditViewModel$CourseActions.CourseInput(course.name, course.teacher, slot.locationOverride ?: course.location, course.color, slot.weekday, slot.startSection, slot.endSection, slot.weekPattern, course.leadMinutes, course.alertMode)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$CourseEditViewModel$_state.value = s.copy(input = n.copy(startSection = n.startSection.coerceIn(1, max), endSection = n.endSection.coerceIn(n.startSection.coerceIn(1, max), max)))</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$CourseEditViewModel$class</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$CourseEditViewModel$fun conflicts(): List&lt;CourseSlot&gt;</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$CourseEditViewModel$fun courseName(slot: CourseSlot): String</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$Text(stringResource(R.string.ce_end), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$Text(stringResource(R.string.ce_start), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoButton(stringResource(R.string.ce_delete), { confirmDelete = true }, variant = ButtonVariant.TEXT, emphasis = ButtonEmphasis.DANGER)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoChipFlow { (1..s.sectionCount).forEach { n -&gt; YoyoChip(n.toString(), i.startSection == n, { vm.update { it.copy(startSection = n, endSection = maxOf(n, it.endSection)) } }) } }</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoChipFlow { (i.startSection..s.sectionCount).forEach { n -&gt; YoyoChip(n.toString(), i.endSection == n, { vm.update { it.copy(endSection = n) } }) } }</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoChipFlow { ColorToken.PALETTE.forEach { c -&gt; YoyoChip("", i.color == c.toArgb(), { vm.update { it.copy(color = c.toArgb()) } }, dot = c) } }</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoChipFlow { DayOfWeek.entries.forEach { d -&gt; YoyoChip(text.weekday(d), i.weekday == d, { vm.update { it.copy(weekday = d) } }) } }</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoTextField(i.location, { v -&gt; vm.update { it.copy(location = v) } }, stringResource(R.string.ce_location))</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoTextField(i.name, { v -&gt; vm.update { it.copy(name = v) } }, stringResource(R.string.ce_name), isError = i.name.isNotEmpty() &amp;&amp; !nameOk, supporting = if (i.name.isNotEmpty() &amp;&amp; !nameOk) stringResource(R.string.ce_name_invalid) else null)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoTextField(i.teacher, { v -&gt; vm.update { it.copy(teacher = v) } }, stringResource(R.string.ce_teacher))</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$YoyoTopBar</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$confirmText = stringResource(R.string.ce_save_anyway)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_delete)</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$else</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$i.weeks</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$listOf(AlertMode.ALARM to stringResource(R.string.mode_alarm), AlertMode.RING to stringResource(R.string.mode_ring), AlertMode.SILENT to stringResource(R.string.mode_silent))</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$s.sectionCount == 0 -&gt; YoyoEmptyState(stringResource(R.string.tt_no_sections)) { YoyoButton(stringResource(R.string.tt_config_sections), { nav.open(Routes.SEMESTERS) }) }</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$supporting</ID>
+    <ID>MaxLineLength:CourseEditScreen.kt$vm.update { it.copy(leadMinutes = if (on) it.leadMinutes - m else (it.leadMinutes + m).sorted().takeLast(2)) }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$Column</ID>
+    <ID>MaxLineLength:ImportScreens.kt$ImportViewModel$drafts.save(repo.namespace, DraftStore.FORM_IMPORT_PREVIEW, JSONObject().put("name", name).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)).toString())</ID>
+    <ID>MaxLineLength:ImportScreens.kt$Text(stringResource(R.string.imp_later), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary, modifier = Modifier.padding(top = YoyoTheme.spacing.m))</ID>
+    <ID>MaxLineLength:ImportScreens.kt$Text(stringResource(R.string.pre_confirm_conflicts), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$Text(stringResource(R.string.pre_parsing), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$Text(stringResource(R.string.pre_summary_csv, r.charset, r.rows.size, r.errors.size), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$Text(stringResource(R.string.pre_summary_ics, r.events.size, r.errors.size), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoButton(stringResource(R.string.pre_cancel), { vm.cancel(); nav.back() }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoButton(stringResource(R.string.pre_import), { vm.commit(preview, listId) { nav.open(Routes.IMPORT_RESULT) } }, Modifier.fillMaxWidth().padding(YoyoTheme.spacing.l), enabled = canImport)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoButton(stringResource(R.string.res_again), { nav.open(Routes.IMPORT) }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoCard(Modifier.padding(top = YoyoTheme.spacing.m), emphasis = CardEmphasis.DANGER) { YoyoListRow(stringResource(R.string.imp_unsupported)) }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoChipFlow { data?.visibleLists?.forEach { l -&gt; YoyoChip(l.name, listId == l.id, { listId = l.id }, dot = Color(l.color)) } }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoEmptyState(stringResource(R.string.pre_empty)) { YoyoButton(stringResource(R.string.res_again), { nav.back() }) }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoEmptyState(stringResource(R.string.pre_empty)) { YoyoButton(stringResource(R.string.res_again), { nav.open(Routes.IMPORT) }) }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoListRow(e.summary, subtitle = "${text.mdw(e.startLocal.toLocalDate())}" + if (e.rrule != null) " · ${e.rrule}" else "")</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoListRow(stringResource(if (r.reasons.contains(ImportActions.NO_SEMESTER)) R.string.res_no_semester else R.string.res_rollback))</ID>
+    <ID>MaxLineLength:ImportScreens.kt$YoyoNavRow</ID>
+    <ID>MaxLineLength:ImportScreens.kt$arguments = listOf("slot", "weekday", "section").map { n -&gt; navArgument(n) { type = NavType.StringType; nullable = true; defaultValue = null } }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("csv", CourseCsvImporter.TEMPLATE_HEADER.joinToString(",")))</ID>
+    <ID>MaxLineLength:ImportScreens.kt$context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, reasons.joinToString("\n")), null))</ID>
+    <ID>MaxLineLength:ImportScreens.kt$ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -&gt; if (c.moveToFirst()) c.getString(0) else null } ?: uri.lastPathSegment.orEmpty()</ID>
+    <ID>MaxLineLength:ImportScreens.kt$if (r.ignored.isNotEmpty()) Text(stringResource(R.string.pre_ignored, r.ignored.entries.joinToString("，") { "${it.key}×${it.value}" }), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$if (r.rows.isEmpty() &amp;&amp; r.errors.isEmpty()) Text(stringResource(R.string.pre_empty), color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$stringResource(R.string.pre_course_line, row.name, text.weekday(row.weekday), row.startSection, row.endSection, row.weekPattern)</ID>
+    <ID>MaxLineLength:ImportScreens.kt$subtitle = listOfNotNull(clash?.let { stringResource(R.string.pre_conflict, it) }, if (row.weeksNeedConfirmation) stringResource(R.string.pre_weeks_unconfirmed) else null).joinToString(" · ").ifEmpty { null }</ID>
+    <ID>MaxLineLength:ImportScreens.kt$val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: return@launch</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$SemesterViewModel$class</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_archive), { vm.archive(current.id) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_copy), { form = SemesterForm.COPY to current }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_copy), { form = SemesterForm.COPY to s }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_edit), { form = SemesterForm.EDIT to current }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_new), { form = SemesterForm.NEW to null }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_start, text.ymd(start)), { pickDate = true }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoButton(stringResource(R.string.sem_switch), { vm.switchTo(s.id) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoEmptyState(stringResource(R.string.sem_none), icon = Icons.Outlined.School) { YoyoButton(stringResource(R.string.sem_new), { form = SemesterForm.NEW to null }) }</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoListRow(current.name, subtitle = stringResource(R.string.sem_line, text.ymd(current.firstMondayLocal), current.totalWeeks, data.semesterCourses.size))</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$YoyoTextField(weeks, { weeks = it.filter(Char::isDigit) }, stringResource(R.string.sem_weeks), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$confirmEnabled = name.isNotBlank() &amp;&amp; w != null &amp;&amp; w in 1..MAX_WEEKS</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$if (sections.isNotEmpty()) YoyoButton(stringResource(R.string.sem_remove_section), { vm.setSections(current.id, sections.dropLast(1).map { it.startLocal to it.endLocal }) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$onDismiss = onDismiss</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$private</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$s.name</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$stringResource(when (kind) { SemesterForm.NEW -&gt; R.string.sem_new; SemesterForm.EDIT -&gt; R.string.sem_edit; SemesterForm.COPY -&gt; R.string.sem_copy })</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$subtitle = "${text.time(vm.today.atTime(sec.startLocal))} – ${text.time(vm.today.atTime(sec.endLocal))}"</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$times[index] = if (isStart) picked to maxOf(picked.plusMinutes(1), times[index].second) else times[index].first to picked</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$val state = rememberDatePickerState(initialSelectedDateMillis = start.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())</ID>
+    <ID>MaxLineLength:SemesterScreen.kt$vm.setSections(current.id, sections.map { it.startLocal to it.endLocal } + (start to start.plusMinutes(LESSON_MINUTES)))</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$(s.week?.let { stringResource(R.string.tt_week, it, semester.totalWeeks) } ?: stringResource(R.string.tt_out_of_term)) + " · " + stringResource(R.string.tt_from, text.md(s.monday))</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$.</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Box(Modifier.offset(y = YoyoTheme.spacing.gridRow * (drag.section - 1)).height(YoyoTheme.spacing.gridRow).fillMaxWidth().clip(RoundedCornerShape(YoyoTheme.radius.small)).background(YoyoTheme.colors.accentContainer))</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Column</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$CourseStatus.SCHEDULED -&gt; if (o.remind) stringResource(R.string.tt_status_remind, course.leadMinutes.joinToString("/")) else stringResource(R.string.tt_status_back_to_back)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$DayKind.SHIFTED_WORKDAY -&gt; YoyoBadge(stringResource(R.string.tt_badge_work), BadgeTone.WORKDAY)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$DropdownMenuItem(text = { Text(stringResource(R.string.tt_menu_import)) }, onClick = { menu = false; nav.open(Routes.IMPORT) })</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$DropdownMenuItem(text = { Text(stringResource(R.string.tt_menu_semesters)) }, onClick = { menu = false; nav.open(Routes.SEMESTERS) })</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Grid</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.tt_menu)) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$IconButton(onClick = { vm.shiftWeek(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.tt_prev)) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$IconButton(onClick = { vm.shiftWeek(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.tt_next)) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Modifier.fillMaxWidth().height(YoyoTheme.spacing.gridRow * sections.size)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Modifier.offset { IntOffset(dr.pos.x.roundToInt(), dr.pos.y.roundToInt()) }.clip(RoundedCornerShape(YoyoTheme.radius.small))</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Modifier.offset(y = YoyoTheme.spacing.gridRow * (sec.index - 1)).height(YoyoTheme.spacing.gridRow).fillMaxWidth()</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Modifier.weight(1f).clip(RoundedCornerShape(YoyoTheme.radius.small)).background(if (day == s.today) YoyoTheme.colors.primaryContainer else Color.Transparent).padding(vertical = YoyoTheme.spacing.xs)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Row</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(day.dayOfMonth.toString(), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(if (cancelled) stringResource(R.string.tt_cancelled) else o.location, style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(name, style = YoyoTheme.type.label, color = if (cancelled) YoyoTheme.colors.textSecondary else YoyoTheme.colors.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(sec.index.toString(), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(semester?.name ?: stringResource(R.string.tt_empty), style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(stringResource(R.string.tt_follow_pick, text.mdw(date)), style = YoyoTheme.type.body, color = YoyoTheme.colors.onWarningContainer)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(stringResource(R.string.tt_week_no, text.mdw(o.dateLocal), o.weekNo), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(text.time(s.monday.atTime(sec.startLocal)), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$Text(text.weekdayShort(day.dayOfWeek), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoButton(stringResource(R.string.tt_manual), { nav.open(Routes.SEMESTERS) }, variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoButton(stringResource(R.string.tt_move_forever), { vm.moveForever(dr.occ, dr.weekday, dr.section); dropped = null }, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoButton(stringResource(R.string.tt_move_once), { vm.moveOnce(dr.occ, dr.weekday, dr.section); dropped = null }, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoButton(stringResource(if (o.status == CourseStatus.CANCELLED_BY_USER) R.string.tt_restore_once else R.string.tt_cancel_once), onCancel, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoChipFlow { DayOfWeek.entries.take(WORK_DAYS).forEach { w -&gt; YoyoChip(text.weekday(w), false, { vm.follow(date, w) }) } }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoDialog</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoEmptyState(stringResource(R.string.tt_no_sections)) { YoyoButton(stringResource(R.string.tt_config_sections), { nav.open(Routes.SEMESTERS) }) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$YoyoSwitchRow(stringResource(R.string.tt_follow), d.followShiftedWorkdays, vm::setFollow, subtitle = stringResource(R.string.tt_follow_desc))</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$d.slots.firstOrNull { it.id == o.slotId }?.let { Text(stringResource(R.string.tt_weeks, it.weekPattern), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$if (!o.slotId.endsWith("-moved")) YoyoButton(stringResource(R.string.tt_edit), onEdit, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$if (course.teacher.isNotBlank()) Text(stringResource(R.string.tt_teacher, course.teacher), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$if (drag != null) Text(stringResource(R.string.tt_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$onDragEnd = { drag?.takeIf { it.weekday != null &amp;&amp; it.section != null }?.let { dropped = it }; drag = null }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$private</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$s.placed[day].orEmpty().firstOrNull { sec != null &amp;&amp; sec in it.occ.sections &amp;&amp; it.occ.status == CourseStatus.SCHEDULED }?.let { onDragStart(it.occ, p) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$s.placed[day].orEmpty().forEach { p -&gt; CourseBlock(p, names[p.occ.courseId]?.name.orEmpty(), Color(names[p.occ.courseId]?.color ?: 0), colW, onCourse) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$selected?.let { o -&gt; CourseDialog(o, s, onDismiss = { selected = null }, onCancel = { vm.toggleCancel(o.courseId, o.dateLocal); selected = null }, onEdit = { selected = null; nav.open(Routes.courseEdit(o.slotId)) }) }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$stringResource(R.string.tt_move_title, name, text.weekday(dr.weekday!!), dr.section!!)</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$subtitle = s.conflicts.take(MAX_CONFLICT_LINES).joinToString("；") { (a, b) -&gt; "${names[a.courseId]} / ${names[b.courseId]}" }</ID>
+    <ID>MaxLineLength:TimetableScreen.kt$val config = remember(base) { object : ViewConfiguration by base { override val longPressTimeoutMillis: Long = COURSE_LONG_PRESS_MS } }</ID>
+    <ID>MaxLineLength:TimetableViewModel.kt$TimetableViewModel$CourseActions.CourseInput(course.name, course.teacher, course.location, course.color, weekday, start, start + (slot.endSection - slot.startSection), slot.weekPattern, course.leadMinutes, course.alertMode)</ID>
+    <ID>MaxLineLength:TimetableViewModel.kt$TimetableViewModel$dayKinds = (0 until DAYS_PER_WEEK).associate { mon.plusDays(it.toLong()).let { day -&gt; day to agenda.workdays.kindOf(day) } }</ID>
+    <ID>MaxLineLength:TimetableViewModel.kt$TimetableViewModel$val lane = laneEnds.indexOfFirst { it &lt; o.sections.first }.let { if (it == -1) { laneEnds += o.sections.last; laneEnds.size - 1 } else { laneEnds[it] = o.sections.last; it } }</ID>
+    <ID>MaxLineLength:TimetableViewModel.kt$TimetableViewModel$val overlapping = assigned.filter { (other, _) -&gt; other.sections.first &lt;= o.sections.last &amp;&amp; o.sections.first &lt;= other.sections.last }</ID>
+    <ID>ReturnCount:TimetableViewModel.kt$TimetableViewModel$fun moveForever(o: CourseOccurrence, weekday: DayOfWeek, start: Int)</ID>
+  </CurrentIssues>
+</SmellBaseline>

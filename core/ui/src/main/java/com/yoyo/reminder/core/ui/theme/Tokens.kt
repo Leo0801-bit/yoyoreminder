@@ -2,6 +2,8 @@ package com.yoyo.reminder.core.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -144,10 +146,45 @@ data class RadiusToken(val small: Dp = 8.dp, val medium: Dp = 12.dp, val large: 
 @Immutable
 data class ElevationToken(val none: Dp = 0.dp, val low: Dp = 0.5.dp, val medium: Dp = 2.dp, val high: Dp = 6.dp)
 
+/**
+ * W9-01d: the one drag motion of the app, shared by the bottom navigation indicator and the timetable's long-press
+ * course drag — pick up (lift), follow the finger, settle with a little bounce on release.
+ */
+@Immutable
+data class DragSpringToken(
+    val liftDamping: Float = 0.8f,
+    val liftStiffness: Float = 900f,
+    val followDamping: Float = 0.85f,
+    val followStiffness: Float = 1400f,
+    val settleDamping: Float = 0.58f,
+    val settleStiffness: Float = 520f,
+    /** A lifted piece grows to this scale (and its shadow deepens). */
+    val liftScale: Float = 1.05f,
+) {
+    fun <T> lift(): SpringSpec<T> = spring(dampingRatio = liftDamping, stiffness = liftStiffness)
+    fun <T> follow(): SpringSpec<T> = spring(dampingRatio = followDamping, stiffness = followStiffness)
+    fun <T> settle(): SpringSpec<T> = spring(dampingRatio = settleDamping, stiffness = settleStiffness)
+}
+
 /** 150 / 200 / 300 ms with one easing curve; collapsed to zero when "reduce motion" is on (23.5). */
 @Immutable
-data class MotionToken(val short: Int = 150, val medium: Int = 200, val long: Int = 300, val easing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)) {
+data class MotionToken(
+    val short: Int = 150,
+    val medium: Int = 200,
+    val long: Int = 300,
+    val easing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
+    val dragSpring: DragSpringToken = DragSpringToken(),
+) {
     fun reduced() = copy(short = 0, medium = 0, long = 0)
+}
+
+/** iOS capsule heights (W9-01c): label / button / navigation indicator. Corner radius is always height / 2. */
+@Suppress("MagicNumber") // a token: its values are the definition
+@Immutable
+data class CapsuleToken(val small: Dp = 28.dp, val medium: Dp = 36.dp, val large: Dp = 44.dp) {
+    /** The 1 px inner highlight edge, and how far the highlight moves down while pressed. */
+    val pressedScale: Float get() = 0.96f
+    val highlightShift: Dp get() = 1.dp
 }
 
 val LocalColors = staticCompositionLocalOf { LightColors }
@@ -156,3 +193,4 @@ val LocalSpacing = staticCompositionLocalOf { SpacingToken() }
 val LocalRadius = staticCompositionLocalOf { RadiusToken() }
 val LocalElevation = staticCompositionLocalOf { ElevationToken() }
 val LocalMotion = staticCompositionLocalOf { MotionToken() }
+val LocalCapsule = staticCompositionLocalOf { CapsuleToken() }

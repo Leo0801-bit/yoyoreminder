@@ -1,6 +1,19 @@
 package com.yoyo.reminder.app
 
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import com.yoyo.reminder.core.ui.theme.LocalThemeTransition
+import com.yoyo.reminder.core.ui.theme.ThemeTransitionHost
+import kotlinx.coroutines.launch
+import android.content.pm.ApplicationInfo
+import android.util.Log
+import com.yoyo.reminder.core.ui.glass.GlassDebug
+import com.yoyo.reminder.core.ui.glass.GlassSwitch
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,21 +42,66 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // W9-01a: the liquid-glass switch. No remote-config channel exists yet, so decorativeBlur is "unavailable"
+        // and counts as true (D-003); debug builds say so once. (The app has no BuildConfig; the debuggable flag is
+        // the same signal.)
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        GlassDebug.enabled = debuggable
+        GlassSwitch.init(this)
+        if (debuggable) Log.d("YoyoGlass", "Glass: remote config unavailable")
+        // W9-01e: the window behind the app follows the app's theme (dark by default), so a cold start does not flash
+        // the light window background before the first frame.
+        applyWindowTheme(effectiveDark(prefs.get().prefs.value.theme, systemDark()))
         acknowledge(intent)
         links.value = intent?.takeIf { it.action == Intent.ACTION_VIEW }
         setContent {
             val p by prefs.get().prefs.collectAsStateWithLifecycle()
             val mode = when (p.theme) { ThemePref.SYSTEM -> ThemeMode.SYSTEM; ThemePref.LIGHT -> ThemeMode.LIGHT; ThemePref.DARK -> ThemeMode.DARK }
-            YoyoTheme(mode, p.reduceMotion) {
-                AppShell(
-                    consented = p.privacyAcceptedVersion == PrefsStore.PRIVACY_POLICY_VERSION || p.localBasicMode,
-                    appScope = lifecycleScope,
-                    links = links,
-                    onConsented = { (application as YoyoApp).startServices() },
-                )
+            val dark = effectiveDark(p.theme, isSystemInDarkTheme())
+            // Status / navigation bar icons and the window colour follow the app's theme, not the system's.
+            SideEffect { applyWindowTheme(dark) }
+            ThemeTransitionHost(dark, animate = !p.reduceMotion) {
+                val transition = LocalThemeTransition.current
+                YoyoTheme(mode, p.reduceMotion) {
+                    AppShell(
+                        consented = p.privacyAcceptedVersion == PrefsStore.PRIVACY_POLICY_VERSION || p.localBasicMode,
+                        appScope = lifecycleScope,
+                        links = links,
+                        onConsented = { (application as YoyoApp).startServices() },
+                        dark = dark,
+                        // W9-01e: the top-bar capsule switches light <-> dark directly (and leaves "follow system");
+                        // the new theme spreads out as a circle from the button until it covers the screen.
+                        onToggleTheme = { center ->
+                            val next = if (dark) ThemePref.LIGHT else ThemePref.DARK
+                            val apply = {
+                                lifecycleScope.launch { prefs.get().setTheme(next) }
+                                Unit
+                            }
+                            transition?.switch(apply, origin = center) ?: apply()
+                        },
+                    )
+                }
             }
         }
+    }
+
+    private fun systemDark(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun effectiveDark(theme: ThemePref, systemDark: Boolean): Boolean = when (theme) {
+        ThemePref.SYSTEM -> systemDark
+        ThemePref.LIGHT -> false
+        ThemePref.DARK -> true
+    }
+
+    private var windowDark: Boolean? = null
+
+    private fun applyWindowTheme(dark: Boolean) {
+        if (windowDark == dark) return
+        windowDark = dark
+        val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        window.setBackgroundDrawable(ColorDrawable(getColor(if (dark) R.color.yoyo_background_dark else R.color.yoyo_background)))
     }
 
     override fun onNewIntent(intent: Intent) {

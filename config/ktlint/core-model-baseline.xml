@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/main/kotlin/com/yoyo/reminder/core/model/time/TimeProvider.kt">
+        <error line="12" column="5" source="standard:blank-line-before-declaration" />
+        <error line="17" column="5" source="standard:blank-line-before-declaration" />
+        <error line="23" column="5" source="standard:blank-line-before-declaration" />
+        <error line="24" column="5" source="standard:blank-line-before-declaration" />
+        <error line="24" column="36" source="standard:statement-wrapping" />
+        <error line="24" column="57" source="standard:statement-wrapping" />
+        <error line="25" column="5" source="standard:blank-line-before-declaration" />
+        <error line="25" column="41" source="standard:statement-wrapping" />
+        <error line="25" column="80" source="standard:statement-wrapping" />
+        <error line="26" column="5" source="standard:blank-line-before-declaration" />
+        <error line="26" column="35" source="standard:statement-wrapping" />
+        <error line="26" column="52" source="standard:statement-wrapping" />
+    </file>
+    <file name="src/test/kotlin/com/yoyo/reminder/core/model/ModelTest.kt">
+        <error line="19" column="33" source="standard:multiline-expression-wrapping" />
+    </file>
+</baseline>

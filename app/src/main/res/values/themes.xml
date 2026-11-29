@@ -2,6 +2,7 @@
     <style name="Theme.Yoyo" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">@color/yoyo_background</item>
+        <!-- W9-01e: dark is the default theme, so the launch window is dark (no white flash before the first frame). -->
+        <item name="android:windowBackground">@color/yoyo_background_dark</item>
     </style>
 </resources>

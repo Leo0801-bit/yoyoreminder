@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.timetable
 
+import com.yoyo.reminder.core.ui.component.YoyoSchemePicker
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -130,7 +131,8 @@ fun CourseEditScreen(vm: CourseEditViewModel = hiltViewModel()) {
                 YoyoTextField(i.teacher, { v -> vm.update { it.copy(teacher = v) } }, stringResource(R.string.ce_teacher))
                 YoyoTextField(i.location, { v -> vm.update { it.copy(location = v) } }, stringResource(R.string.ce_location))
                 YoyoSectionHeader(stringResource(R.string.ce_color))
-                YoyoChipFlow { ColorToken.PALETTE.forEach { c -> YoyoChip("", i.color == c.toArgb(), { vm.update { it.copy(color = c.toArgb()) } }, dot = c) } }
+                // W9-01d: one colour from the 8 schemes (stored in the course's colour; persisted on save).
+                YoyoSchemePicker(i.color, { c -> vm.update { it.copy(color = c) } })
                 YoyoSectionHeader(stringResource(R.string.ce_weekday))
                 YoyoChipFlow { DayOfWeek.entries.forEach { d -> YoyoChip(text.weekday(d), i.weekday == d, { vm.update { it.copy(weekday = d) } }) } }
                 YoyoSectionHeader(stringResource(R.string.ce_sections, i.startSection, i.endSection))

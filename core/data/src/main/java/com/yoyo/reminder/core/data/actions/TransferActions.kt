@@ -22,10 +22,17 @@ import com.yoyo.reminder.core.domain.importing.IcsImportResult
 import com.yoyo.reminder.core.domain.importing.IcsImporter
 import com.yoyo.reminder.core.domain.importing.ImportedCourseRow
 import com.yoyo.reminder.core.domain.importing.TextDecoder
+import com.yoyo.reminder.core.domain.importing.edu.AiCourseJson
+import com.yoyo.reminder.core.domain.importing.edu.EduImport
+import com.yoyo.reminder.core.domain.importing.edu.EduParsers
+import com.yoyo.reminder.core.domain.importing.edu.EduSystem
 import com.yoyo.reminder.core.domain.timetable.CourseScheduler
 import com.yoyo.reminder.core.model.AlertMode
 import com.yoyo.reminder.core.model.Course
 import com.yoyo.reminder.core.model.CourseSlot
+import com.yoyo.reminder.core.model.Section
+import com.yoyo.reminder.core.data.model.AppData
+import com.yoyo.reminder.core.domain.importing.CourseRows
 import com.yoyo.reminder.core.model.Event
 import com.yoyo.reminder.core.model.ReminderSpec
 import com.yoyo.reminder.core.model.RuleKind
@@ -42,12 +49,22 @@ import java.util.UUID
 sealed interface ImportPreview {
     val fileName: String
 
-    data class Csv(override val fileName: String, val result: CsvImportResult, val conflicts: List<Pair<ImportedCourseRow, String>>) : ImportPreview
+    /** Course rows from a CSV file, a 教务 system ([sourceType] edu) or AI recognition ([sourceType] ai). */
+    data class Csv(
+        override val fileName: String,
+        val result: CsvImportResult,
+        val conflicts: List<Pair<ImportedCourseRow, String>>,
+        val sourceType: String = ImportActions.CSV,
+        /** Clashes among the imported rows only: what is left when the import replaces the semester's courses. */
+        val ownConflicts: List<Pair<ImportedCourseRow, String>> = emptyList(),
+        /** Courses of the current semester now; the preview offers to replace them. */
+        val existingCourses: Int = 0,
+    ) : ImportPreview
     data class Ics(override val fileName: String, val result: IcsImportResult) : ImportPreview
 }
 
 /** Success / skipped (already imported) / failed counts and row-level reasons (page 14). */
-data class ImportOutcome(val added: Int, val skipped: Int, val failed: Int, val reasons: List<String>, val committed: Boolean)
+data class ImportOutcome(val added: Int, val skipped: Int, val failed: Int, val reasons: List<String>, val committed: Boolean, val courses: Boolean = false)
 
 /**
  * CSV / ICS import (R28): parse → preview with conflicts and row errors → confirm → one transaction that also
@@ -66,12 +83,15 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
     /** Parses a picked file into a preview; [totalWeeks] comes from the current semester. */
     fun preview(name: String, bytes: ByteArray): ImportPreview {
         val d = repo.data.value
-        val p = if (isIcs(name, bytes)) {
+        val weeksNow = d?.semester?.totalWeeks ?: CourseActions.DEFAULT_WEEKS
+        val p = if (name.endsWith(EDU_SUFFIX) || name.endsWith(AI_SUFFIX)) {
+            courseSource(name, String(bytes, Charsets.UTF_8), weeksNow)
+        } else if (isIcs(name, bytes)) {
             ImportPreview.Ics(name, IcsImporter.import(TextDecoder.decode(bytes).text))
         } else {
             val weeks = d?.semester?.totalWeeks ?: CourseActions.DEFAULT_WEEKS
             val result = CourseCsvImporter.import(bytes, weeks)
-            ImportPreview.Csv(name, result, csvConflicts(result.rows))
+            csvPreview(name, result, CSV)
         }
         _pending.value = p
         _outcome.value = null
@@ -82,27 +102,64 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
         _pending.value = null
     }
 
+    /**
+     * A staged 教务 capture ("<system>.edu", the payload the WebView read) or AI answer ("<label>.ai"). Both end up as
+     * course rows, so preview, conflicts, ledger and commit are the CSV path (R28).
+     */
+    private fun courseSource(
+        name: String,
+        text: String,
+        totalWeeks: Int,
+    ): ImportPreview.Csv {
+        val stem = name.substringBeforeLast('.')
+        val (parsed, label, type) =
+            if (name.endsWith(EDU_SUFFIX)) {
+                val chosen = EduSystem.of(stem) ?: EduSystem.AUTO
+                val system = if (chosen == EduSystem.AUTO) EduParsers.detect(text) ?: EduSystem.AUTO else chosen
+                Triple(EduParsers.parse(system, text), system.label, EDU)
+            } else {
+                Triple(AiCourseJson.parse(text), stem, AI)
+            }
+        val result = EduImport.toResult(parsed, totalWeeks, label)
+        return csvPreview(label, result, type)
+    }
+
+    private fun csvPreview(name: String, result: CsvImportResult, type: String): ImportPreview.Csv =
+        ImportPreview.Csv(name, result, csvConflicts(result.rows, true), type, csvConflicts(result.rows, false), repo.data.value?.semesterCourses?.size ?: 0)
+
     /** Rows that clash with existing slots or with each other (R28.4); they are shown and need confirmation. */
-    private fun csvConflicts(rows: List<ImportedCourseRow>): List<Pair<ImportedCourseRow, String>> {
+    private fun csvConflicts(rows: List<ImportedCourseRow>, withExisting: Boolean): List<Pair<ImportedCourseRow, String>> {
         val d = repo.data.value ?: return emptyList()
         val weeks = d.semester?.totalWeeks ?: CourseActions.DEFAULT_WEEKS
-        val existing = d.semesterSlots
-        val names = d.courses.associate { it.id to it.name }
-        return rows.mapNotNull { row ->
-            val probe = CourseSlot("row${row.line}", "row", row.weekday, row.startSection, row.endSection, row.weekPattern)
-            val clash = CourseScheduler.conflicts(existing + probe, weeks).firstOrNull { (a, b) -> a.id == probe.id || b.id == probe.id }
-            clash?.let { (a, b) -> row to (names[(if (a.id == probe.id) b else a).courseId] ?: "") }
+        val names = d.courses.associate { it.id to it.name } + rows.associate { "row${it.line}" to it.name }
+        // Repeated rows are one course (they are written once), so they do not clash with themselves.
+        val unique = rows.distinctBy { it.sourceId to it.ruleHash }
+        val probes = unique.map { CourseSlot("row${it.line}", "row${it.line}", it.weekday, it.startSection, it.endSection, it.weekPattern) }
+        val pairs = CourseScheduler.conflicts((if (withExisting) d.semesterSlots else emptyList()) + probes, weeks)
+        return unique.mapNotNull { row ->
+            val id = "row${row.line}"
+            pairs.firstOrNull { (a, b) -> a.id == id || b.id == id }?.let { (a, b) -> row to (names[(if (a.id == id) b else a).courseId] ?: "") }
         }
     }
 
-    suspend fun commitCsv(p: ImportPreview.Csv, colors: List<Int>): ImportOutcome = withContext(io) {
+    /**
+     * Writes the previewed course rows. [replace] first removes every course of the current semester, so importing the
+     * timetable again replaces the earlier import instead of stacking a second copy on it. Without it, a row is skipped
+     * only when the same course is still in the timetable (name, weekday, sections and weeks): the ledger alone would
+     * also skip courses the user has since deleted. Sections the rows need beyond the semester's are added.
+     */
+    suspend fun commitCsv(p: ImportPreview.Csv, colors: List<Int>, replace: Boolean = false): ImportOutcome = withContext(io) {
         val d = repo.await()
         val semester = d.semester ?: return@withContext ImportOutcome(0, 0, p.result.errors.size, listOf(NO_SEMESTER), false).also { _outcome.value = it }
-        val ledger = db.importLedger().all(d.namespace).map { "${it.sourceType}|${it.sourceId}|${it.ruleHash}" }.toSet()
-        val fresh = p.result.rows.distinctBy { it.sourceId to it.ruleHash }.filter { "$CSV|${it.sourceId}|${it.ruleHash}" !in ledger }
+        val names = d.semesterCourses.associate { it.id to it.name.lowercase() }
+        val present = if (replace) emptySet() else d.semesterSlots.map { slotKey(names[it.courseId].orEmpty(), it.weekday, it.startSection, it.endSection, it.weekPattern) }.toSet()
+        val fresh = p.result.rows.distinctBy { it.sourceId to it.ruleHash }
+            .filter { slotKey(it.name.lowercase(), it.weekday, it.startSection, it.endSection, it.weekPattern) !in present }
         val skipped = p.result.rows.size - fresh.size
+        val removed = if (replace) d.semesterCourses.size else 0
         val now = repo.time.now()
-        val ok = repo.updateAndCommit({ cur ->
+        val ok = repo.updateAndCommit({ cur0 ->
+            val cur = if (replace) withoutSemesterCourses(cur0, semester.id, now) else cur0
             var courses = cur.courses
             val slots = cur.slots.toMutableList()
             for ((i, row) in fresh.withIndex()) {
@@ -111,13 +168,13 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
                         .also { courses = courses + it }
                 slots += CourseSlot("slot-${UUID.randomUUID()}", course.id, row.weekday, row.startSection, row.endSection, row.weekPattern, row.location.takeIf { it.isNotBlank() && it != course.location })
             }
-            cur.copy(courses = courses, slots = slots)
+            cur.copy(courses = courses, slots = slots, sections = withSectionsUpTo(cur.sections, semester.id, fresh.maxOfOrNull { it.endSection } ?: 0))
         }) {
             db.importLedger().insert(fresh.map { ImportLedgerEntity(d.namespace, CSV, it.sourceId, it.ruleHash, now.toEpochMilli()) })
         }
-        val reasons = p.result.errors.map { "${it.line}: ${it.reason}" }
-        log.log(d.namespace, "csv import added=${fresh.size} skipped=$skipped failed=${p.result.errors.size} ok=$ok")
-        ImportOutcome(if (ok) fresh.size else 0, skipped, p.result.errors.size, reasons, ok).also { _outcome.value = it; if (ok) _pending.value = null }
+        val reasons = listOfNotNull(if (removed > 0) "已替换本学期原有的 $removed 门课程" else null) + p.result.errors.map { "${it.line}: ${it.reason}" }
+        log.log(d.namespace, "${p.sourceType} import added=${fresh.size} skipped=$skipped removed=$removed failed=${p.result.errors.size} ok=$ok")
+        ImportOutcome(if (ok) fresh.size else 0, skipped, p.result.errors.size, reasons, ok, courses = true).also { _outcome.value = it; if (ok) _pending.value = null }
     }
 
     suspend fun commitIcs(p: ImportPreview.Ics, listId: String): ImportOutcome = withContext(io) {
@@ -148,18 +205,55 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
         ImportOutcome(if (ok) fresh.size else 0, p.result.events.size - fresh.size, p.result.errors.size, reasons, ok).also { _outcome.value = it; if (ok) _pending.value = null }
     }
 
+    private fun slotKey(name: String, weekday: java.time.DayOfWeek, start: Int, end: Int, weeks: String) = "$name|$weekday|$start|$end|${weeks.replace(" ", "")}"
+
+    /** Marks every course of [semesterId] deleted and drops their slots and one-off changes (导入时替换本学期课程). */
+    private fun withoutSemesterCourses(d: AppData, semesterId: String, now: java.time.Instant): AppData {
+        val ids = d.courses.filter { !it.deleted && it.semesterId == semesterId }.map { it.id }.toSet()
+        if (ids.isEmpty()) return d
+        return d.copy(
+            courses = d.courses.map { if (it.id in ids) it.copy(deleted = true, updatedAt = now, version = it.version + 1) else it },
+            slots = d.slots.filterNot { it.courseId in ids },
+            courseExceptions = d.courseExceptions.filterNot { it.courseId in ids },
+        )
+    }
+
+    /** Adds sections after the last one (10 min break, 45 min lesson) until the semester has [needed]; never removes. */
+    private fun withSectionsUpTo(sections: List<Section>, semesterId: String, needed: Int): List<Section> {
+        val own = sections.filter { it.semesterId == semesterId }.sortedBy { it.index }
+        if (own.isEmpty() || own.size >= needed) return sections
+        val added = ArrayList<Section>()
+        var last = own.last()
+        for (i in own.size + 1..minOf(needed, CourseRows.MAX_SECTION)) {
+            val start = last.endLocal.plusMinutes(EXTRA_SECTION_BREAK)
+            last = Section("sec-${UUID.randomUUID()}", semesterId, i, start, start.plusMinutes(EXTRA_SECTION_MINUTES))
+            added += last
+        }
+        return sections + added
+    }
+
     private fun sha(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(HASH_CHARS)
 
     companion object {
         const val CSV = "csv"
         const val ICS = "ics"
         const val NO_SEMESTER = "no-semester"
+        const val EDU = "edu"
+        const val AI = "ai"
+
+        /** Staged file name of a 教务 capture: "<system id>.edu". */
+        const val EDU_SUFFIX = ".edu"
+
+        /** Staged file name of an AI answer: "<source label>.ai". */
+        const val AI_SUFFIX = ".ai"
         private const val UNTITLED = "（无标题）"
         private const val TITLE_MAX = 200
         private const val NOTE_MAX = 5000
         private const val DEFAULT_ICS_LEAD = 15L
         private const val PEEK_BYTES = 64
         private const val HASH_CHARS = 32
+        private const val EXTRA_SECTION_BREAK = 10L
+        private const val EXTRA_SECTION_MINUTES = 45L
     }
 }
 

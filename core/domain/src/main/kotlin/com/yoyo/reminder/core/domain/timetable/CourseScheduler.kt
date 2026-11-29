@@ -109,11 +109,11 @@ class CourseScheduler(
                     moved != null -> CourseStatus.MOVED_AWAY
                     else -> CourseStatus.SCHEDULED
                 }
-                out += occurrence(course, slot, date, week, status)
+                out += listOfNotNull(occurrence(course, slot, date, week, status))
                 if (moved != null && status == CourseStatus.MOVED_AWAY) {
                     val target = requireNotNull(moved.newSlot)
                     val newDate = date.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).with(TemporalAdjusters.nextOrSame(target.weekday))
-                    out += occurrence(course, target.copy(id = slot.id + "-moved"), newDate, week, CourseStatus.SCHEDULED)
+                    out += listOfNotNull(occurrence(course, target.copy(id = slot.id + "-moved"), newDate, week, CourseStatus.SCHEDULED))
                 }
             }
         }
@@ -121,12 +121,20 @@ class CourseScheduler(
         return CourseSchedule(markBackToBack(out), needSelection, unconfirmed)
     }
 
-    private fun occurrence(course: Course, slot: CourseSlot, date: LocalDate, week: Int, status: CourseStatus): CourseOccurrence {
-        val first = requireNotNull(sectionByIndex[slot.startSection]) { "section ${slot.startSection} not configured" }
-        val last = requireNotNull(sectionByIndex[slot.endSection]) { "section ${slot.endSection} not configured" }
+    /**
+     * One class. A slot whose sections are not (all) configured in the semester — e.g. written by an older drag-to-move
+     * that did not check the section count — must never break the whole schedule (it made the app crash on launch):
+     * an end beyond the configured sections is clamped to the last one in range; a start that is not configured
+     * drops this occurrence.
+     */
+    private fun occurrence(course: Course, slot: CourseSlot, date: LocalDate, week: Int, status: CourseStatus): CourseOccurrence? {
+        val first = sectionByIndex[slot.startSection] ?: return null
+        val endIndex = sectionByIndex.keys.filter { it in slot.startSection..slot.endSection }.maxOrNull() ?: slot.startSection
+        val last = sectionByIndex.getValue(endIndex)
         val start = date.atTime(first.startLocal)
         val end = TimeResolution.endFor(start, last.endLocal)
-        return CourseOccurrence(course.id, slot.id, date, start, end, slot.startSection..slot.endSection, slot.locationOverride ?: course.location, week, status)
+        val location = slot.locationOverride ?: course.location
+        return CourseOccurrence(course.id, slot.id, date, start, end, slot.startSection..endIndex, location, week, status)
     }
 
     /** Same course, same room, adjacent sections, at most a 20-minute break: remind once (PRD 8.3). */
@@ -173,6 +181,9 @@ class CourseScheduler(
 
     companion object {
         const val MAX_BREAK_MINUTES = 20L
+
+        /** The start section closest to [start] at which a class of [length] sections still ends within [sectionCount]. */
+        fun fitStart(start: Int, length: Int, sectionCount: Int): Int = start.coerceIn(1, (sectionCount - length + 1).coerceAtLeast(1))
         private val HHMM = DateTimeFormatter.ofPattern("HH:mm")
 
         /** "课程名 · 节次 · 教室 · 开始时间" (PRD 8.3). */

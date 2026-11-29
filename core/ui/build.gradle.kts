@@ -17,6 +17,8 @@ dependencies {
     api(libs.compose.material.icons.extended)
     api(libs.compose.ui.tooling.preview)
     api(libs.androidx.lifecycle.runtime.compose)
+    // Already used by :app and every feature: the shared page shell / transitions (nav/NavMotion.kt) need NavGraphBuilder.
+    implementation(libs.androidx.navigation.compose)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit5.api)

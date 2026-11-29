@@ -135,6 +135,40 @@ class ActionsTest {
     }
 
     @Test
+    fun applyingAColourSchemeRecoloursOnlyTheCurrentSemesterInOrder() {
+        val courses = CourseActions(repo, log)
+        assertTrue(courses.save(CourseActions.CourseInput("线代", "", "", 0, java.time.DayOfWeek.FRIDAY, 5, 6, "1-18"), null))
+        val otherSemester = data.courses.filter { it.semesterId != data.semester!!.id }.associate { it.id to it.color }
+        val scheme = listOf(0xFF111111.toInt(), 0xFF222222.toInt(), 0xFF333333.toInt())
+        courses.applyScheme(scheme)
+        val ordered = data.semesterCourses.sortedWith(compareBy({ it.createdAt }, { it.name }))
+        assertEquals(scheme.take(ordered.size), ordered.map { it.color })
+        assertEquals(otherSemester, data.courses.filter { it.semesterId != data.semester!!.id }.associate { it.id to it.color })
+    }
+
+    @Test
+    fun movesAndSavesOutsideTheSemestersSectionsAreRejected() {
+        val courses = CourseActions(repo, log)
+        val id = data.semesterCourses.first().id
+        val sectionCount = data.semesterSections.size
+        val before = data.courseExceptions.size
+        courses.moveOnce(id, LocalDate.of(2026, 9, 10), java.time.DayOfWeek.FRIDAY, sectionCount, sectionCount + 1)
+        assertEquals(before, data.courseExceptions.size)
+        val tooLate = CourseActions.CourseInput("线代", "", "", 0, java.time.DayOfWeek.FRIDAY, sectionCount, sectionCount + 1, "1-18")
+        assertFalse(courses.save(tooLate, null))
+        courses.moveOnce(id, LocalDate.of(2026, 9, 10), java.time.DayOfWeek.FRIDAY, sectionCount - 1, sectionCount)
+        assertEquals(before + 1, data.courseExceptions.size)
+    }
+
+    @Test
+    fun oneCourseCanTakeItsOwnColour() {
+        val courses = CourseActions(repo, log)
+        val id = data.semesterCourses.first().id
+        courses.setColors(mapOf(id to 0xFF123456.toInt()))
+        assertEquals(0xFF123456.toInt(), data.courses.first { it.id == id }.color)
+    }
+
+    @Test
     fun courseConflictsAreReportedBeforeSaving() {
         val courses = CourseActions(repo, log)
         val clash = CourseActions.CourseInput("线代", "", "", 0, java.time.DayOfWeek.MONDAY, 2, 3, "1-18")

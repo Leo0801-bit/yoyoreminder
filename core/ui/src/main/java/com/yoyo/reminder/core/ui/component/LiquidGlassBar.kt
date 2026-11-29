@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -84,6 +86,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.yoyo.reminder.core.ui.glass.GlassLevel
+import com.yoyo.reminder.core.ui.glass.GlassSwitch
+import com.yoyo.reminder.core.ui.glass.GlassTokens
+import com.yoyo.reminder.core.ui.glass.LiquidGlassPainter
+import com.yoyo.reminder.core.ui.glass.LiquidGlassTier
+import com.yoyo.reminder.core.ui.glass.drawGlassBezel
+import com.yoyo.reminder.core.ui.glass.liquidGlassRenderEffect
+import com.yoyo.reminder.core.ui.glass.resolveGlassLevel
+import com.yoyo.reminder.core.ui.theme.CapsuleToken
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -150,11 +161,67 @@ fun LiquidGlassBar(
     modifier: Modifier = Modifier,
 ) {
     require(tabs.size % 2 == 0) { "the action sits in the middle of an even number of tabs" }
+    val half = tabs.size / 2
+    LiquidGlassTrack(
+        count = tabs.size,
+        selected = selected,
+        onSelect = onSelect,
+        backdrop = backdrop,
+        modifier = modifier,
+        gapSlot = half,
+        pillWidth = LiquidGlass.PILL_WIDTH,
+        gap = { m -> ActionPill(actionIcon, actionLabel, onAction, m) },
+    ) { i, lit, m -> TabItem(tabs[i], lit = lit, selected = i == selected, m) { onSelect(i) } }
+}
+
+/**
+ * The same liquid-glass dock as the bottom navigation, for choosing one of a few text options inside a page (date mode,
+ * alert mode, theme …): the same capsule, resting pill, lifting soap-bubble lens, drag-to-slide, magnification, sheen,
+ * motion-only aberration and settle squash. Only the pill width follows the option width.
+ */
+@Composable
+fun <T> LiquidGlassSegmented(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
+    val index = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    val currentOptions by rememberUpdatedState(options)
+    LiquidGlassTrack(
+        count = options.size,
+        selected = index,
+        onSelect = { currentOptions.getOrNull(it)?.let { o -> onSelect(o.first) } },
+        backdrop = null,
+        modifier = modifier.selectableGroup(),
+    ) { i, lit, m -> SegmentItem(options[i].second, lit = lit, selected = i == index, m) { onSelect(options[i].first) } }
+}
+
+/**
+ * The engine shared by [LiquidGlassBar] and [LiquidGlassSegmented]: a glass capsule split into equal slots, one of which
+ * ([gapSlot]) may hold a non-selectable control, with the lens that lifts, follows a drag and settles on the chosen item.
+ * [pillWidth] null → the resting pill fills its slot (less a small inset).
+ */
+@Composable
+private fun LiquidGlassTrack(
+    count: Int,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    backdrop: GlassBackdrop?,
+    modifier: Modifier,
+    gapSlot: Int = -1,
+    pillWidth: Dp? = null,
+    gap: @Composable (Modifier) -> Unit = {},
+    item: @Composable (index: Int, lit: Boolean, modifier: Modifier) -> Unit,
+) {
     val c = YoyoTheme.colors
+    // W9-01d: the drag motion (pick up / follow / settle) shared with the timetable course drag.
+    val dragSpring = YoyoTheme.motion.dragSpring
     val reduceMotion = YoyoTheme.motion.long == 0
     val density = LocalDensity.current
-    val half = tabs.size / 2
-    val slots = tabs.size + 1
+    val hasGap = gapSlot in 0..count
+    val slots = count + if (hasGap) 1 else 0
     val currentOnSelect by rememberUpdatedState(onSelect)
     val currentSelected by rememberUpdatedState(selected)
 
@@ -165,9 +232,13 @@ fun LiquidGlassBar(
         BoxWithConstraints(Modifier.fillMaxWidth().height(LiquidGlass.BAR_HEIGHT)) {
             val slotPx = constraints.maxWidth.toFloat() / slots
             val slotDp = maxWidth / slots
-            fun slotOfTab(i: Int) = if (i < half) i else i + 1
+            fun slotOfTab(i: Int) = if (!hasGap || i < gapSlot) i else i + 1
+            fun tabOfSlot(s: Int) = if (!hasGap || s < gapSlot) s else s - 1
             fun centerOf(i: Int) = (slotOfTab(i) + 0.5f) * slotPx
-            fun nearestTab(x: Float): Int = tabs.indices.minBy { abs(centerOf(it) - x) }
+            fun nearestTab(x: Float): Int = (0 until count).minBy { abs(centerOf(it) - x) }
+            // Resting pill and lifted bubble widths: the bar's fixed 76 / 96 dp, or the option slot (bubble 20 dp wider).
+            val restWPx = pillWidth?.let { with(density) { it.toPx() } } ?: (slotPx - with(density) { SEGMENT_PILL_INSET.toPx() } * 2)
+            val liftWPx = restWPx + with(density) { (LiquidGlass.BUBBLE_WIDTH - LiquidGlass.PILL_WIDTH).toPx() }
 
             val lensX = remember { Animatable(centerOf(selected)) }
             val lift = remember { Animatable(0f) }
@@ -203,11 +274,11 @@ fun LiquidGlassBar(
                         // Start sinking back while still gliding in, as the reference does: no pause at full size.
                         snapshotFlow { abs(lensX.value - target) < slotPx * SETTLE_AT }.first { it }
                         up.cancel()
-                        lift.animateTo(0f, spring(dampingRatio = SETTLE_DAMPING, stiffness = SETTLE_STIFFNESS))
+                        lift.animateTo(0f, dragSpring.settle())
                         move.join()
                     }
                 } else {
-                    lift.animateTo(0f, spring(dampingRatio = SETTLE_DAMPING, stiffness = SETTLE_STIFFNESS))
+                    lift.animateTo(0f, dragSpring.settle())
                 }
             }
 
@@ -218,7 +289,8 @@ fun LiquidGlassBar(
             // The capsule is the same frosted material as the bar: its own blurred window onto the page (Android 12+).
             val lensLayer = rememberGraphicsLayer()
             var rowOffset by remember { mutableStateOf(Offset.Zero) }
-            val lensBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            // W9-01a D-001: with the glass switch off the indicator does not sample the page either (opaque frosted base).
+            val lensBlur = backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && GlassSwitch.effective
             val lensBlurPx = with(density) { LiquidGlass.PILL_BLUR.toPx() }
 
             // Motion-only chromatic-aberration layer of the indicator, blurred as a whole so the colour is a soft glow
@@ -234,7 +306,7 @@ fun LiquidGlassBar(
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             val startSlot = (down.position.x / slotPx).toInt().coerceIn(0, slots - 1)
-                            if (startSlot == half) return@awaitEachGesture // the "+" pill handles its own clicks
+                            if (hasGap && startSlot == gapSlot) return@awaitEachGesture // the "+" pill handles its own clicks
                             var drag = false
                             while (true) {
                                 val event = awaitPointerEvent()
@@ -242,14 +314,14 @@ fun LiquidGlassBar(
                                 if (!drag && !reduceMotion && abs(change.position.x - down.position.x) > viewConfiguration.touchSlop) {
                                     drag = true
                                     dragging = true
-                                    scope.launch { lift.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = LIFT_STIFFNESS)) }
+                                    scope.launch { lift.animateTo(1f, dragSpring.lift()) }
                                 }
                                 if (drag) {
                                     change.consume()
                                     val x = change.position.x.coerceIn(slotPx * 0.5f, size.width - slotPx * 0.5f)
                                     // A stiff spring rather than a snap: the bubble glides to where the drag began and trails
                                     // the finger slightly, like a drop being pulled.
-                                    scope.launch { lensX.animateTo(x, spring(dampingRatio = 0.85f, stiffness = FOLLOW_STIFFNESS)) }
+                                    scope.launch { lensX.animateTo(x, dragSpring.follow()) }
                                 }
                                 if (!change.pressed) break
                             }
@@ -257,7 +329,7 @@ fun LiquidGlassBar(
                                 dragging = false
                                 choose(nearestTab(lensX.value))
                             } else {
-                                choose(if (startSlot < half) startSlot else startSlot - 1)
+                                choose(tabOfSlot(startSlot))
                             }
                         }
                     }
@@ -269,7 +341,7 @@ fun LiquidGlassBar(
                         // Fixed-size indicator: 76 × 44 at rest; lifted 96 × 72, taller than the 60 dp bar so it overflows
                         // its top and bottom edges. Squash & stretch: faster travel stretches it and flattens it a little.
                         val stretch = (abs(lensX.velocity) / STRETCH_VELOCITY).coerceAtMost(MAX_STRETCH)
-                        val w = (px.restW + (px.liftW - px.restW) * p) * (1f + stretch)
+                        val w = (restWPx + (liftWPx - restWPx) * p) * (1f + stretch)
                         val h = (px.restH + (px.liftH - px.restH) * p) / (1f + stretch * 0.35f)
                         // Keep the capsule inside the bar's rounded ends: on the first / last tab it is wider than its slot,
                         // and poking past the bar's end made two outlines cross. (Top / bottom overflow is intended.)
@@ -324,7 +396,8 @@ fun LiquidGlassBar(
                             drawRect(look.bottomGlow, Offset(rect.left, rect.top + rect.height * 0.55f), Size(rect.width, rect.height * 0.45f))
                         }
                         // A single, hairline-soft rim: one edge, bright on top, fading toward the bottom.
-                        drawRoundRect(look.rim, rect.topLeft, rect.size, radius, style = Stroke(px.rim))
+                        // W9-01c: the capsule edge (1 px inner highlight; moves down while the indicator is lifted).
+                        drawCapsuleEdge(rect, look.dark, p)
                         // ---- Motion-only chromatic-aberration layer: left / right edges only, blurred into a glow. ----
                         if (moving > 0.02f) {
                             val split = moving * px.maxSplit
@@ -356,10 +429,11 @@ fun LiquidGlassBar(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                tabs.forEachIndexed { i, t ->
-                    if (i == half) ActionPill(actionIcon, actionLabel, onAction, Modifier.width(slotDp))
-                    TabItem(t, lit = i == highlighted, selected = i == selected, Modifier.width(slotDp).fillMaxHeight()) { onSelect(i) }
+                for (i in 0 until count) {
+                    if (hasGap && i == gapSlot) gap(Modifier.width(slotDp))
+                    item(i, i == highlighted, Modifier.width(slotDp).fillMaxHeight())
                 }
+                if (hasGap && gapSlot == count) gap(Modifier.width(slotDp))
             }
         }
     }
@@ -372,7 +446,7 @@ private fun DrawScope.softShadow(paint: Paint, rect: Rect, radius: Float, color:
 }
 
 /** Colours of capsule, pill and bubble; light values sampled from the reference screenshots. */
-private class BubbleLook(dark: Boolean, background: Color) {
+private class BubbleLook(val dark: Boolean, background: Color) {
     /** Opaque base under the capsule's blurred window (the page colour), so nothing of the bar shows through it. */
     val base = background
     /** Resting capsule veil: clean frosted white. */
@@ -393,9 +467,7 @@ private class BubbleLook(dark: Boolean, background: Color) {
 
 /** Bubble geometry in pixels, computed once per density. */
 private class BubblePx(d: Float) {
-    val restW = LiquidGlass.PILL_WIDTH.value * d
     val restH = LiquidGlass.PILL_HEIGHT.value * d
-    val liftW = LiquidGlass.BUBBLE_WIDTH.value * d
     val liftH = LiquidGlass.BUBBLE_HEIGHT.value * d
     val radius = LiquidGlass.PILL_RADIUS.value * d
     val rim = 0.75.dp.value * d
@@ -441,6 +513,16 @@ private fun GlassCapsule(backdrop: GlassBackdrop?, modifier: Modifier) {
     val ambientBlur = with(density) { LiquidGlass.SHADOW_AMBIENT_BLUR.toPx() }
     val dropBlur = with(density) { LiquidGlass.SHADOW_DROP_BLUR.toPx() }
     val dropDy = with(density) { LiquidGlass.SHADOW_DROP_DY.toPx() }
+    // W9-01a: the navigation island is GlassTokens.Large. LENS → the AGSL lens chained after the live blur; switch off
+    // (or a FAKE / NONE device) → the cheap tier, no backdrop sampling at all; BLUR → the blur as before.
+    val context = LocalContext.current
+    val device = remember { LiquidGlassTier.detect(context) }
+    val level = resolveGlassLevel(device, enabled = true, live = true, switchOn = GlassSwitch.effective)
+    val token = GlassTokens.Large
+    val sampling = canBlur && (level == GlassLevel.LENS || level == GlassLevel.BLUR)
+    val fake = remember { LiquidGlassPainter() }
+    val effectKey = remember { arrayOfNulls<Any>(2) }
+    val bezelPx = with(density) { token.bezelWidth.toPx() }
 
     Box(
         modifier
@@ -457,21 +539,29 @@ private fun GlassCapsule(backdrop: GlassBackdrop?, modifier: Modifier) {
             .onGloballyPositioned { barOffset = it.positionInRoot() }
             .clip(shape)
             .drawBehind {
-                if (canBlur) {
+                val r = barRadiusPx
+                val rect = Rect(Offset.Zero, size)
+                path.reset(); path.addRoundRect(RoundRect(rect, CornerRadius(r, r)))
+                if (sampling) {
                     val shift = barOffset - backdrop!!.sourceOffset
-                    if (barLayer.renderEffect == null) barLayer.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                    val key = level to size
+                    if (effectKey[0] != key) {
+                        barLayer.renderEffect = if (level == GlassLevel.LENS) {
+                            liquidGlassRenderEffect(size, r, token, density.density, c.surface, c.isDark, blurPx) ?: BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                        } else {
+                            BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                        }
+                        effectKey[0] = key
+                    }
                     barLayer.record { translate(-shift.x, -shift.y) { drawLayer(backdrop.layer) } }
                     drawLayer(barLayer)
+                    drawRect(veil)
+                    drawRect(topSheen)
+                } else {
+                    with(fake) { drawLiquidGlassBody(path, rect, r, GlassLevel.FAKE, null, token, c.surface, Offset.Zero, 0f, c.isDark) }
                 }
-                drawRect(veil)
-                drawRect(topSheen)
-                val r = barRadiusPx
-                val cr = CornerRadius(r, r)
-                // Brighter, colourless inner edge (thick glass). No rainbow here: at rest the glass is clean; the
-                // dispersion layer in LiquidGlassBar adds colour only while something moves.
-                drawRoundRect(edgeGlow, Offset.Zero, size, cr, style = Stroke(glowPx))
-                // One specular rim, bright on top: a single clean edge.
-                drawRoundRect(topRim, Offset(rimPx / 2, rimPx / 2), Size(size.width - rimPx, size.height - rimPx), cr, style = Stroke(rimPx))
+                // One edge, shared by all tiers: the W9-01a bezel (bright upper-left, dark lower-right).
+                drawGlassBezel(path, rect, c.surface, bezelPx)
             },
     )
 }
@@ -512,6 +602,24 @@ private fun TabItem(tab: GlassTab, lit: Boolean, selected: Boolean, modifier: Mo
     }
 }
 
+/** One option of [LiquidGlassSegmented]: text only, lit like a tab while the lens is over it. */
+@Composable
+private fun SegmentItem(label: String, lit: Boolean, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+    val c = YoyoTheme.colors
+    val color by animateColorAsState(if (lit) c.primary else c.textPrimary, tween(YoyoTheme.motion.short), label = "segment")
+    Box(
+        // Taps and drags are handled by the track; semantics keep each option reachable for TalkBack.
+        modifier.semantics(mergeDescendants = true) {
+            role = Role.RadioButton
+            this.selected = selected
+            onClick(label) { onSelect(); true }
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = color, style = YoyoTheme.type.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
+    }
+}
+
 /** Geometry of the bar, kept together so the shell and screens agree on how much room it takes. */
 object LiquidGlass {
     // Bar
@@ -533,8 +641,9 @@ object LiquidGlass {
     val SHADOW_AMBIENT_BLUR = 8.dp
     // Selected capsule (fixed size, not slot-wide). A 360 dp bar has 72 dp slots, so 74 stays clear of the "+".
     val PILL_WIDTH = 76.dp
-    val PILL_HEIGHT = 44.dp
-    val PILL_RADIUS = 22.dp
+    /** W9-01c: the Large capsule (44 dp), radius = height / 2. */
+    val PILL_HEIGHT = CapsuleToken().large
+    val PILL_RADIUS = PILL_HEIGHT / 2
     val PILL_BLUR = 18.dp
     // Lifted bubble (press / drag / switch).
     val BUBBLE_WIDTH = 96.dp
@@ -547,6 +656,8 @@ object LiquidGlass {
 }
 
 
+/** Gap between a segment pill and its slot edges. */
+private val SEGMENT_PILL_INSET = 3.dp
 private const val ACTION_TINT = 0.94f
 private const val ACTION_WIDTH_FRACTION = 0.84f
 private const val MAGNIFY = 0.10f
@@ -555,11 +666,8 @@ private const val MAX_STRETCH = 0.18f
 private const val FRINGE_VELOCITY = 3000f
 private const val LIFT_STIFFNESS = 900f
 private const val TRAVEL_STIFFNESS = 420f
-private const val SETTLE_STIFFNESS = 520f
 /** Under-damped but mild: one light squash on landing, no wobble. */
-private const val SETTLE_DAMPING = 0.58f
 private const val NAV_MAX_DELAY_MS = 300L
-private const val FOLLOW_STIFFNESS = 1400f
 /** Fractions of a tab width: when the lens counts as arrived (page switch) and when it starts to settle. */
 private const val ARRIVED = 0.15f
 private const val SETTLE_AT = 0.25f

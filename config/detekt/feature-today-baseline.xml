@@ -1,0 +1,68 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt$@Composable fun Entry(e: AgendaEntry, compact: Boolean = false, onToggle: (() -&gt; Unit)? = null, onClick: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TodayScreen(vm: TodayViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:TodayScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TodayScreen(vm: TodayViewModel = hiltViewModel())</ID>
+    <ID>MagicNumber:TodayScreen.kt$10</ID>
+    <ID>MagicNumber:TodayScreen.kt$11</ID>
+    <ID>MagicNumber:TodayScreen.kt$13</ID>
+    <ID>MagicNumber:TodayScreen.kt$14</ID>
+    <ID>MagicNumber:TodayScreen.kt$17</ID>
+    <ID>MagicNumber:TodayScreen.kt$3</ID>
+    <ID>MagicNumber:TodayScreen.kt$5</ID>
+    <ID>MaxLineLength:MakeupScreen.kt$YoyoButton(stringResource(R.string.makeup_done), { vm.complete(m) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:MakeupScreen.kt$YoyoButton(stringResource(R.string.makeup_open), { nav.openEvent(m.sourceId!!, m.occurrenceLocal) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:MakeupScreen.kt$YoyoTopBar(stringResource(R.string.makeup_title), subtitle = stringResource(R.string.makeup_subtitle), onBack = nav::back)</ID>
+    <ID>MaxLineLength:MakeupScreen.kt$if (shown &lt; missed.size) item { YoyoButton(stringResource(R.string.makeup_load_more), { shown += vm.pageSize }, variant = ButtonVariant.TEXT) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$GlassDragPiece(active = { state.dismissDirection != SwipeToDismissBoxValue.Settled }, offset = { runCatching { state.requireOffset() }.getOrDefault(0f) }) { content() }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Icon(Icons.Outlined.Close, contentDescription = stringResource(com.yoyo.reminder.core.ui.R.string.ui_close), tint = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$IconButton(onClick = { weekOpen = !weekOpen }) { Icon(if (weekOpen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = stringResource(R.string.today_section_week)) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$LazyColumn</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Modifier.fillMaxSize().background(if (toEnd) YoyoTheme.colors.primaryContainer else YoyoTheme.colors.warningContainer).padding(horizontal = YoyoTheme.spacing.l)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Row</ID>
+    <ID>MaxLineLength:TodayScreen.kt$SwipeRow</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Text(if (toEnd) completeLabel else moreLabel, style = YoyoTheme.type.caption, color = YoyoTheme.colors.textPrimary)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Text(stringResource(R.string.today_lunar_day, s.lunar, kind), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Text(stringResource(R.string.today_missed_action), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Text(stringResource(R.string.today_onboard_body), style = YoyoTheme.type.caption, color = YoyoTheme.colors.onPrimaryContainer)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$Text(stringResource(R.string.today_onboard_title), style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.onPrimaryContainer)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoButton(stringResource(R.string.today_action_delete), { actionsFor = null; delete(e) }, variant = ButtonVariant.TEXT, icon = Icons.Outlined.Delete)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoButton(stringResource(R.string.today_action_open), { actionsFor = null; open(e, nav) }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoButton(stringResource(R.string.today_action_postpone_day), { vm.postpone(occ, Duration.ofDays(1)); actionsFor = null }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoButton(stringResource(R.string.today_action_postpone_hour), { vm.postpone(occ, Duration.ofHours(1)); actionsFor = null }, variant = ButtonVariant.TEXT, icon = Icons.Outlined.Schedule)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoButton(stringResource(R.string.today_onboard_holiday), onHoliday, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoButton(stringResource(R.string.today_onboard_import), onImport, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoCard</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoStat(events.count { !it.done }.toString(), stringResource(R.string.today_stat_todo), Modifier.weight(1f), highlight = true)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$YoyoStat(s.entries.values.count { it.course != null &amp;&amp; !it.plan.cancelled }.toString(), stringResource(R.string.today_stat_courses), Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:TodayScreen.kt$banner.shown?.let { issue -&gt; item { Banner(issue, banner.moreCount, onRetry = vm::retrySave) { nav.openTab(Routes.SETTINGS) } } }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$confirmText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_close)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$customActions = listOf(CustomAccessibilityAction(completeLabel) { onComplete(); true }, CustomAccessibilityAction(moreLabel) { onMore(); true })</ID>
+    <ID>MaxLineLength:TodayScreen.kt$e.holiday?.let { h -&gt; YoyoButton(stringResource(R.string.today_action_skip), { vm.muteHoliday(h.key); actionsFor = null }, variant = ButtonVariant.TEXT) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$if</ID>
+    <ID>MaxLineLength:TodayScreen.kt$if (occ.event.ruleKind != com.yoyo.reminder.core.model.RuleKind.NONE) YoyoButton(stringResource(R.string.today_action_skip), { vm.skip(occ); actionsFor = null }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$if (s.showOnboarding) item { Onboarding(onFirst = { nav.quickCreate(s.today) }, onImport = { nav.open(Routes.IMPORT) }, onHoliday = vm::enableHolidays, onSkip = { vm.dismissOnboarding() }) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$leading = { Icon(Icons.Outlined.NotificationsOff, contentDescription = null, tint = YoyoTheme.colors.textPrimary) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$scope.launch { if (snackbar.undoBar(deletedMsg.replace("%s", e.plan.title), undoLabel) &amp;&amp; !vm.undo(undo)) snackbar.showSnackbar(expiredMsg) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$title = p.title</ID>
+    <ID>MaxLineLength:TodayScreen.kt$title = text.relativeDay(date, s.today)</ID>
+    <ID>MaxLineLength:TodayScreen.kt$trailing = { Text(stringResource(R.string.today_week_count, entries.size), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary) }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$val danger = issue.group == com.yoyo.reminder.core.domain.home.BannerGroup.UNREACHABLE || issue == BannerIssue.DATA_ERROR</ID>
+    <ID>MaxLineLength:TodayScreen.kt$val issues = DegradationMatrix.evaluate(health.dependencies(s.holidayDataFresh, forceStopped)).banners.toMutableSet()</ID>
+    <ID>MaxLineLength:TodayScreen.kt$val source = when (p.sourceType) { SourceType.EVENT -&gt; SourceMark.EVENT; SourceType.COURSE -&gt; SourceMark.COURSE; SourceType.HOLIDAY -&gt; SourceMark.HOLIDAY }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$val sourceLabel = stringResource(when (source) { SourceMark.EVENT -&gt; R.string.today_source_event; SourceMark.COURSE -&gt; R.string.today_source_course; SourceMark.HOLIDAY -&gt; R.string.today_source_holiday })</ID>
+    <ID>MaxLineLength:TodayScreen.kt$when (s.hour) { in 5..10 -&gt; R.string.today_greet_morning; in 11..13 -&gt; R.string.today_greet_noon; in 14..17 -&gt; R.string.today_greet_afternoon; else -&gt; R.string.today_greet_evening }</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$MakeupViewModel$val o = agenda.eventOccurrences(d, occ.toLocalDate(), occ.toLocalDate(), repo.time.zone(), listOf(e)).firstOrNull { it.originalLocal == occ } ?: return</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$MissedWindow$return engine.state.value.logs.filter { MissedDetector.isMissed(it.log, now) &amp;&amp; it.log.scheduledAt.isAfter(start) }.map { it.log.dedupeKey }.toSet()</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$lunar = lunar</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$plan = plan</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$val</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$val missed = alarms.logs.filter { MissedDetector.isMissed(it.log, now) &amp;&amp; it.log.scheduledAt.isAfter(windowStart) }</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$val week = (1L..WEEK_DAYS).map { today.plusDays(it) }.map { d -&gt; d to agenda.dayEntries(data, d, zone).sortedWith(compareBy({ !it.plan.allDay }, { it.plan.startLocal })) }</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$}</ID>
+    <ID>ReturnCount:TodayViewModel.kt$MakeupViewModel$fun complete(item: LoggedDelivery)</ID>
+    <ID>TooManyFunctions:TodayViewModel.kt$TodayViewModel : ViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

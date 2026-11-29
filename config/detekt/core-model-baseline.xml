@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>MagicNumber:Entities.kt$Course$15</ID>
+    <ID>MagicNumber:Entities.kt$Section$12</ID>
+    <ID>MagicNumber:Entities.kt$Semester$30</ID>
+    <ID>MaxLineLength:Entities.kt$LunarAnchor</ID>
+    <ID>MaxLineLength:Enums.kt$FailReason$enum</ID>
+    <ID>MaxLineLength:ModelTest.kt$ModelTest$ReminderSpec("s4", "guest", SourceType.EVENT, "e1", offsetMinutes = 5, absoluteAt = t0, createdAt = t0, updatedAt = t0)</ID>
+    <ID>MaxLineLength:ModelTest.kt$ModelTest$expectFailure { Course("c", "guest", "sem", "高数", leadMinutes = listOf(30, 15, 5), createdAt = t0, updatedAt = t0) }</ID>
+  </CurrentIssues>
+</SmellBaseline>

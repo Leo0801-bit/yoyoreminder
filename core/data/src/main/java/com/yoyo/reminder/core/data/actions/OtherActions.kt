@@ -159,6 +159,8 @@ class CourseActions(private val repo: Repository, private val log: ActivityLog) 
         val d = repo.data.value ?: return false
         val semester = d.semester ?: return false
         if (!input.valid) return false
+        // The slot must lie within the semester's configured sections (an out-of-range slot cannot be scheduled).
+        if (input.startSection < 1 || input.endSection > d.semesterSections.size) return false
         val now = time.now()
         repo.update { cur ->
             val oldSlot = editingSlotId?.let { sid -> cur.slots.firstOrNull { it.id == sid } }
@@ -194,13 +196,51 @@ class CourseActions(private val repo: Repository, private val log: ActivityLog) 
     }
 
     /** One-off move of a class to another weekday/section in the same week (调课, MOVE exception). */
-    fun moveOnce(courseId: String, date: LocalDate, toWeekday: DayOfWeek, startSection: Int, endSection: Int) = repo.update { d ->
+    fun moveOnce(courseId: String, date: LocalDate, toWeekday: DayOfWeek, startSection: Int, endSection: Int) {
+        val sectionCount = repo.data.value?.semesterSections?.size ?: return
+        // Never store a move outside the semester's configured sections (an out-of-range slot cannot be scheduled).
+        if (startSection < 1 || endSection > sectionCount || startSection > endSection) return
+        moveOnceChecked(courseId, date, toWeekday, startSection, endSection)
+    }
+
+    private fun moveOnceChecked(
+        courseId: String,
+        date: LocalDate,
+        toWeekday: DayOfWeek,
+        startSection: Int,
+        endSection: Int,
+    ) = repo.update { d ->
         val rest = d.courseExceptions.filterNot { it.courseId == courseId && it.dateLocal == date && it.type == CourseExceptionType.MOVE }
         val slot = CourseSlot(newId("slot"), courseId, toWeekday, startSection, endSection, "1-30")
         d.copy(courseExceptions = rest + CourseException(newId("cex"), courseId, date, CourseExceptionType.MOVE, newSlot = slot))
     }
 
     fun setFollowShiftedWorkdays(on: Boolean) = repo.update { it.copy(followShiftedWorkdays = on) }
+
+    /**
+     * W9-01d: recolour courses — only their existing `color` column (no schema change). Used for one course's colour
+     * and for applying a whole colour scheme to the current semester.
+     */
+    fun setColors(colors: Map<String, Int>) {
+        if (colors.isEmpty()) return
+        val now = time.now()
+        repo.update { d ->
+            d.copy(
+                courses = d.courses.map { c ->
+                    colors[c.id]?.takeIf { it != c.color }?.let { c.copy(color = it, updatedAt = now) } ?: c
+                },
+            )
+        }
+        log.log(repo.namespace, "course colours set")
+    }
+
+    /** W9-01d: the current semester's courses, in a stable order (created, then name), take the scheme's colours in turn. */
+    fun applyScheme(colors: List<Int>) {
+        val d = repo.data.value ?: return
+        if (colors.isEmpty()) return
+        val ordered = d.semesterCourses.sortedWith(compareBy({ it.createdAt }, { it.name }))
+        setColors(ordered.mapIndexed { i, c -> c.id to colors[i % colors.size] }.toMap())
+    }
 
     fun setShiftedWorkdayFollows(date: LocalDate, weekday: DayOfWeek) = repo.update { d ->
         val rest = d.courseExceptions.filterNot { it.dateLocal == date && it.type == CourseExceptionType.WORKDAY_FOLLOW }

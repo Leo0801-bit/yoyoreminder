@@ -11,6 +11,27 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.room) apply false
+    // Gate plugins (PRD 1.3 whitelist; W9-01a §3.8): declared here, applied below to the library modules, not :app.
+    alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.kover) apply false
+}
+
+// ktlintCheck / detekt on every module except :app. Existing code is frozen in per-module baselines under config/
+// (introducing the gates must not rewrite the codebase); new and changed code is checked in full.
+subprojects {
+    if (name == "app") return@subprojects
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    apply(plugin = "io.gitlab.arturbosch.detekt")
+    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
+        baseline.set(rootProject.file("config/ktlint/${project.name}-baseline.xml"))
+        filter { exclude { it.file.path.contains("/build/") || it.file.path.contains("\build\\") } }
+    }
+    extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
+        buildUponDefaultConfig = true
+        config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+        baseline = rootProject.file("config/detekt/${project.name}-baseline.xml")
+    }
 }
 
 // Shared baseline of PRD 1.1 for every Android library module: compile/target 35, min 26, JDK 17.

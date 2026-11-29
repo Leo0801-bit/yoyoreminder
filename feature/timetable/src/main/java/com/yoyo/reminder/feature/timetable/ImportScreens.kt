@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.timetable
 
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -20,8 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -43,9 +48,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
-import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.yoyo.reminder.core.data.actions.ImportActions
+import com.yoyo.reminder.core.data.ai.AiClient
+import com.yoyo.reminder.core.data.ai.AiSettings
+import com.yoyo.reminder.core.data.ai.ImportConfigStore
+import com.yoyo.reminder.core.domain.importing.edu.AiConfig
+import com.yoyo.reminder.core.domain.importing.edu.AiPrompts
+import com.yoyo.reminder.core.domain.importing.edu.EduSystem
 import com.yoyo.reminder.core.data.actions.ImportOutcome
 import com.yoyo.reminder.core.data.actions.ImportPreview
 import com.yoyo.reminder.core.data.draft.DraftStore
@@ -64,6 +74,7 @@ import com.yoyo.reminder.core.ui.component.YoyoListRow
 import com.yoyo.reminder.core.ui.component.YoyoNavRow
 import com.yoyo.reminder.core.ui.component.YoyoSectionHeader
 import com.yoyo.reminder.core.ui.component.YoyoStat
+import com.yoyo.reminder.core.ui.component.YoyoSwitchRow
 import com.yoyo.reminder.core.ui.component.YoyoTopBar
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
@@ -86,6 +97,8 @@ class ImportViewModel @Inject constructor(
     private val repo: Repository,
     private val imports: ImportActions,
     private val drafts: DraftStore,
+    private val config: ImportConfigStore,
+    private val ai: AiClient,
 ) : ViewModel() {
     val pending = imports.pending
     val outcome = imports.outcome
@@ -116,16 +129,45 @@ class ImportViewModel @Inject constructor(
         }
     }
 
+    /** The built-in DeepSeek service (used unless the user chose their own). */
+    val builtinAi: AiConfig = config.builtinAi
+
+    suspend fun aiConfig(): AiConfig = config.ai()
+
+    suspend fun aiSettings(): AiSettings = config.aiSettings()
+
+    suspend fun saveAi(settings: AiSettings) = config.saveAi(settings)
+
+    /** Sends content to the AI service in use; the answer is staged as "<label>.ai" for the preview. */
+    suspend fun recognize(
+        label: String,
+        source: String,
+        content: String,
+        imagesJpegBase64: List<String> = emptyList(),
+    ) {
+        val answer = ai.chat(config.ai(), AiPrompts.COURSE_SYSTEM, AiPrompts.courseUser(source, content), imagesJpegBase64)
+        stage(label + ImportActions.AI_SUFFIX, answer.toByteArray(Charsets.UTF_8))
+    }
+
+    /** Stages what the 教务 WebView captured as "<system>.edu". */
+    suspend fun stageEdu(
+        system: EduSystem,
+        payload: String,
+    ) = stage(system.id + ImportActions.EDU_SUFFIX, payload.toByteArray(Charsets.UTF_8))
+
+    /** A one-line request to check the AI settings. */
+    suspend fun testAi(cfg: AiConfig): String = ai.chat(cfg, "你是连通性测试助手。", "请只回复：OK")
+
     fun cancel() {
         job?.cancel()
         _parsing.value = false
         viewModelScope.launch { drafts.clear(repo.namespace, DraftStore.FORM_IMPORT_PREVIEW) }
     }
 
-    fun commit(p: ImportPreview, listId: String, onDone: () -> Unit) {
+    fun commit(p: ImportPreview, listId: String, replace: Boolean = false, onDone: () -> Unit) {
         viewModelScope.launch {
             when (p) {
-                is ImportPreview.Csv -> imports.commitCsv(p, ColorToken.PALETTE.map { it.toArgb() })
+                is ImportPreview.Csv -> imports.commitCsv(p, ColorToken.PALETTE.map { it.toArgb() }, replace)
                 is ImportPreview.Ics -> imports.commitIcs(p, listId)
             }
             drafts.clear(repo.namespace, DraftStore.FORM_IMPORT_PREVIEW)
@@ -134,7 +176,7 @@ class ImportViewModel @Inject constructor(
     }
 }
 
-private fun displayName(ctx: Context, uri: Uri): String =
+internal fun displayName(ctx: Context, uri: Uri): String =
     ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: uri.lastPathSegment.orEmpty()
 
 private val SUPPORTED = listOf(".csv", ".ics", ".txt")
@@ -145,14 +187,22 @@ fun ImportEntryScreen(vm: ImportViewModel = hiltViewModel()) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var unsupported by remember { mutableStateOf(false) }
+    var unsupported by remember { mutableStateOf<String?>(null) }
     var copied by remember { mutableStateOf(false) }
+    var recognizing by remember { mutableStateOf(false) }
+    val fileLabel = stringResource(R.string.ait_label_file)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val name = displayName(context, uri)
             val ext = name.substringAfterLast('.', "").lowercase()
-            if (ext.isNotEmpty() && ".$ext" !in SUPPORTED) { unsupported = true; return@launch }
+            // PDF, Excel, Word, pictures …: recognised by AI instead of the CSV / ICS parsers.
+            if (ext.isNotEmpty() && ".$ext" !in SUPPORTED) {
+                recognizing = true
+                unsupported = recognizeFile(vm, { readForAi(context, uri, name) }, fileLabel) { nav.open(Routes.IMPORT_PREVIEW) }
+                recognizing = false
+                return@launch
+            }
             val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: return@launch
             vm.stage(name, bytes)
             nav.open(Routes.IMPORT_PREVIEW)
@@ -161,22 +211,21 @@ fun ImportEntryScreen(vm: ImportViewModel = hiltViewModel()) {
     Column(Modifier.fillMaxSize()) {
         YoyoTopBar(stringResource(R.string.imp_title), onBack = nav::back)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.l)) {
+            SmartImportCard(nav::open)
             YoyoCard {
                 YoyoNavRow(stringResource(R.string.imp_csv), subtitle = stringResource(R.string.imp_csv_desc), icon = Icons.Outlined.School) {
-                    unsupported = false
-                    picker.launch(arrayOf("text/*", "application/vnd.ms-excel", "application/octet-stream"))
+                    unsupported = null
+                    picker.launch(AI_FILE_TYPES)
                 }
                 YoyoDivider()
                 YoyoNavRow(stringResource(R.string.imp_ics), subtitle = stringResource(R.string.imp_ics_desc), icon = Icons.Outlined.Event) {
-                    unsupported = false
+                    unsupported = null
                     picker.launch(arrayOf("text/calendar", "text/*", "application/octet-stream"))
                 }
                 YoyoDivider()
                 YoyoNavRow(stringResource(R.string.imp_manual)) { nav.open(Routes.courseEdit()) }
             }
-            if (unsupported) {
-                YoyoCard(Modifier.padding(top = YoyoTheme.spacing.m), emphasis = CardEmphasis.DANGER) { YoyoListRow(stringResource(R.string.imp_unsupported)) }
-            }
+            FileStatus(recognizing, unsupported)
             YoyoSectionHeader(stringResource(R.string.imp_template))
             YoyoCard {
                 YoyoListRow(CourseCsvImporter.TEMPLATE_HEADER.joinToString(","), trailing = {
@@ -200,6 +249,8 @@ fun ImportPreviewScreen(vm: ImportViewModel = hiltViewModel()) {
     val parsing by vm.parsing.collectAsStateWithLifecycle()
     val data by vm.data.collectAsStateWithLifecycle()
     var conflictsOk by remember { mutableStateOf(false) }
+    // Re-importing a timetable replaces the semester's courses by default, so two imports never stack up.
+    var replace by remember(p) { mutableStateOf((p as? ImportPreview.Csv)?.existingCourses?.let { it > 0 } ?: false) }
     var listId by remember { mutableStateOf(INBOX_ID) }
     remember { vm.ensureParsed() }
     Column(Modifier.fillMaxSize()) {
@@ -221,9 +272,26 @@ fun ImportPreviewScreen(vm: ImportViewModel = hiltViewModel()) {
             when (preview) {
                 is ImportPreview.Csv -> {
                     val r = preview.result
-                    Text(stringResource(R.string.pre_summary_csv, r.charset, r.rows.size, r.errors.size), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)
+                    val fromFile = preview.sourceType == ImportActions.CSV
+                    val summary = if (fromFile) R.string.pre_summary_csv else R.string.pre_summary_edu
+                    Text(
+                        stringResource(summary, r.charset, r.rows.size, r.errors.size),
+                        style = YoyoTheme.type.body,
+                        color = YoyoTheme.colors.textPrimary,
+                    )
                     if (r.rows.isEmpty() && r.errors.isEmpty()) Text(stringResource(R.string.pre_empty), color = YoyoTheme.colors.textSecondary)
-                    val conflictLines = preview.conflicts.associate { it.first.line to it.second }
+                    val conflicts = if (replace) preview.ownConflicts else preview.conflicts
+                    if (preview.existingCourses > 0) {
+                        YoyoCard(Modifier.padding(top = YoyoTheme.spacing.s), emphasis = if (replace) CardEmphasis.HIGHLIGHT else CardEmphasis.NORMAL) {
+                            YoyoSwitchRow(
+                                stringResource(R.string.pre_replace, preview.existingCourses),
+                                replace,
+                                { replace = it },
+                                subtitle = stringResource(if (replace) R.string.pre_replace_on else R.string.pre_replace_off),
+                            )
+                        }
+                    }
+                    val conflictLines = conflicts.associate { it.first.line to it.second }
                     YoyoCard(Modifier.padding(top = YoyoTheme.spacing.s)) {
                         r.rows.forEachIndexed { i, row ->
                             if (i > 0) YoyoDivider()
@@ -234,8 +302,8 @@ fun ImportPreviewScreen(vm: ImportViewModel = hiltViewModel()) {
                             )
                         }
                     }
-                    Errors(r.errors.map { it.line to it.reason })
-                    if (preview.conflicts.isNotEmpty()) {
+                    if (fromFile) Errors(r.errors.map { it.line to it.reason }) else SourceErrors(r.errors.map { it.reason })
+                    if (conflicts.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(conflictsOk, { conflictsOk = it })
                             Text(stringResource(R.string.pre_confirm_conflicts), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary)
@@ -260,10 +328,10 @@ fun ImportPreviewScreen(vm: ImportViewModel = hiltViewModel()) {
             Spacer(Modifier.height(YoyoTheme.spacing.xl))
         }
         val canImport = when (preview) {
-            is ImportPreview.Csv -> preview.result.rows.isNotEmpty() && (preview.conflicts.isEmpty() || conflictsOk)
+            is ImportPreview.Csv -> preview.result.rows.isNotEmpty() && ((if (replace) preview.ownConflicts else preview.conflicts).isEmpty() || conflictsOk)
             is ImportPreview.Ics -> preview.result.events.isNotEmpty()
         }
-        YoyoButton(stringResource(R.string.pre_import), { vm.commit(preview, listId) { nav.open(Routes.IMPORT_RESULT) } }, Modifier.fillMaxWidth().padding(YoyoTheme.spacing.l), enabled = canImport)
+        YoyoButton(stringResource(R.string.pre_import), { vm.commit(preview, listId, replace) { nav.open(Routes.IMPORT_RESULT) } }, Modifier.fillMaxWidth().padding(YoyoTheme.spacing.l), enabled = canImport)
     }
 }
 
@@ -298,6 +366,11 @@ fun ImportResultScreen(vm: ImportViewModel = hiltViewModel()) {
                     YoyoListRow(stringResource(if (r.reasons.contains(ImportActions.NO_SEMESTER)) R.string.res_no_semester else R.string.res_rollback))
                 }
             }
+            if (r.committed && r.added > 0 && r.courses) {
+                YoyoCard(emphasis = CardEmphasis.HIGHLIGHT) {
+                    YoyoNavRow(stringResource(R.string.sem_match_school), subtitle = stringResource(R.string.sem_match_school_desc), icon = Icons.Outlined.Schedule) { nav.open(Routes.SCHOOL_TIMES) }
+                }
+            }
             val reasons = r.reasons.filter { it != ImportActions.NO_SEMESTER }
             if (reasons.isNotEmpty()) {
                 YoyoSectionHeader(stringResource(R.string.res_reasons))
@@ -315,13 +388,81 @@ fun ImportResultScreen(vm: ImportViewModel = hiltViewModel()) {
 }
 
 fun NavGraphBuilder.timetableGraph() {
-    composable(Routes.TIMETABLE) { TimetableScreen() }
-    composable(
+    yoyoComposable(Routes.TIMETABLE) { TimetableScreen() }
+    yoyoComposable(
         Routes.COURSE_EDIT,
         arguments = listOf("slot", "weekday", "section").map { n -> navArgument(n) { type = NavType.StringType; nullable = true; defaultValue = null } },
     ) { CourseEditScreen() }
-    composable(Routes.SEMESTERS) { SemesterScreen() }
-    composable(Routes.IMPORT) { ImportEntryScreen() }
-    composable(Routes.IMPORT_PREVIEW) { ImportPreviewScreen() }
-    composable(Routes.IMPORT_RESULT) { ImportResultScreen() }
+    yoyoComposable(Routes.SEMESTERS) { SemesterScreen() }
+    yoyoComposable(Routes.IMPORT) { ImportEntryScreen() }
+    yoyoComposable(Routes.IMPORT_PREVIEW) { ImportPreviewScreen() }
+    yoyoComposable(Routes.IMPORT_RESULT) { ImportResultScreen() }
+    yoyoComposable(Routes.IMPORT_EDU) { EduImportScreen() }
+    yoyoComposable(
+        Routes.IMPORT_WEB,
+        arguments =
+            listOf("mode", "system", "url").map { n ->
+                navArgument(n) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            },
+    ) { entry ->
+        val args = entry.arguments
+        ImportWebScreen(args?.getString("mode").orEmpty(), args?.getString("system").orEmpty(), args?.getString("url").orEmpty())
+    }
+    yoyoComposable(Routes.IMPORT_AI) { AiImportScreen() }
+    yoyoComposable(Routes.AI_SETTINGS) { AiSettingsScreen() }
+    yoyoComposable(Routes.SCHOOL_TIMES) { SchoolTimesScreen() }
+}
+
+/** 教务导课 / AI 网页识别 / AI 截图与文本识别, above the file imports. */
+@Composable
+private fun SmartImportCard(open: (String) -> Unit) {
+    YoyoCard(Modifier.padding(bottom = YoyoTheme.spacing.m)) {
+        YoyoNavRow(
+            stringResource(R.string.edu_entry),
+            subtitle = stringResource(R.string.edu_entry_desc),
+            icon = Icons.Outlined.AccountBalance,
+        ) {
+            open(Routes.IMPORT_EDU)
+        }
+        YoyoDivider()
+        YoyoNavRow(
+            stringResource(R.string.aiw_entry),
+            subtitle = stringResource(R.string.aiw_entry_desc),
+            icon = Icons.Outlined.Language,
+        ) {
+            open(Routes.importWeb(MODE_AI, EduSystem.AUTO.id, ""))
+        }
+        YoyoDivider()
+        YoyoNavRow(
+            stringResource(R.string.ait_entry),
+            subtitle = stringResource(R.string.ait_entry_desc),
+            icon = Icons.Outlined.AutoAwesome,
+        ) {
+            open(Routes.IMPORT_AI)
+        }
+    }
+}
+
+/** Errors of a 教务 / AI import have no file line; they are listed as they are. */
+@Composable
+private fun SourceErrors(errors: List<String>) {
+    if (errors.isEmpty()) return
+    YoyoCard(Modifier.padding(top = YoyoTheme.spacing.s), emphasis = CardEmphasis.WARNING) {
+        errors.forEach { YoyoListRow(it) }
+    }
+}
+
+/** Progress of an AI file recognition started from the import page, or why it failed. */
+@Composable
+private fun FileStatus(
+    recognizing: Boolean,
+    error: String?,
+) {
+    val text = if (recognizing) stringResource(R.string.imp_recognizing) else error ?: return
+    YoyoCard(Modifier.padding(top = YoyoTheme.spacing.m), emphasis = if (recognizing) CardEmphasis.HIGHLIGHT else CardEmphasis.DANGER) {
+        YoyoListRow(text)
+    }
 }

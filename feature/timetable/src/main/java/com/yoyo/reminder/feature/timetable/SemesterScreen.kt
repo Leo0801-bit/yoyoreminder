@@ -11,6 +11,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.TravelExplore
+import com.yoyo.reminder.core.ui.component.YoyoNavRow
+import com.yoyo.reminder.core.ui.nav.Routes
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePicker
@@ -104,6 +107,8 @@ fun SemesterScreen(vm: SemesterViewModel = hiltViewModel()) {
                 YoyoSectionHeader(stringResource(R.string.sem_sections))
                 val sections = data.semesterSections
                 YoyoCard {
+                    YoyoNavRow(stringResource(R.string.sem_match_school), subtitle = stringResource(R.string.sem_match_school_desc), icon = Icons.Outlined.TravelExplore) { nav.open(Routes.SCHOOL_TIMES) }
+                    YoyoDivider()
                     sections.forEachIndexed { i, sec ->
                         if (i > 0) YoyoDivider()
                         YoyoListRow(

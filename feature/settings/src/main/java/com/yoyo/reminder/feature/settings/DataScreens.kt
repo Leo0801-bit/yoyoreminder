@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.settings
 
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,7 +38,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.yoyo.reminder.core.data.actions.BackupActions
 import com.yoyo.reminder.core.data.diag.ActivityLog
 import com.yoyo.reminder.core.data.platform.PlatformHealth
@@ -295,16 +295,16 @@ fun FeedbackScreen(vm: FeedbackViewModel = hiltViewModel()) {
 private const val PREVIEW_HEIGHT_STEPS = 12
 
 fun NavGraphBuilder.settingsGraph(onPrivacyAccepted: () -> Unit) {
-    composable(Routes.SETTINGS) { SettingsScreen() }
-    composable(Routes.PRIVACY) { PrivacyScreen(onAccepted = onPrivacyAccepted) }
-    composable(Routes.SELF_CHECK) { SelfCheckScreen() }
-    composable(Routes.PERMISSIONS) { PermissionScreen() }
-    composable(Routes.OEM_GUIDE) { OemGuideScreen() }
-    composable(Routes.SNOOZE_INFO) { SnoozeScreen() }
-    composable(Routes.RECOVERY) { RecoveryScreen() }
-    composable(Routes.APPEARANCE) { AppearanceScreen() }
-    composable(Routes.ABOUT) { AboutScreen() }
-    composable(Routes.WIDGET_CONFIG) { WidgetConfigScreen() }
-    composable(Routes.FEEDBACK) { FeedbackScreen() }
-    composable(Routes.BACKUP) { BackupScreen() }
+    yoyoComposable(Routes.SETTINGS) { SettingsScreen() }
+    yoyoComposable(Routes.PRIVACY) { PrivacyScreen(onAccepted = onPrivacyAccepted) }
+    yoyoComposable(Routes.SELF_CHECK) { SelfCheckScreen() }
+    yoyoComposable(Routes.PERMISSIONS) { PermissionScreen() }
+    yoyoComposable(Routes.OEM_GUIDE) { OemGuideScreen() }
+    yoyoComposable(Routes.SNOOZE_INFO) { SnoozeScreen() }
+    yoyoComposable(Routes.RECOVERY) { RecoveryScreen() }
+    yoyoComposable(Routes.APPEARANCE) { AppearanceScreen() }
+    yoyoComposable(Routes.ABOUT) { AboutScreen() }
+    yoyoComposable(Routes.WIDGET_CONFIG) { WidgetConfigScreen() }
+    yoyoComposable(Routes.FEEDBACK) { FeedbackScreen() }
+    yoyoComposable(Routes.BACKUP) { BackupScreen() }
 }

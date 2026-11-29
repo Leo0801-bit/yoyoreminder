@@ -71,6 +71,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.yoyo.reminder.core.ui.R
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import com.yoyo.reminder.core.ui.glass.GlassToken
+import com.yoyo.reminder.core.ui.glass.GlassTokens
+import com.yoyo.reminder.core.ui.glass.liquidGlassPanel
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 
 // ---------------------------------------------------------------------------------------------
@@ -82,7 +88,50 @@ enum class CardEmphasis { NORMAL, HIGHLIGHT, WARNING, DANGER }
 
 /** Unified card container: background and corner radius live only here, the single reskin entry point. */
 @Composable
-fun YoyoCard(modifier: Modifier = Modifier, emphasis: CardEmphasis = CardEmphasis.NORMAL, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun YoyoCard(
+    modifier: Modifier = Modifier,
+    emphasis: CardEmphasis = CardEmphasis.NORMAL,
+    onClick: (() -> Unit)? = null,
+    glass: GlassToken = GlassTokens.Medium,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GlassContainer(modifier, emphasis, onClick, glass, YoyoTheme.radius.large, content)
+}
+
+/**
+ * W9-01b: one row = one independent capsule glass (own radius, own bezel, no divider). Put rows in a [YoyoRowStack]
+ * for the 8 dp gaps; the stack's emphasis tints every row.
+ */
+@Composable
+fun YoyoGlassRow(
+    modifier: Modifier = Modifier,
+    emphasis: CardEmphasis = LocalRowEmphasis.current,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GlassContainer(modifier, emphasis, onClick, GlassTokens.Medium, GlassCapsule, content)
+}
+
+/** W9-01b: a group of [YoyoGlassRow]s, 8 dp apart. Section titles stay plain text outside it. */
+@Composable
+fun YoyoRowStack(modifier: Modifier = Modifier, emphasis: CardEmphasis = CardEmphasis.NORMAL, content: @Composable ColumnScope.() -> Unit) {
+    CompositionLocalProvider(LocalRowEmphasis provides emphasis) {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(YoyoTheme.spacing.s), content = content)
+    }
+}
+
+private val LocalRowEmphasis = staticCompositionLocalOf { CardEmphasis.NORMAL }
+
+@Suppress("LongParameterList") // shared body of YoyoCard and YoyoGlassRow
+@Composable
+private fun GlassContainer(
+    modifier: Modifier,
+    emphasis: CardEmphasis,
+    onClick: (() -> Unit)?,
+    glass: GlassToken,
+    radius: Dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val c = YoyoTheme.colors
     val bg = when (emphasis) {
         CardEmphasis.NORMAL -> c.surface
@@ -93,9 +142,10 @@ fun YoyoCard(modifier: Modifier = Modifier, emphasis: CardEmphasis = CardEmphasi
     // Liquid glass (Glass.kt): frosted, see-through, one rim; emphasis colours tint the glass.
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
-        radius = YoyoTheme.radius.large,
+        radius = radius,
         tint = if (emphasis == CardEmphasis.NORMAL) Color.Unspecified else bg.copy(alpha = GlassOptics.TINT_COLORED),
         contentColor = contentColorFor(bg),
+        glass = glass,
     ) {
         Column(
             Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(vertical = YoyoTheme.spacing.xs),
@@ -108,11 +158,15 @@ fun YoyoCard(modifier: Modifier = Modifier, emphasis: CardEmphasis = CardEmphasi
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YoyoSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    // W9-01a §6.2: the sheet is a large liquid-glass panel (top corners rounded, square at the screen edge).
+    val c = YoyoTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = YoyoTheme.colors.surface,
-        shape = RoundedCornerShape(topStart = YoyoTheme.radius.large, topEnd = YoyoTheme.radius.large),
+        modifier = Modifier.liquidGlassPanel(GlassTokens.Large, tint = c.surface, topRadius = SHEET_RADIUS, dark = c.isDark),
+        containerColor = Color.Transparent,
+        tonalElevation = YoyoTheme.elevation.none,
+        shape = RoundedCornerShape(topStart = SHEET_RADIUS, topEnd = SHEET_RADIUS),
     ) {
         Column(Modifier.padding(horizontal = YoyoTheme.spacing.l).padding(bottom = YoyoTheme.spacing.xl), content = content)
     }
@@ -418,53 +472,17 @@ fun YoyoSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> YoyoSegmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
-    // One glass track with a glass indicator that slides to the choice (aberration only while it slides).
-    val c = YoyoTheme.colors
-    val index = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    val pos = remember { Animatable(index.toFloat()) }
-    val reduced = YoyoTheme.motion.short == 0
-    LaunchedEffect(index) { if (reduced) pos.snapTo(index.toFloat()) else pos.animateTo(index.toFloat(), spring(dampingRatio = 0.78f, stiffness = 520f)) }
-    val look = rememberGlassLook()
-    val painter = rememberGlassPainter()
-    GlassSurface(modifier.fillMaxWidth().padding(vertical = YoyoTheme.spacing.xs).height(SEGMENT_HEIGHT), radius = GlassCapsule, tint = c.textPrimary.copy(alpha = GlassOptics.SMOKE), shadow = false) {
-        Row(
-            Modifier.fillMaxSize().selectableGroup().drawBehind {
-                if (options.isEmpty()) return@drawBehind
-                val seg = size.width / options.size
-                val inset = SEGMENT_INSET.toPx()
-                val rect = Rect(pos.value * seg + inset, inset, (pos.value + 1) * seg - inset, size.height - inset)
-                val v = pos.velocity * seg
-                val e = if (reduced) 0f else (abs(v) / GlassOptics.SLIDE_VELOCITY).coerceAtMost(1f)
-                val dir = if (v >= 0f) 1f else -1f
-                val fill = Color.White.copy(alpha = if (look.dark) 0.16f else 0.92f)
-                with(painter) {
-                    drawGlassBody(rect, rect.height / 2, fill, look, e, false, dir, shadowBlur = SEGMENT_SHADOW.toPx(), shadowDy = SEGMENT_SHADOW.toPx() / 4)
-                    drawGlassRim(rect, rect.height / 2, look)
-                    drawAberration(rect, rect.height / 2, look, e, false, dir)
-                }
-            },
-        ) {
-            options.forEachIndexed { i, (value, label) ->
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().selectable(selected = i == index, role = Role.RadioButton, onClick = { onSelect(value) }),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(label, style = YoyoTheme.type.caption, color = if (i == index) c.primary else c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
+    // The same liquid-glass dock as the bottom navigation (LiquidGlassBar.kt): lift, drag, magnify, aberration, settle.
+    LiquidGlassSegmented(options, selected, onSelect, modifier)
 }
 
 private val CHIP_HEIGHT = 32.dp
-private val SEGMENT_HEIGHT = 40.dp
-private val SEGMENT_INSET = 3.dp
-private val SEGMENT_SHADOW = 6.dp
+private val SHEET_RADIUS = 28.dp
 
 /** A small statistic block (home summary, delivery self-check). */
 @Composable
 fun YoyoStat(value: String, label: String, modifier: Modifier = Modifier, highlight: Boolean = false) {
-    YoyoCard(modifier, emphasis = if (highlight) CardEmphasis.HIGHLIGHT else CardEmphasis.NORMAL) {
+    YoyoCard(modifier, emphasis = if (highlight) CardEmphasis.HIGHLIGHT else CardEmphasis.NORMAL, glass = GlassTokens.Small) {
         Column(Modifier.padding(horizontal = YoyoTheme.spacing.m, vertical = YoyoTheme.spacing.s)) {
             Text(value, style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary, maxLines = 1)
             Text(label, style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary, maxLines = 1)

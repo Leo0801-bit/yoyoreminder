@@ -83,17 +83,28 @@ class TimetableViewModel @Inject constructor(
     fun thisWeek() { monday.value = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
     fun toggleCancel(courseId: String, date: LocalDate) = courses.toggleCancel(courseId, date)
     fun setFollow(on: Boolean) = courses.setFollowShiftedWorkdays(on)
+
+    /** W9-01d: one tap applies a whole colour scheme to the current semester's courses (stored, persisted). */
+    fun applyScheme(colors: List<Int>) = courses.applyScheme(colors)
     fun follow(date: LocalDate, weekday: DayOfWeek) = courses.setShiftedWorkdayFollows(date, weekday)
-    fun moveOnce(o: CourseOccurrence, weekday: DayOfWeek, start: Int) =
-        courses.moveOnce(o.courseId, o.dateLocal, weekday, start, start + (o.sections.last - o.sections.first))
+    fun moveOnce(o: CourseOccurrence, weekday: DayOfWeek, start: Int) {
+        val length = o.sections.last - o.sections.first + 1
+        val fitted = CourseScheduler.fitStart(start, length, repo.data.value?.semesterSections?.size ?: return)
+        courses.moveOnce(o.courseId, o.dateLocal, weekday, fitted, fitted + length - 1)
+    }
 
     /** "修改课表": the slot itself moves permanently, keeping its length. */
     fun moveForever(o: CourseOccurrence, weekday: DayOfWeek, start: Int) {
         val d = repo.data.value ?: return
         val slot = d.slots.firstOrNull { it.id == o.slotId } ?: return
         val course = d.courses.firstOrNull { it.id == slot.courseId } ?: return
+        // A dropped class snaps to where it fits within the semester's sections, keeping its length.
+        val fitted = CourseScheduler.fitStart(start, slot.endSection - slot.startSection + 1, d.semesterSections.size)
         courses.save(
-            CourseActions.CourseInput(course.name, course.teacher, course.location, course.color, weekday, start, start + (slot.endSection - slot.startSection), slot.weekPattern, course.leadMinutes, course.alertMode),
+            CourseActions.CourseInput(
+                course.name, course.teacher, course.location, course.color, weekday, fitted, fitted + (slot.endSection - slot.startSection),
+                slot.weekPattern, course.leadMinutes, course.alertMode,
+            ),
             slot.id,
         )
     }

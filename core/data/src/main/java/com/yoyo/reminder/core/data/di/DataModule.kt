@@ -10,6 +10,9 @@ import com.yoyo.reminder.core.data.actions.HolidayActions
 import com.yoyo.reminder.core.data.actions.ImportActions
 import com.yoyo.reminder.core.data.actions.ListActions
 import com.yoyo.reminder.core.data.agenda.Agenda
+import com.yoyo.reminder.core.data.ai.AiClient
+import com.yoyo.reminder.core.data.ai.ImportConfigStore
+import com.yoyo.reminder.core.data.ai.SchoolTimesFinder
 import com.yoyo.reminder.core.data.alarm.AlarmStore
 import com.yoyo.reminder.core.data.db.Mappers
 import com.yoyo.reminder.core.data.db.Migrations
@@ -99,4 +102,21 @@ object DataModule {
     @Provides @Singleton fun holidayActions(repo: Repository) = HolidayActions(repo)
     @Provides @Singleton fun importActions(repo: Repository, db: YoyoDatabase, log: ActivityLog, @IoDispatcher io: CoroutineDispatcher) = ImportActions(repo, db, log, io)
     @Provides @Singleton fun backupActions(repo: Repository, log: ActivityLog) = BackupActions(repo, log)
+
+    @Provides @Singleton
+    fun importConfig(
+        @ApplicationContext ctx: Context,
+        cipher: FieldCipher,
+    ) = ImportConfigStore(ctx, cipher)
+
+    @Provides @Singleton
+    fun aiClient(
+        @IoDispatcher io: CoroutineDispatcher,
+    ) = AiClient(io)
+
+    @Provides @Singleton
+    fun schoolTimes(
+        ai: AiClient,
+        @IoDispatcher io: CoroutineDispatcher,
+    ) = SchoolTimesFinder(ai, io)
 }

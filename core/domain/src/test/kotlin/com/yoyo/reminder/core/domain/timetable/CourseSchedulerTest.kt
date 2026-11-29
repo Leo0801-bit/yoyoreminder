@@ -44,6 +44,26 @@ class CourseSchedulerTest {
 
     private fun scheduler(follow: Boolean = false) = CourseScheduler(semester, sections, engine, follow)
 
+    /** Out-of-range data (written by an older drag-to-move) must not crash: end clamped, unconfigured start skipped. */
+    @Test
+    fun outOfRangeSectionsAreClampedOrSkippedNotThrown() {
+        val bad = listOf(
+            CourseSlot("math-late", "math", DayOfWeek.THURSDAY, 12, 13, "1-16"),
+            CourseSlot("eng-gone", "eng", DayOfWeek.MONDAY, 14, 15, "1-16"),
+        )
+        val s = scheduler().schedule(courses, bad, emptyList(), LocalDate.of(2026, 9, 7), 7)
+        assertEquals(12..12, s.occurrences.single { it.courseId == "math" }.sections)
+        assertTrue(s.occurrences.none { it.courseId == "eng" })
+    }
+
+    @Test
+    fun fitStartKeepsAClassInsideTheSections() {
+        assertEquals(9, CourseScheduler.fitStart(10, 2, 10))
+        assertEquals(4, CourseScheduler.fitStart(4, 2, 10))
+        assertEquals(1, CourseScheduler.fitStart(-3, 2, 10))
+        assertEquals(1, CourseScheduler.fitStart(5, 12, 10))
+    }
+
     @Test
     fun semesterWeeks() {
         assertEquals(1, semester.weekOf(LocalDate.of(2026, 9, 7)))

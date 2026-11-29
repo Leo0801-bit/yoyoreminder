@@ -1,5 +1,6 @@
 package com.yoyo.reminder.feature.event
 
+import com.yoyo.reminder.core.ui.nav.yoyoComposable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,7 +27,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
-import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.yoyo.reminder.core.data.actions.ListActions
 import com.yoyo.reminder.core.data.repo.Repository
@@ -120,15 +120,15 @@ fun ListsScreen(vm: ListsViewModel = hiltViewModel()) {
  * takes an optional occurrence so a series edit can ask for its scope (R2.5).
  */
 fun NavGraphBuilder.eventGraph() {
-    composable(
+    yoyoComposable(
         Routes.EVENT_DETAIL,
         arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("occ") { type = NavType.StringType; nullable = true; defaultValue = null }),
     ) { EventDetailScreen() }
-    composable(
+    yoyoComposable(
         Routes.EVENT_EDIT,
         arguments = listOf("id", "date", "occ").map { n -> navArgument(n) { type = NavType.StringType; nullable = true; defaultValue = null } },
     ) { EventEditScreen() }
-    composable(Routes.SEARCH) { SearchScreen() }
-    composable(Routes.BATCH) { BatchScreen() }
-    composable(Routes.LISTS) { ListsScreen() }
+    yoyoComposable(Routes.SEARCH) { SearchScreen() }
+    yoyoComposable(Routes.BATCH) { BatchScreen() }
+    yoyoComposable(Routes.LISTS) { ListsScreen() }
 }

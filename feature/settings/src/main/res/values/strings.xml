@@ -127,6 +127,8 @@
     <string name="ap_dark">深色</string>
     <string name="ap_motion">减少动效</string>
     <string name="ap_motion_desc">关闭过渡动画，也会跟随系统的无障碍设置</string>
+    <string name="ap_glass">液态玻璃</string>
+    <string name="ap_glass_desc">卡片、浮层和底部导航使用实时毛玻璃与边缘折射；关闭后为半透明纯色</string>
     <string name="ap_preview">预览</string>
     <string name="ap_preview_title">示例提醒</string>
     <string name="ap_preview_sub">18:00 · 生活</string>

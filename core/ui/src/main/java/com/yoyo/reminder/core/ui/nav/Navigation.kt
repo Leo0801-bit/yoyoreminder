@@ -48,6 +48,25 @@ object Routes {
     fun courseEdit(slotId: String? = null, weekday: Int? = null, section: Int? = null) =
         "course?slot=${slotId?.let(Uri::encode) ?: ""}&weekday=${weekday ?: ""}&section=${section ?: ""}"
 
+    /** 教务导课: choose the system and address (timetable import from academic-affairs systems). */
+    const val IMPORT_EDU = "import/edu"
+
+    /** In-app browser of the 教务 / AI web import; mode is "edu" (一键导课) or "ai" (AI 网页识别). */
+    const val IMPORT_WEB = "import/web?mode={mode}&system={system}&url={url}"
+
+    /** AI recognition of a screenshot or pasted text. */
+    const val IMPORT_AI = "import/ai"
+    const val AI_SETTINGS = "import/ai-settings"
+
+    /** 按学校匹配上课时间: look up the school's section times on the web and apply them to the semester. */
+    const val SCHOOL_TIMES = "semesters/school-times"
+
+    fun importWeb(
+        mode: String,
+        system: String,
+        url: String,
+    ) = "import/web?mode=$mode&system=$system&url=${Uri.encode(url)}"
+
     val TABS = listOf(TODAY, CALENDAR, TIMETABLE, SETTINGS)
 
     /** Deep link used by reminder notifications (R26.10): yoyo://event/{id}?occ=... */

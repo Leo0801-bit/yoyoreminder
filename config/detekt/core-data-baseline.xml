@@ -1,0 +1,322 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:Search.kt$Search$!filters.includeCourses || filters.listId != null || filters.tagId != null || q.isEmpty()</ID>
+    <ID>CyclomaticComplexMethod:Agenda.kt$Agenda$fun eventOccurrences(data: AppData, from: LocalDate, to: LocalDate, zone: ZoneId, events: List&lt;Event&gt; = data.activeEvents): List&lt;EventOccurrence&gt;</ID>
+    <ID>CyclomaticComplexMethod:AppDataCodec.kt$AppDataCodec$fun fromTables(t: Map&lt;String, List&lt;BackupRecord&gt;&gt;, fallback: AppData): AppData</ID>
+    <ID>CyclomaticComplexMethod:EventActions.kt$EventActions$fun saveOccurrence(original: Event, occurrenceLocal: LocalDateTime, edited: Event, reminders: List&lt;ReminderDraft&gt;, scope: EditScope, tagIds: Set&lt;String&gt;): Undo</ID>
+    <ID>CyclomaticComplexMethod:LegacyImporter.kt$LegacyImporter$fun readDeliveryLogs(namespace: String): List&lt;LoggedDelivery&gt;</ID>
+    <ID>CyclomaticComplexMethod:OtherActions.kt$CourseActions$fun save(input: CourseInput, editingSlotId: String?): Boolean</ID>
+    <ID>CyclomaticComplexMethod:Repository.kt$Repository$private fun writeDiff(old: AppData?, new: AppData)</ID>
+    <ID>CyclomaticComplexMethod:Search.kt$Search$fun query(data: AppData, text: String, filters: Filters = Filters()): List&lt;Hit&gt;</ID>
+    <ID>CyclomaticComplexMethod:UserPrefs.kt$PrefsStore$private fun read(p: Preferences)</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.courseExceptions().upsert(up.map { map.courseException(ns, it) })</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.courses().upsert(up.map(map::course))</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.events().upsert(up.map(map::event))</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.lists().upsert(up.map(map::list))</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.overrides().upsert(up.map(map::override))</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.sections().upsert(up.map { map.section(ns, it) })</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.semesters().upsert(up.map(map::semester))</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.slots().upsert(up.map { map.slot(ns, it) })</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.specs().upsert(up.map(map::spec))</ID>
+    <ID>EmptyElseBlock:Repository.kt$Repository$if (up.isNotEmpty()) db.tags().upsert(up.map(map::tag))</ID>
+    <ID>LongParameterList:Agenda.kt$Agenda$( data: AppData, now: Instant, zone: ZoneId, canExact: Boolean, sdkInt: Int, horizonDays: Long = 7, allDayAnchor: LocalTime = LocalTime.of(TimeConstants.ALL_DAY_DEFAULT_HOUR, 0), )</ID>
+    <ID>LongParameterList:AppDataCodec.kt$AppDataCodec$(id: String, ns: String, c: Instant, u: Instant, v: Long, del: Boolean)</ID>
+    <ID>LongParameterList:DataModule.kt$DataModule$( @ApplicationContext ctx: Context, db: YoyoDatabase, map: Mappers, time: TimeProvider, @AppScope scope: CoroutineScope, @IoDispatcher io: CoroutineDispatcher, prefs: PrefsStore, legacy: LegacyImporter, alarms: AlarmStore, )</ID>
+    <ID>LongParameterList:EventActions.kt$EventActions$(original: Event, occurrenceLocal: LocalDateTime, edited: Event, reminders: List&lt;ReminderDraft&gt;, scope: EditScope, tagIds: Set&lt;String&gt;)</ID>
+    <ID>LongParameterList:EventOps.kt$EventOps$(d: AppData, eventId: String, occurrenceLocal: LocalDateTime, action: OverrideAction, newStart: LocalDateTime?, now: Instant)</ID>
+    <ID>LongParameterList:Repository.kt$Repository$( private val db: YoyoDatabase, private val map: Mappers, val time: TimeProvider, private val scope: CoroutineScope, io: CoroutineDispatcher, private val namespaceProvider: () -&gt; String, /** Data for a namespace that has nothing stored yet: migrated legacy data or an empty start. */ private val initialData: suspend (String) -&gt; AppData, /** Called once [initialData] is committed, e.g. to retire the legacy file. */ private val onInitialDataCommitted: suspend () -&gt; Unit = {}, )</ID>
+    <ID>LoopWithTooManyJumpStatements:Agenda.kt$Agenda$for</ID>
+    <ID>MagicNumber:AppDataCodec.kt$AppDataCodec$15</ID>
+    <ID>MagicNumber:IcuLunarCalendar.kt$LunarText$10</ID>
+    <ID>MagicNumber:IcuLunarCalendar.kt$LunarText$11</ID>
+    <ID>MagicNumber:IcuLunarCalendar.kt$LunarText$20</ID>
+    <ID>MagicNumber:IcuLunarCalendar.kt$LunarText$21</ID>
+    <ID>MagicNumber:IcuLunarCalendar.kt$LunarText$30</ID>
+    <ID>MaxLineLength:ActionsTest.kt$ActionsTest$events.saveOccurrence(series, occ, series.copy(startLocal = Fixtures.today.atTime(21, 0)), emptyList(), EditScope.THIS_ONLY, emptySet())</ID>
+    <ID>MaxLineLength:ActionsTest.kt$ActionsTest$repo = Repository(db, Mappers(FakeCipher()), Fixtures.clock(), scope, Dispatchers.IO, { "local" }, { Fixtures.data(it) })</ID>
+    <ID>MaxLineLength:ActionsTest.kt$ActionsTest$val undo = events.saveOccurrence(series, occ, series.copy(title = "夜跑"), listOf(ReminderDraft(5)), EditScope.THIS_AND_FOLLOWING, emptySet())</ID>
+    <ID>MaxLineLength:ActivityLog.kt$ActivityLog$db.diag().insert(DiagLogEntity(namespace = namespace, at = at.toEpochMilli(), message = DiagnosticsExporter.redact(message)))</ID>
+    <ID>MaxLineLength:ActivityLog.kt$ActivityLog$db.diag().since(namespace, now.minus(RETENTION).toEpochMilli()).map { LogLine(Instant.ofEpochMilli(it.at), it.namespace, it.message) }</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$.</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$/** Whether solar-term dates exist for [year] (computed for 1900–2100, see [SolarTerms]); outside it nothing is guessed. */</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$entries += AgendaEntry(PlanItem(SourceType.HOLIDAY, h.key, h.name, date.atStartOfDay(), allDay = true), HOLIDAY_COLOR, holiday = h)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$fun</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$out += HolidayReminderPlanner.plan(items, data.namespace, data.holidaySettings, data.mutedHolidayKeys, now, zone, canExact, sdkInt, horizonDays)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$val done = ov?.action == OverrideAction.COMPLETE || (e.ruleKind == RuleKind.NONE &amp;&amp; e.status == EventStatus.COMPLETED)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$val end = now.plusSeconds(horizonDays * TimeConstants.HOURS_PER_DAY * TimeConstants.MINUTES_PER_HOUR * TimeConstants.SECONDS_PER_MINUTE)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$val plan = PlanItem(SourceType.COURSE, "${c.courseId}@${c.slotId}", course.name, c.startLocal, cancelled = c.status != CourseStatus.SCHEDULED)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$val plan = PlanItem(SourceType.EVENT, "${e.id}@${o.originalLocal}", e.title, if (e.allDay || dateOnly) date.atStartOfDay() else o.startLocal, e.allDay, dateOnly)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$val schedule = scheduler.schedule(data.semesterCourses, data.semesterSlots, data.courseExceptions, today, horizonDays)</ID>
+    <ID>MaxLineLength:Agenda.kt$Agenda$val start = if (ov?.action == OverrideAction.POSTPONE || ov?.action == OverrideAction.MODIFY) ov.newStartLocal ?: o else o</ID>
+    <ID>MaxLineLength:Agenda.kt$EventOccurrence$data</ID>
+    <ID>MaxLineLength:AgendaTest.kt$AgendaTest$val moved = data.copy(overrides = listOf(OccurrenceOverride("o1", "local", "e1", today.atTime(18, 0), OverrideAction.POSTPONE, today.plusDays(1).atTime(18, 0), Fixtures.now, Fixtures.now)))</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$Instant.ofEpochMilli(e.scheduledAt)</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$RegisteredSlot(code, Instant.ofEpochMilli(first.slotTriggerAt ?: first.scheduledAt), ScheduleTier.valueOf(first.slotTier ?: first.scheduleTier), members.sortedBy { it.scheduledAt }.map(::reminder))</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$class</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$e.dedupeKey</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$e.firedAt?.let(Instant::ofEpochMilli)</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$fun setMeta(ns: String, key: String, value: String)</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$i.specId</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$l.ackAt?.toEpochMilli()</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$ns</ID>
+    <ID>MaxLineLength:AlarmStore.kt$AlarmStore$s.lastExactPermission?.let { db.meta().upsert(listOf(com.yoyo.reminder.core.data.db.MetaEntity(ns, metaKey(ns), it.toString()))) }</ID>
+    <ID>MaxLineLength:AlarmStore.kt$RegisteredSlot$data</ID>
+    <ID>MaxLineLength:AppData.kt$AppData$fun specsOf(eventId: String): List&lt;ReminderSpec&gt;</ID>
+    <ID>MaxLineLength:AppData.kt$AppData$fun tagsOf(eventId: String): List&lt;Tag&gt;</ID>
+    <ID>MaxLineLength:AppData.kt$AppData$val semesterCourses: List&lt;Course&gt; get() = semester?.let { s -&gt; courses.filter { !it.deleted &amp;&amp; it.semesterId == s.id } } ?: emptyList()</ID>
+    <ID>MaxLineLength:AppData.kt$AppData$val semesterSections: List&lt;Section&gt; get() = semester?.let { s -&gt; sections.filter { it.semesterId == s.id }.sortedBy { it.index } } ?: emptyList()</ID>
+    <ID>MaxLineLength:AppData.kt$AppData$val semesterSlots: List&lt;CourseSlot&gt; get() = semesterCourses.map { it.id }.toSet().let { ids -&gt; slots.filter { it.courseId in ids } }</ID>
+    <ID>MaxLineLength:AppData.kt$AppData.Companion$semesters = emptyList()</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$"event_tags" to d.eventTags.map { BackupRecord("${it.eventId}|${it.tagId}", JSONObject().put("eventId", it.eventId).put("tagId", it.tagId).toString()) }</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$"tags" to d.tags.map { BackupRecord(it.id, JSONObject().put("id", it.id).put("namespace", it.namespace).put("name", it.name).put("color", it.color).toString()) }</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$(0 until arr.length()).map { arr.getJSONObject(it).let { o -&gt; BackupRecord(o.getString("id"), o.getString("json")) } }</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$.</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$AlertMode.valueOf(o.getString("alertMode"))</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$JSONObject().put("mutedHolidayKeys", JSONArray(d.mutedHolidayKeys.sorted())).put("followShiftedWorkdays", d.followShiftedWorkdays).toString()</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$LunarAnchor(it.getInt("month"), it.getInt("day"), it.optBoolean("leap"), LeapPolicy.valueOf(it.optString("policy", LeapPolicy.SKIP.name)))</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$createdAt = o.instant("createdAt")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$eventTags = rows("event_tags") { EventTag(it.getString("eventId"), it.getString("tagId")) } ?: fallback.eventTags</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$followShiftedWorkdays = prefs?.optBoolean("followShiftedWorkdays", fallback.followShiftedWorkdays) ?: fallback.followShiftedWorkdays</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$holidaySettings = rows("holiday_settings", ::setting)?.associateBy { it.category } ?: fallback.holidaySettings</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$id = o.getString("id")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$listId = o.getString("listId")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$o.getInt("sortOrder")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$o.getInt("totalWeeks")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$o.getString("id")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$pinned = o.optBoolean("pinned")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$private</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$put("id", id).put("namespace", ns).put("createdAt", c.toString()).put("updatedAt", u.toString()).put("version", v).put("deleted", del)</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$rrule = o.str("rrule")</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$startLocal = o.str("startLocal")?.let(LocalDateTime::parse)</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$tags = rows("tags") { Tag(it.getString("id"), it.getString("namespace"), it.getString("name"), it.getInt("color")) } ?: fallback.tags</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$toTables(d).forEach { (name, rows) -&gt; tables.put(name, JSONArray(rows.map { JSONObject().put("id", it.id).put("json", it.json) })) }</ID>
+    <ID>MaxLineLength:AppDataCodec.kt$AppDataCodec$wallClockMode = WallClockMode.valueOf(o.getString("wallClockMode"))</ID>
+    <ID>MaxLineLength:Daos.kt$AlarmDao$@Query("DELETE FROM delivery_logs WHERE namespace = :ns AND scheduledAt &lt; :before") fun purgeLogs(ns: String, before: Long)</ID>
+    <ID>MaxLineLength:Daos.kt$AlarmDao$@Query("SELECT * FROM delivery_logs WHERE namespace = :ns ORDER BY scheduledAt") fun logs(ns: String): List&lt;DeliveryLogEntity&gt;</ID>
+    <ID>MaxLineLength:Daos.kt$CourseExceptionDao$@Query("DELETE FROM course_exceptions WHERE namespace = :ns AND id IN (:ids)") fun delete(ns: String, ids: List&lt;String&gt;)</ID>
+    <ID>MaxLineLength:Daos.kt$DiagDao$@Query("SELECT * FROM diag_logs WHERE namespace = :ns AND at &gt;= :from ORDER BY at") fun since(ns: String, from: Long): List&lt;DiagLogEntity&gt;</ID>
+    <ID>MaxLineLength:Daos.kt$DraftDao$@Query("SELECT * FROM drafts WHERE namespace = :ns AND formType = :form") fun get(ns: String, form: String): DraftEntity?</ID>
+    <ID>MaxLineLength:Daos.kt$EventDao$@Query("SELECT COUNT(*) || ':' || COALESCE(MAX(updatedAt), 0) FROM events WHERE namespace = :ns")</ID>
+    <ID>MaxLineLength:Daos.kt$HolidayDao$@Query("DELETE FROM holiday_mutes WHERE namespace = :ns AND `key` IN (:keys)") fun deleteMutes(ns: String, keys: List&lt;String&gt;)</ID>
+    <ID>MaxLineLength:Daos.kt$OverrideDao$@Query("DELETE FROM occurrence_overrides WHERE namespace = :ns AND id IN (:ids)") fun delete(ns: String, ids: List&lt;String&gt;)</ID>
+    <ID>MaxLineLength:Daos.kt$SpecDao$@Query("DELETE FROM reminder_specs WHERE namespace = :ns AND id IN (:ids)") fun delete(ns: String, ids: List&lt;String&gt;)</ID>
+    <ID>MaxLineLength:Daos.kt$TagDao$@Query("DELETE FROM event_tags WHERE namespace = :ns AND eventId = :eventId AND tagId = :tagId") fun deleteLink(ns: String, eventId: String, tagId: String)</ID>
+    <ID>MaxLineLength:DataModule.kt$DataModule$@ApplicationContext ctx: Context</ID>
+    <ID>MaxLineLength:DataModule.kt$DataModule$@Provides @Singleton fun activityLog(db: YoyoDatabase, time: TimeProvider, @AppScope scope: CoroutineScope, @IoDispatcher io: CoroutineDispatcher)</ID>
+    <ID>MaxLineLength:DataModule.kt$DataModule$@Provides @Singleton fun drafts(db: YoyoDatabase, cipher: FieldCipher, time: TimeProvider, @IoDispatcher io: CoroutineDispatcher)</ID>
+    <ID>MaxLineLength:DataModule.kt$DataModule$@Provides @Singleton fun importActions(repo: Repository, db: YoyoDatabase, log: ActivityLog, @IoDispatcher io: CoroutineDispatcher)</ID>
+    <ID>MaxLineLength:DataModule.kt$DataModule$@Provides @Singleton fun prefs(@ApplicationContext ctx: Context, @AppScope scope: CoroutineScope)</ID>
+    <ID>MaxLineLength:DataModule.kt$DataModule$initialData = { ns -&gt; AppData.empty(ns, time.now(), inbox).let { empty -&gt; legacy.readData(ns, empty) ?: empty } }</ID>
+    <ID>MaxLineLength:Entities.kt$CourseEntity$val leadMinutes: String</ID>
+    <ID>MaxLineLength:Entities.kt$CourseEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$CourseExceptionEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$DeliveryLogEntity$@Entity(tableName = "delivery_logs", primaryKeys = ["namespace", "dedupeKey"], indices = [Index("namespace", "scheduledAt")])</ID>
+    <ID>MaxLineLength:Entities.kt$DeliveryLogEntity$val firedAt: Long?</ID>
+    <ID>MaxLineLength:Entities.kt$DeliveryLogEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$DiagLogEntity$data</ID>
+    <ID>MaxLineLength:Entities.kt$EventEntity$val listId: String</ID>
+    <ID>MaxLineLength:Entities.kt$HolidaySettingEntity$data</ID>
+    <ID>MaxLineLength:Entities.kt$ImportLedgerEntity$data</ID>
+    <ID>MaxLineLength:Entities.kt$InstanceEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$InstanceEntity$val specId: String</ID>
+    <ID>MaxLineLength:Entities.kt$OverrideEntity$@Entity(tableName = "occurrence_overrides", primaryKeys = ["namespace", "id"], indices = [Index("namespace", "eventId")])</ID>
+    <ID>MaxLineLength:Entities.kt$OverrideEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$SectionEntity$data</ID>
+    <ID>MaxLineLength:Entities.kt$SemesterEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$SlotEntity$val namespace: String</ID>
+    <ID>MaxLineLength:Entities.kt$SpecEntity$val alertMode: String</ID>
+    <ID>MaxLineLength:Entities.kt$SpecEntity$val namespace: String</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$ReminderSpec(id("spec"), d.namespace, SourceType.EVENT, eid, it.offsetMinutes, it.absoluteAt, it.mode, null, now, now)</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$ReminderSpec(id("spec"), d.namespace, SourceType.EVENT, event.id, offsetMinutes = it.offsetMinutes, absoluteAt = it.absoluteAt, alertMode = it.mode, createdAt = now, updatedAt = now)</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$ReminderSpec(id("spec"), d.namespace, SourceType.EVENT, tail.id, it.offsetMinutes, it.absoluteAt, it.mode, null, now, now)</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$draft.copy(namespace = d.namespace, createdAt = now, updatedAt = now, wallClockMode = WallClockMode.FLOATING)</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$e.ruleKind == RuleKind.NONE -&gt; repo.update { d -&gt; d.copy(events = d.events.map { if (it.id == e.id) it.copy(status = EventStatus.ACTIVE, updatedAt = now) else it }) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$else -&gt; repo.update { d -&gt; d.copy(overrides = d.overrides.filterNot { it.eventId == e.id &amp;&amp; it.occurrenceLocal == occ.originalLocal }) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$else -&gt; save(edited, reminders, tagIds)</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$endLocal = ev.endLocal?.let { end -&gt; ev.startLocal?.let { s -&gt; toDate.atTime(s.toLocalTime()).plus(java.time.Duration.between(s, end)) } }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$events = cur.events.filterNot { it.id == tail.id }.map { if (it.id == beforeEvent.id) beforeEvent else it }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$events = cur.events.map { if (it.id in set) it.copy(deleted = false, updatedAt = now, version = it.version + 1) else it }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$events = d.events.map { if (it.id in set &amp;&amp; !it.deleted) it.copy(deleted = true, updatedAt = now, version = it.version + 1) else it }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$events = if (existing == null) cur.events.filterNot { it.id == event.id } else cur.events.map { if (it.id == event.id) existing else it }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$fun</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$fun skip(occ: EventOccurrence)</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$fun validate(e: Event): Boolean</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$repo.update { d -&gt; EventOps.setOverride(d, e.id, occ.originalLocal, OverrideAction.MODIFY, toDate.atTime(occ.startLocal.toLocalTime()), now) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$repo.update { d -&gt; EventOps.setOverride(d, occ.event.id, occ.originalLocal, OverrideAction.POSTPONE, occ.startLocal.plus(by), time.now()) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$repo.update { d -&gt; EventOps.setOverride(d, original.id, occurrenceLocal, OverrideAction.MODIFY, newStart, now) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$repo.update { d -&gt; d.copy(events = d.events.map { if (it.id in ids) it.copy(listId = listId, updatedAt = now, version = it.version + 1) else it }) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$repo.update { d -&gt; occurrences.filter { !it.done }.fold(d) { acc, o -&gt; EventOps.complete(acc, o.event.id, o.originalLocal, now) } }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$return save(ended, repo.data.value?.specsOf(event.id).orEmpty().map { ReminderDraft(it.offsetMinutes, it.absoluteAt, it.alertMode) })</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$specs = cur.specs.filterNot { it.sourceType == SourceType.EVENT &amp;&amp; it.sourceId == event.id } + oldSpecs</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$specs = d.specs.map { if (it.sourceId in set &amp;&amp; !it.deleted) it.copy(deleted = true, updatedAt = now) else it }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$startLocal = base.startLocal?.let { s -&gt; edited.startLocal?.let { s.with(it.toLocalTime()) } ?: s }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$undo { cur -&gt; cur.copy(overrides = cur.overrides.filterNot { it.eventId == original.id &amp;&amp; it.occurrenceLocal == occurrenceLocal } + before) }</ID>
+    <ID>MaxLineLength:EventActions.kt$EventActions$val before = repo.data.value?.overrides?.filter { it.eventId == original.id &amp;&amp; it.occurrenceLocal == occurrenceLocal }.orEmpty()</ID>
+    <ID>MaxLineLength:EventActions.kt$ReminderDraft$data</ID>
+    <ID>MaxLineLength:EventOps.kt$EventOps$d.copy(events = d.events.map { if (it.id == eventId) it.copy(status = EventStatus.COMPLETED, updatedAt = now, version = it.version + 1) else it })</ID>
+    <ID>MaxLineLength:EventOps.kt$EventOps$fun</ID>
+    <ID>MaxLineLength:EventOps.kt$EventOps$return d.copy(overrides = rest + OccurrenceOverride("ovr-${UUID.randomUUID()}", d.namespace, eventId, occurrenceLocal, action, newStart, now, now))</ID>
+    <ID>MaxLineLength:Fixtures.kt$FakeCipher$override fun decrypt(namespace: String, stored: String)</ID>
+    <ID>MaxLineLength:Fixtures.kt$FakeCipher$override fun encrypt(namespace: String, plain: String)</ID>
+    <ID>MaxLineLength:Fixtures.kt$Fixtures$ev("e4", "健身").copy(startLocal = today.minusDays(28).atTime(19, 30), ruleKind = RuleKind.RRULE, rrule = "FREQ=WEEKLY;BYDAY=TU,TH,SA")</ID>
+    <ID>MaxLineLength:Fixtures.kt$Fixtures$return AppData(ns, lists, events, specs, emptyList(), listOf(sem), sections, listOf(course), slots, emptyList(), HolidayDefaults.initial(), emptySet(), false)</ID>
+    <ID>MaxLineLength:Fixtures.kt$Fixtures$val slots = listOf(CourseSlot("slot1", "c1", DayOfWeek.MONDAY, 1, 2, "1-18"), CourseSlot("slot2", "c1", DayOfWeek.FRIDAY, 3, 4, "1-16"))</ID>
+    <ID>MaxLineLength:Fixtures.kt$Fixtures$val specs = events.filter { it.startLocal != null }.map { ReminderSpec("s-${it.id}", ns, SourceType.EVENT, it.id, offsetMinutes = 10, createdAt = now, updatedAt = now) }</ID>
+    <ID>MaxLineLength:IcuLunarCalendar.kt$IcuLunarCalendar$Instant.ofEpochMilli(calendarAt(lunarYear, month, day, isLeapMonth).timeInMillis).atZone(ZoneOffset.UTC).toLocalDate()</ID>
+    <ID>MaxLineLength:IcuLunarCalendar.kt$IcuLunarCalendar$return Lunar(cal.get(ChineseCalendar.MONTH) + 1, cal.get(ChineseCalendar.DAY_OF_MONTH), cal.get(ChineseCalendar.IS_LEAP_MONTH) == 1)</ID>
+    <ID>MaxLineLength:IcuLunarCalendar.kt$IcuLunarCalendar$val exists = cal.get(ChineseCalendar.MONTH) == month - 1 &amp;&amp; (cal.get(ChineseCalendar.IS_LEAP_MONTH) == 1) == isLeapMonth</ID>
+    <ID>MaxLineLength:LegacyImporter.kt$LegacyImporter$for (j in 0 until reminders.length()) reminders.getJSONObject(j).let { r -&gt; titles[r.getString("key")] = r.optString("title") }</ID>
+    <ID>MaxLineLength:LegacyImporter.kt$LegacyImporter$o.getString("key")</ID>
+    <ID>MaxLineLength:LegacyImporter.kt$LegacyImporter$o.optInt("snooze")</ID>
+    <ID>MaxLineLength:LegacyImporter.kt$fun</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$HolidayCategory.valueOf(r.category)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$LunarAnchor(r.lunarMonth, r.lunarDay, r.lunarLeap ?: false, r.lunarPolicy?.let(LeapPolicy::valueOf) ?: LeapPolicy.SKIP)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$c.namespace</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$e.listId</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$e.startLocal?.toString()</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun holiday(ns: String, s: CategorySetting)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun list(e: EventList)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun list(r: ListEntity)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun section(ns: String, s: Section)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun section(r: SectionEntity)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun semester(r: SemesterEntity)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun semester(s: Semester)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun slot(ns: String, s: CourseSlot)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$fun slot(r: SlotEntity)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$id = r.id</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$listId = r.listId</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$o.getString("id")</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$o.namespace</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$org.json.JSONObject().put("id", it.id).put("courseId", it.courseId).put("weekday", it.weekday.name).put("start", it.startSection)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$r.id</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$s.namespace</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$sourceType = SourceType.valueOf(r.sourceType)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$startAt = r.startAt?.let(::inst)</ID>
+    <ID>MaxLineLength:Mappers.kt$Mappers$startLocal = r.startLocal?.let(LocalDateTime::parse)</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$execSQL("INSERT INTO lists (namespace, id, name, color, type, sortOrder, createdAt, updatedAt, version, deleted) VALUES ('local','inbox','收件箱',0,'INBOX',0,0,0,1,0)")</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$)</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$d.copy(courseExceptions = if (existing != null) d.courseExceptions - existing else d.courseExceptions + CourseException(newId("cex"), courseId, date, CourseExceptionType.CANCEL))</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$d.copy(courseExceptions = rest + CourseException(newId("cex"), courseId, date, CourseExceptionType.MOVE, newSlot = slot))</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$d.copy(courseExceptions = rest + CourseException(newId("cex"), null, date, CourseExceptionType.WORKDAY_FOLLOW, targetWeekday = weekday))</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$d.copy(sections = d.sections.filterNot { it.semesterId == semesterId } + times.mapIndexed { i, (s, e) -&gt; Section(newId("sec"), semesterId, i + 1, s, e) })</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$d.copy(slots = slots, courses = d.courses.map { if (it.id !in used &amp;&amp; !it.deleted) it.copy(deleted = true, updatedAt = now) else it })</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$fun</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$if (it.id == id) it.copy(name = name.trim(), firstMondayLocal = startDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), totalWeeks = totalWeeks, updatedAt = now, version = it.version + 1) else it</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$name = input.name.trim()</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$repo.update { d -&gt; d.copy(semesters = d.semesters.map { if (it.id == id) it.copy(active = false, updatedAt = now, version = it.version + 1) else it }) }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$repo.update { d -&gt; d.copy(semesters = d.semesters.map { s -&gt; if (s.active != (s.id == id)) s.copy(active = s.id == id, updatedAt = now, version = s.version + 1) else s }) }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$return CourseScheduler.conflicts(others + probe, semester.totalWeeks).mapNotNull { (a, b) -&gt; if (a.id == PROBE_ID) b else if (b.id == PROBE_ID) a else null }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$semesters = d.semesters.map { if (it.active) it.copy(active = false, updatedAt = now, version = it.version + 1) else it } + sem</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val existing = d.courseExceptions.firstOrNull { it.courseId == courseId &amp;&amp; it.dateLocal == date &amp;&amp; it.type == CourseExceptionType.CANCEL }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val newCourses = courses.map { it.copy(id = idMap.getValue(it.id), semesterId = newId, createdAt = now, updatedAt = now, version = 1) }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val newSlots = cur.slots.filter { it.courseId in idMap }.map { it.copy(id = newId("slot"), courseId = idMap.getValue(it.courseId)) }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val probe = CourseSlot(PROBE_ID, PROBE_ID, input.weekday, input.startSection, input.endSection, input.weeks.ifBlank { "1-${semester.totalWeeks}" })</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val rest = d.courseExceptions.filterNot { it.courseId == courseId &amp;&amp; it.dateLocal == date &amp;&amp; it.type == CourseExceptionType.MOVE }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val rest = d.courseExceptions.filterNot { it.dateLocal == date &amp;&amp; it.type == CourseExceptionType.WORKDAY_FOLLOW }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val sameName = cur.courses.firstOrNull { !it.deleted &amp;&amp; it.semesterId == semester.id &amp;&amp; it.name == input.name.trim() }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val sections = d.sections.filter { it.semesterId == src.id }.sortedBy { it.index }.map { it.startLocal to it.endLocal }</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val sem = Semester(newId("sem"), repo.namespace, name.trim(), startDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), totalWeeks, true, now, now)</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions$val slot = CourseSlot(oldSlot?.id ?: newId("slot"), course.id, input.weekday, input.startSection, input.endSection, input.weeks.ifBlank { "1-${semester.totalWeeks}" })</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions.Companion$"08:00" to "08:45"</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions.CourseInput$FieldLimits.check(LimitedField.LOCATION, location).ok</ID>
+    <ID>MaxLineLength:OtherActions.kt$CourseActions.CourseInput$get</ID>
+    <ID>MaxLineLength:OtherActions.kt$HolidayActions$fun oneClickEnable()</ID>
+    <ID>MaxLineLength:OtherActions.kt$HolidayActions$fun setCategory(setting: CategorySetting)</ID>
+    <ID>MaxLineLength:OtherActions.kt$HolidayActions$fun setMuted(key: String, muted: Boolean)</ID>
+    <ID>MaxLineLength:OtherActions.kt$ListActions$cur.copy(lists = cur.lists.map { if (it.id == id) deletion.deletedList else it }, events = cur.events.map { byId[it.id] ?: it })</ID>
+    <ID>MaxLineLength:OtherActions.kt$ListActions$cur.copy(lists = cur.lists.map { if (it.id == list.id) list else it }, events = cur.events.map { byId[it.id] ?: it })</ID>
+    <ID>MaxLineLength:OtherActions.kt$ListActions$repo.update { d -&gt; d.copy(lists = d.lists + EventList(newId("list"), d.namespace, n, color, ListType.NORMAL, d.lists.size, now, now)) }</ID>
+    <ID>MaxLineLength:OtherActions.kt$ListActions$repo.update { d -&gt; d.copy(lists = d.lists.map { if (it.id == id) it.copy(name = name.trim(), color = color, updatedAt = now, version = it.version + 1) else it }) }</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$PlatformHealth.Companion$val battery = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$PlatformHealth.Companion$val exact = Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.S || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$.</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$Intent().setComponent(ComponentName("com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$Intent().setComponent(ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$Oem.ONEPLUS -&gt; listOf(Intent().setComponent(ComponentName("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity")))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$Oem.OPPO -&gt; listOf(Intent().setComponent(ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity")))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$Oem.VIVO -&gt; listOf(Intent().setComponent(ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$ctx.tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName), appDetails(ctx))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$ctx.tryStart(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")), appDetails(ctx))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$ctx.tryStart(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")), appDetails(ctx))</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$fun</ID>
+    <ID>MaxLineLength:PlatformHealth.kt$SystemSettings$private fun appDetails(ctx: Context)</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$(new.mutedHolidayKeys - oldMutes).takeIf { it.isNotEmpty() }?.let { db.holidays().upsertMutes(it.map { k -&gt; HolidayMuteEntity(ns, k) }) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$(newLinks - oldLinks).takeIf { it.isNotEmpty() }?.let { links -&gt; db.tags().upsertLinks(links.map { EventTagEntity(ns, it.eventId, it.tagId) }) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$/** Runs [change] and returns once it is committed; used where the caller must know the outcome (imports, restore). */</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.courses, new.courses) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.courses().upsert(up.map(map::course)); if (del.isNotEmpty()) db.courses().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.events, new.events) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.events().upsert(up.map(map::event)); if (del.isNotEmpty()) db.events().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.lists, new.lists) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.lists().upsert(up.map(map::list)); if (del.isNotEmpty()) db.lists().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.overrides, new.overrides) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.overrides().upsert(up.map(map::override)); if (del.isNotEmpty()) db.overrides().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.sections, new.sections) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.sections().upsert(up.map { map.section(ns, it) }); if (del.isNotEmpty()) db.sections().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.semesters, new.semesters) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.semesters().upsert(up.map(map::semester)); if (del.isNotEmpty()) db.semesters().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.slots, new.slots) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.slots().upsert(up.map { map.slot(ns, it) }); if (del.isNotEmpty()) db.slots().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.specs, new.specs) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.specs().upsert(up.map(map::spec)); if (del.isNotEmpty()) db.specs().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$changed(old?.tags, new.tags) { it.id }.let { (up, del) -&gt; if (up.isNotEmpty()) db.tags().upsert(up.map(map::tag)); if (del.isNotEmpty()) db.tags().delete(ns, del) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$db.openHelper.readableDatabase.query("PRAGMA quick_check").use { c -&gt; c.moveToFirst() &amp;&amp; c.getString(0) == "ok" }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$if (old?.followShiftedWorkdays != new.followShiftedWorkdays) db.meta().upsert(listOf(MetaEntity(ns, META_FOLLOW_SHIFTED, new.followShiftedWorkdays.toString())))</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$if (up.isNotEmpty()) db.courseExceptions().upsert(up.map { map.courseException(ns, it) }); if (del.isNotEmpty()) db.courseExceptions().delete(ns, del)</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$if (written) runCatching { onInitialDataCommitted() }.onFailure { Log.e(TAG, "post-migration step failed", it) }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$val settingsChanged = HolidayCategory.entries.mapNotNull { c -&gt; new.holidaySettings[c]?.takeIf { it != old?.holidaySettings?.get(c) } }</ID>
+    <ID>MaxLineLength:Repository.kt$Repository$val written = runCatching { db.withTransaction { writeDiff(null, fresh) } }.onFailure { Log.e(TAG, "initial write failed", it) }.isSuccess</ID>
+    <ID>MaxLineLength:RepositoryTest.kt$RepositoryTest$private</ID>
+    <ID>MaxLineLength:RepositoryTest.kt$RepositoryTest$private fun awaitSaved(r: Repository)</ID>
+    <ID>MaxLineLength:RepositoryTest.kt$RepositoryTest$r.update { d -&gt; d.copy(events = d.events.filterNot { it.id == "e2" }.map { if (it.id == "e1") it.copy(title = "取快递（改）") else it }) }</ID>
+    <ID>MaxLineLength:Search.kt$Search$.</ID>
+    <ID>MaxLineLength:Search.kt$Search$Filters</ID>
+    <ID>MaxLineLength:Search.kt$Search$val</ID>
+    <ID>MaxLineLength:TransferActions.kt$BackupActions.&lt;no name provided&gt;$override fun read(namespace: String): Map&lt;String, List&lt;BackupRecord&gt;&gt;</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$?:</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$ImportOutcome(if (ok) fresh.size else 0, p.result.events.size - fresh.size, p.result.errors.size, reasons, ok).also { _outcome.value = it; if (ok) _pending.value = null }</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$ImportOutcome(if (ok) fresh.size else 0, skipped, p.result.errors.size, reasons, ok).also { _outcome.value = it; if (ok) _pending.value = null }</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$ReminderSpec("spec-${UUID.randomUUID()}", cur.namespace, SourceType.EVENT, it.id, offsetMinutes = if (it.allDay) 0 else DEFAULT_ICS_LEAD, alertMode = AlertMode.RING, createdAt = now, updatedAt = now)</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$class</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$db.importLedger().insert(fresh.map { ImportLedgerEntity(d.namespace, CSV, it.sourceId, it.ruleHash, now.toEpochMilli()) })</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$db.importLedger().insert(fresh.map { ImportLedgerEntity(d.namespace, ICS, it.uid, hash(it), now.toEpochMilli()) })</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$log.log(d.namespace, "ics import added=${fresh.size} skipped=${p.result.events.size - fresh.size} failed=${p.result.errors.size} ok=$ok")</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$name.endsWith(".ics", ignoreCase = true) || TextDecoder.decode(bytes.copyOf(minOf(bytes.size, PEEK_BYTES))).text.trimStart().startsWith("BEGIN:VCALENDAR")</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$note = listOf(ev.location, ev.description).filter { it.isNotBlank() }.joinToString(" · ").take(NOTE_MAX)</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$private fun sha(s: String)</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$ruleKind = if (ev.rrule != null) RuleKind.RRULE else RuleKind.NONE</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$slots += CourseSlot("slot-${UUID.randomUUID()}", course.id, row.weekday, row.startSection, row.endSection, row.weekPattern, row.location.takeIf { it.isNotBlank() &amp;&amp; it != course.location })</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$val clash = CourseScheduler.conflicts(existing + probe, weeks).firstOrNull { (a, b) -&gt; a.id == probe.id || b.id == probe.id }</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$val fresh = p.result.rows.distinctBy { it.sourceId to it.ruleHash }.filter { "$CSV|${it.sourceId}|${it.ruleHash}" !in ledger }</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$val probe = CourseSlot("row${row.line}", "row", row.weekday, row.startSection, row.endSection, row.weekPattern)</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportActions$val semester = d.semester ?: return@withContext ImportOutcome(0, 0, p.result.errors.size, listOf(NO_SEMESTER), false).also { _outcome.value = it }</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportOutcome$data</ID>
+    <ID>MaxLineLength:TransferActions.kt$ImportPreview$Csv : ImportPreview</ID>
+    <ID>MaxLineLength:UserPrefs.kt$PrefsStore$allDayAnchor = p[K.anchor]?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: LocalTime.of(TimeConstants.ALL_DAY_DEFAULT_HOUR, 0)</ID>
+    <ID>MaxLineLength:UserPrefs.kt$PrefsStore$val</ID>
+    <ID>MaxLineLength:UserPrefs.kt$PrefsStore$widgetDensity = p[K.widgetDensity]?.let { runCatching { WidgetDensity.valueOf(it) }.getOrNull() } ?: WidgetDensity.COMFORTABLE</ID>
+    <ID>MaxLineLength:YoyoDatabase.kt$YoyoDatabase$CourseEntity::class</ID>
+    <ID>MaxLineLength:YoyoDatabase.kt$YoyoDatabase$ListEntity::class</ID>
+    <ID>NestedBlockDepth:LegacyImporter.kt$LegacyImporter$fun readDeliveryLogs(namespace: String): List&lt;LoggedDelivery&gt;</ID>
+    <ID>ReturnCount:Agenda.kt$Agenda$fun courseSchedule(data: AppData, from: LocalDate, days: Long): CourseSchedule</ID>
+    <ID>ReturnCount:FieldCipher.kt$KeystoreFieldCipher$override fun decrypt(namespace: String, stored: String): String</ID>
+    <ID>ReturnCount:LegacyImporter.kt$LegacyImporter$fun readDeliveryLogs(namespace: String): List&lt;LoggedDelivery&gt;</ID>
+    <ID>ReturnCount:OtherActions.kt$CourseActions$fun conflictsFor(input: CourseInput, editingSlotId: String?): List&lt;CourseSlot&gt;</ID>
+    <ID>ReturnCount:OtherActions.kt$CourseActions$fun copySemester(sourceId: String, name: String, startDate: LocalDate, totalWeeks: Int): String?</ID>
+    <ID>ReturnCount:OtherActions.kt$CourseActions$fun save(input: CourseInput, editingSlotId: String?): Boolean</ID>
+    <ID>ReturnCount:OtherActions.kt$ListActions$fun delete(id: String): ListDeletion?</ID>
+    <ID>ReturnCount:OtherActions.kt$ListActions$fun undoDelete(deletion: ListDeletion): Boolean</ID>
+    <ID>ReturnCount:PlatformHealth.kt$PlatformHealth.Companion$fun lastExitWasForceStop(context: Context): Boolean</ID>
+    <ID>SpreadOperator:DataModule.kt$DataModule$(*Migrations.ALL)</ID>
+    <ID>SpreadOperator:PlatformHealth.kt$SystemSettings$(*(candidates + appDetails(ctx)).toTypedArray())</ID>
+    <ID>SwallowedException:ActionsTest.kt$ActionsTest$e: BackupException</ID>
+    <ID>SwallowedException:Agenda.kt$Agenda$ex: IllegalArgumentException</ID>
+    <ID>SwallowedException:PlatformHealth.kt$SystemSettings$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:PlatformHealth.kt$SystemSettings$e: SecurityException</ID>
+    <ID>TooGenericExceptionCaught:FieldCipher.kt$KeystoreFieldCipher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LegacyImporter.kt$LegacyImporter$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Repository.kt$Repository$e: Exception</ID>
+    <ID>TooManyFunctions:AppDataCodec.kt$AppDataCodec</ID>
+    <ID>TooManyFunctions:DataModule.kt$DataModule</ID>
+    <ID>TooManyFunctions:EventActions.kt$EventActions</ID>
+    <ID>TooManyFunctions:Mappers.kt$Mappers</ID>
+    <ID>TooManyFunctions:OtherActions.kt$CourseActions</ID>
+    <ID>TooManyFunctions:UserPrefs.kt$PrefsStore</ID>
+    <ID>TooManyFunctions:YoyoDatabase.kt$YoyoDatabase : RoomDatabase</ID>
+  </CurrentIssues>
+</SmellBaseline>

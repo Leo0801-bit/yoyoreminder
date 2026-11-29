@@ -1,0 +1,850 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:CsvImport.kt$CourseCsvImporter$start == null || end == null || start !in 1..12 || end !in 1..12 || start &gt; end</ID>
+    <ID>ComplexCondition:CsvImport.kt$TextDecoder$bytes.size &gt;= 3 &amp;&amp; bytes[0] == 0xEF.toByte() &amp;&amp; bytes[1] == 0xBB.toByte() &amp;&amp; bytes[2] == 0xBF.toByte()</ID>
+    <ID>ComplexCondition:RRule.kt$RRuleParser$bySetPos.isNotEmpty() &amp;&amp; byDay.isEmpty() &amp;&amp; byMonthDay.isEmpty() &amp;&amp; byMonth.isEmpty()</ID>
+    <ID>CyclomaticComplexMethod:CourseScheduler.kt$CourseScheduler$fun schedule( courses: List&lt;Course&gt;, slots: List&lt;CourseSlot&gt;, exceptions: List&lt;CourseException&gt;, fromLocal: LocalDate, days: Long = TimeConstants.COURSE_WINDOW_WEEKS * TimeConstants.DAYS_PER_WEEK, ): CourseSchedule</ID>
+    <ID>CyclomaticComplexMethod:CsvImport.kt$CourseCsvImporter$fun import(bytes: ByteArray, totalWeeks: Int, mapping: Map&lt;CourseColumn, Int&gt;? = null): CsvImportResult</ID>
+    <ID>CyclomaticComplexMethod:CsvImport.kt$CsvReader$fun read(text: String): List&lt;List&lt;String&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:IcsExport.kt$IcsExporter$fun export(events: List&lt;Event&gt;, specs: List&lt;ReminderSpec&gt;, now: Instant, productId: String = "-//Yoyo//Reminder//ZH"): IcsExportResult</ID>
+    <ID>CyclomaticComplexMethod:IcsImport.kt$IcsImporter$fun import(text: String): IcsImportResult</ID>
+    <ID>CyclomaticComplexMethod:RRule.kt$RRuleParser$fun parse(text: String): RRule</ID>
+    <ID>CyclomaticComplexMethod:ReminderPlanner.kt$ReminderPlanner$fun plan(event: Event, specs: List&lt;ReminderSpec&gt;, overrides: List&lt;OccurrenceOverride&gt;, ctx: PlanContext): ReminderPlan</ID>
+    <ID>CyclomaticComplexMethod:WeekPattern.kt$WeekPatternParser$fun normalize(raw: String): String</ID>
+    <ID>CyclomaticComplexMethod:WeekPattern.kt$WeekPatternParser$fun parse(raw: String, totalWeeks: Int): WeekParseResult</ID>
+    <ID>LongParameterList:Compliance.kt$DiagnosticsExporter$( log: List&lt;LogLine&gt;, namespace: String, now: Instant, sensitiveTexts: Collection&lt;String&gt;, appVersion: String, sdkInt: Int, oemCategory: String, permissions: Map&lt;String, Boolean&gt;, )</ID>
+    <ID>LongParameterList:CourseScheduler.kt$CourseScheduler$( schedule: CourseSchedule, courses: List&lt;Course&gt;, namespace: String, now: Instant, zone: ZoneId, canScheduleExact: Boolean, sdkInt: Int, )</ID>
+    <ID>LongParameterList:DeliveryTest.kt$DeliveryTest$( key: String, at: Instant, tier: ScheduleTier = ScheduleTier.EXACT, mode: AlertMode = AlertMode.RING, firedAfterSec: Long? = 2, postedAfterSec: Long? = 3, ackAfterSec: Long? = null, fail: FailReason? = null, cancelled: Instant? = null, )</ID>
+    <ID>LongParameterList:HolidayReminders.kt$HolidayReminderPlanner$( items: List&lt;HolidayOccurrence&gt;, namespace: String, settings: Map&lt;HolidayCategory, CategorySetting&gt;, userDisabledKeys: Set&lt;String&gt;, now: Instant, zone: ZoneId, canScheduleExact: Boolean, sdkInt: Int, horizonDays: Long = 400, )</ID>
+    <ID>LongParameterList:ReminderPlanner.kt$ReminderPlanner$( out: MutableList&lt;ReminderInstance&gt;, passed: MutableList&lt;LocalDateTime&gt;, event: Event, spec: ReminderSpec, tier: com.yoyo.reminder.core.model.ScheduleTier, occurrenceLocal: LocalDateTime, triggerAt: Instant, triggerLocal: LocalDateTime, now: Instant, horizonEnd: Instant, )</ID>
+    <ID>LoopWithTooManyJumpStatements:CourseScheduler.kt$CourseScheduler$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CourseScheduler.kt$CourseScheduler.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:HolidayReminders.kt$HolidayReminderPlanner$for</ID>
+    <ID>LoopWithTooManyJumpStatements:IcsExport.kt$IcsExporter$for</ID>
+    <ID>LoopWithTooManyJumpStatements:WeekPattern.kt$WeekSet.Companion$for</ID>
+    <ID>MagicNumber:Account.kt$AuthGate$401</ID>
+    <ID>MagicNumber:Backup.kt$BackupCodec$100_000</ID>
+    <ID>MagicNumber:Backup.kt$BackupCodec$12</ID>
+    <ID>MagicNumber:Backup.kt$BackupCodec$16</ID>
+    <ID>MagicNumber:Backup.kt$BackupCodec$4</ID>
+    <ID>MagicNumber:Backup.kt$BackupCodec$5</ID>
+    <ID>MagicNumber:Compliance.kt$DiagnosticsExporter$7</ID>
+    <ID>MagicNumber:Compliance.kt$PermissionPlanner$31</ID>
+    <ID>MagicNumber:Compliance.kt$PermissionPlanner$33</ID>
+    <ID>MagicNumber:Compliance.kt$PermissionPlanner$34</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$12</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$24</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$3</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$4</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$5</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$6</ID>
+    <ID>MagicNumber:CsvImport.kt$CourseCsvImporter$7</ID>
+    <ID>MagicNumber:CsvImport.kt$TextDecoder$3</ID>
+    <ID>MagicNumber:Delivery.kt$TierStats.Companion$0.90</ID>
+    <ID>MagicNumber:Delivery.kt$TierStats.Companion$0.98</ID>
+    <ID>MagicNumber:Delivery.kt$TierStats.Companion$0.995</ID>
+    <ID>MagicNumber:FieldLimits.kt$LimitedField.COURSE_NAME$100</ID>
+    <ID>MagicNumber:FieldLimits.kt$LimitedField.EVENT_NOTE$5000</ID>
+    <ID>MagicNumber:FieldLimits.kt$LimitedField.EVENT_TITLE$200</ID>
+    <ID>MagicNumber:FieldLimits.kt$LimitedField.LOCATION$100</ID>
+    <ID>MagicNumber:FieldLimits.kt$LimitedField.TEACHER$100</ID>
+    <ID>MagicNumber:HolidayReminders.kt$CategorySetting$30</ID>
+    <ID>MagicNumber:HolidayReminders.kt$HolidayDefaults$7</ID>
+    <ID>MagicNumber:HolidayReminders.kt$HolidayReminderPlanner$3600</ID>
+    <ID>MagicNumber:IcsImport.kt$IcsImporter$3</ID>
+    <ID>MagicNumber:IcsImport.kt$IcsImporter$5</ID>
+    <ID>MagicNumber:ListOps.kt$ListOps$5</ID>
+    <ID>MagicNumber:LunarCalendar.kt$LunarDate$12</ID>
+    <ID>MagicNumber:LunarCalendar.kt$LunarDate$30</ID>
+    <ID>MagicNumber:NextOccurrence.kt$NextOccurrenceFinder.&lt;no name provided&gt;$0.75f</ID>
+    <ID>MagicNumber:NextOccurrence.kt$NextOccurrenceFinder.&lt;no name provided&gt;$16</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$100_000</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$10_000</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$12</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$23</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$31</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$366</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$53</ID>
+    <ID>MagicNumber:RRule.kt$RRuleParser$59</ID>
+    <ID>MagicNumber:Recurrence.kt$RecurrenceSeries$12</ID>
+    <ID>MagicNumber:Recurrence.kt$RecurrenceSeries$31</ID>
+    <ID>MagicNumber:ReminderPlanner.kt$ReminderPlanner$21</ID>
+    <ID>MagicNumber:ReminderPlanner.kt$ReminderPlanner$3600</ID>
+    <ID>MagicNumber:Scheduling.kt$DedupeKey$32</ID>
+    <ID>MagicNumber:Snooze.kt$SnoozePolicy$10</ID>
+    <ID>MagicNumber:Snooze.kt$SnoozePolicy$15</ID>
+    <ID>MagicNumber:Snooze.kt$SnoozePolicy$5</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.00002373599</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.000197</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.00031</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.000651814</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.0017275</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.0020936</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.005589</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.0061966</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.03</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.03916</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.05</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.0598939</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.060374</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.067</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.076100</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.09033</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.18</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.19</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.21</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.23</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.24</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.27</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.28</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.299</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.31</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.315</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.32217</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.3345</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.345</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.40</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.407</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.44</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.47</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.49</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.5628</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.59</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.636</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.645</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.68</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.7425</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.76</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.77</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.83</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.833</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.84493</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.867</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.89</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.92</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.964</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.976</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.98</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$0.980</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.02</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.03</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.0644</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.067</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.0721</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.083</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.107490</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.1096</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.14</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.1739</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.179</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.19</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.21</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.27</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.30</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.32</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.33</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.397</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.42</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.43</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.494119</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.590</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.67</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.71</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.73</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.76</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.78</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.81</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.82</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.84</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.85</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.869</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.87</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.899</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1.90</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$10</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$10.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$100</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$100.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1000</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$100013989.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$102.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$10213.29</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$103.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$103019.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$10447.39</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1059.38</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$109.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$10977.079</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$10977.08</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$11.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$110.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$114.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$115.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$11506.7698</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$11506.770</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$11790.629</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$119.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1194.45</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1199.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12036.46</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12139.55</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$124.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$125.04452</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12566.15</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12566.1517</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12566.15170</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$12566.152</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$126.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1273.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$132.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1324.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1349.87</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$13956.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$14143.50</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$145.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$15</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$15.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1524.5</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$155.42</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$156.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$15720.839</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$15720.84</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1576.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1577.34</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1577.3435</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1577.344</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$16.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$161000.69</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1628.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1670700.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$17.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$17.20</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1721.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$17260.15</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1748.02</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$175.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$175347046.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$17789.85</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$18.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$180</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$180.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1820</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$186.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$18849.228</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$18849.23</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$19.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1900</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1920</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1934.136261</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1941</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1950</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1961</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$19651.05</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1975</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$1986</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.01</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.0371</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.045</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.06</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.08</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.17</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.28</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.39</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.40</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.458</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.533</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.56</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.57</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.58</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.59</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.6351</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.65</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.678235</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.70</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.74</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.7441</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.78</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.79</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.8289</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.83</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.84</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.8469</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.89</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.920</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.966</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2.99</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$20</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$20.4898</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$20.5</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$20.775</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2000</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2005</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$202.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$205.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2050</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$206.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$206059.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$21.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$21.20</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$212.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$213.299</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$213.30</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2146.17</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2150</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$218.3165</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$233</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2343.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2352.87</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$242.73</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$243.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$25.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2544.31</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2544.314</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2547</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$26.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$26.298</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$26.30</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$260</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2676.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$27.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$271.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$28.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$280.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$280.4665</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$284.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$285</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$289.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$29.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$29.07</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2942.46</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$2942.463</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.012</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.04</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.05525</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.0984635</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.14</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.142</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.16</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.199</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.25</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.26</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.411</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.44</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.47</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.50</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.508</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.52</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.523</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.5231</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.6277</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.63</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.661</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.67</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.68</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.70</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.75</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.84</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.88</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.90</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.92</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3.98</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$30.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$30.6001</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$307.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3084.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$309.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$31.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3136.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3154.69</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$317.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$32</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$32.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$329.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$33.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3341656.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3418.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$346.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$34894.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3497.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$35.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$357.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$36.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$360</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$36000.7698</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$365.25</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$37.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$38.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$39.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3930.2097</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$3930.210</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$398.149</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$398.15</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.00</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.13</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.205</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.24</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.267</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.273</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.38</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.39</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.41</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.4181</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.564</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.583</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.59</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.62610</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.66</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.6692568</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.67</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.68</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.72</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.806</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.90</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4.97</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$41.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$425.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$43.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4303.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4359.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$44.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$45.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$45.45</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4690.48</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4694.00</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4694.003</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$47.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$4716</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$472.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$481267.8813</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$49.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$492.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.022</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.055</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.14</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.19</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.1985</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.20</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.233</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.24</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.27</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.30</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.34</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.36</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.37</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.422</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.453</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.47</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.49</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.54</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.579</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.64</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.69</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.7846</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.796</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.844</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.847</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.849</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.900</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.91</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.97</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5.98</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$505.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5088.63</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$51.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$52.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5223.69</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5223.694</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$529.69</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$529.6910</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$52919.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$542.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5486.778</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5486.78</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5507.55</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5507.553</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$553.57</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5573.14</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5573.143</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$56.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$57.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5753.3849</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5856.48</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$5884.927</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$59.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.01</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.04</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.05</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.12</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.1352</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.17</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6.21</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6069.777</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6069.78</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$61.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$62.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$62.92</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6275.96</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6279.55</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6283.0758</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6283.075850</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6283.0758500</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6283.076</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6283.08</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$628331966747.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6286.60</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$63.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$63.86</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$65.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$67.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$68.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$6812.77</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$7.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$7.11</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$7.114</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$70.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$702.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$7084.90</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$71430.70</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$718</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$72.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$74.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$75.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$753.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$775.52</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$775.523</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$77713.77</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$77713.7715</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$780.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$7860.4194</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$79.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$796.298</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$796.30</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$8</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$8.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$80.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$801.82</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$83996.85</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$8429.24</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$84334.662</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$85.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$857.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$86.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$8720.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$8827.39</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$9.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$902.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$925.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$93.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$9437.76</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$951.72</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$98.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$99.0</ID>
+    <ID>MagicNumber:SolarTerms.kt$SolarTerms$990.0</ID>
+    <ID>MagicNumber:Sync.kt$NetworkPolicy$15</ID>
+    <ID>MagicNumber:Sync.kt$NetworkPolicy$16</ID>
+    <ID>MagicNumber:Sync.kt$NetworkPolicy$5</ID>
+    <ID>MagicNumber:Sync.kt$OutboxCoalescer$32</ID>
+    <ID>MagicNumber:WeekPattern.kt$WeekPatternParser$3</ID>
+    <ID>MagicNumber:WeekPattern.kt$WeekPatternParser$30</ID>
+    <ID>MatchingDeclarationName:NextOccurrence.kt$NextOccurrenceFinder</ID>
+    <ID>MaxLineLength:Account.kt$AccountSession$fun</ID>
+    <ID>MaxLineLength:Account.kt$DeviceIdentity$MessageDigest.getInstance("SHA-256").digest("$salt:$androidId".toByteArray()).joinToString("") { "%02x".format(it) }</ID>
+    <ID>MaxLineLength:Account.kt$GuestMergePlanner$fun</ID>
+    <ID>MaxLineLength:Account.kt$GuestMergeResult</ID>
+    <ID>MaxLineLength:AccountTest.kt$AccountTest$assertEquals(listOf(SwitchStep.RebuildReminders("acct-B")), steps.filterIsInstance&lt;SwitchStep.RebuildReminders&gt;())</ID>
+    <ID>MaxLineLength:AccountTest.kt$AccountTest$val visible = session.visible(listOf(Hit("acct-A", "A 的会议"), Hit("acct-B", "B 的会议"), Hit(GUEST_NAMESPACE, "游客草稿"))) { it.ns }</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$fun</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$if (content.counts() != expected) throw BackupException(BackupError.CORRUPTED, "record counts do not match the header")</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$if (format != FORMAT_VERSION) throw BackupException(BackupError.UNSUPPORTED_FORMAT_VERSION, "format $format is not supported")</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$if (schema &gt; currentSchemaVersion) throw BackupException(BackupError.UNSUPPORTED_SCHEMA, "backup schema $schema is newer than $currentSchemaVersion")</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$put("cipher", buildJsonObject { put("alg", "AES/GCM/NoPadding"); put("iv", b64(iv)); put("tagBits", TAG_BITS) })</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$put("kdf", buildJsonObject { put("alg", "PBKDF2WithHmacSHA256"); put("iterations", iterations); put("salt", b64(salt)) })</ID>
+    <ID>MaxLineLength:Backup.kt$BackupCodec$return SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded, "AES")</ID>
+    <ID>MaxLineLength:Backup.kt$BackupContent.Companion$val FORBIDDEN_TABLES = setOf("tokens", "credentials", "diagnostics", "logs", "delivery_log", "reminder_instance")</ID>
+    <ID>MaxLineLength:Backup.kt$BackupError</ID>
+    <ID>MaxLineLength:Backup.kt$BackupSummary</ID>
+    <ID>MaxLineLength:Backup.kt$RestoreResult</ID>
+    <ID>MaxLineLength:Backup.kt$RestoreService$RestoreMode.REPLACE -&gt; RestoreResult(content.tables.values.sumOf { it.size }, 0, 0, true, true) to content.tables</ID>
+    <ID>MaxLineLength:Backup.kt$RestoreService$fun</ID>
+    <ID>MaxLineLength:Backup.kt$RestoreService$private</ID>
+    <ID>MaxLineLength:BackupTest.kt$BackupTest$"event_list" to listOf(BackupRecord("inbox", """{"name":"收件箱"}"""), BackupRecord("l2", """{"name":"工作"}"""))</ID>
+    <ID>MaxLineLength:BackupTest.kt$BackupTest$"guest" to mapOf("event" to listOf(BackupRecord("e1", """{"title":"改过的标题"}"""), BackupRecord("e9", "{}")), "event_list" to listOf(BackupRecord("inbox", """{"name":"收件箱"}""")))</ID>
+    <ID>MaxLineLength:BackupTest.kt$BackupTest$assertEquals(setOf("e1", "e9", "e1~restored"), store.data.getValue("guest").getValue("event").map { it.id }.toSet())</ID>
+    <ID>MaxLineLength:BackupTest.kt$BackupTest.MemoryStore$private</ID>
+    <ID>MaxLineLength:Compliance.kt$DegradationResult</ID>
+    <ID>MaxLineLength:Compliance.kt$FeatureMetric$data</ID>
+    <ID>MaxLineLength:Compliance.kt$PermissionPlanner$"android.permission.ACCESS_FINE_LOCATION"</ID>
+    <ID>MaxLineLength:Compliance.kt$PermissionPlanner$"android.permission.ACCESS_NOTIFICATION_POLICY"</ID>
+    <ID>MaxLineLength:Compliance.kt$PermissionPlanner$"android.permission.FOREGROUND_SERVICE_SPECIAL_USE"</ID>
+    <ID>MaxLineLength:Compliance.kt$PrivacyGate$var</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$Degraded.IN_APP_LIST_ONLY</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$LogLine(now.minusSeconds(1800), "acct-A", "login 13812345678 Authorization: Bearer abc.def-123 token=xyz&amp;x=1")</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$LogLine(now.minusSeconds(900), "acct-A", "sync user a.b@example.com jwt eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl")</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$assertEquals(listOf(PermissionPlanner.SCHEDULE_EXACT_ALARM), PermissionPlanner.promptsFor(PermissionTrigger.SAVE_TIMED_REMINDER, 32, emptySet()))</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$assertEquals(listOf(PermissionPlanner.USE_FULL_SCREEN_INTENT), PermissionPlanner.promptsFor(PermissionTrigger.CHOOSE_ALARM_MODE, 34, emptySet()))</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$assertTrue(PermissionPlanner.promptsFor(PermissionTrigger.SAVE_TIMED_REMINDER, 35, setOf(PermissionPlanner.POST_NOTIFICATIONS, PermissionPlanner.SCHEDULE_EXACT_ALARM)).isEmpty())</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$networkAvailable = false</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$notificationsEnabled = false</ID>
+    <ID>MaxLineLength:ComplianceTest.kt$ComplianceTest$val pkg = DiagnosticsExporter.build(log, "acct-A", now, listOf("高等数学期中考试", "教一-201"), "1.0.0", 35, "xiaomi", mapOf("exact" to true))</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseSchedule$/** Shifted workdays where following another weekday is on but the user has not picked the weekday (PRD 8.3 v2.4). */</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$out += ReminderInstance(key, namespace, specId, SourceType.COURSE, course.id, key, occ.startLocal, at, course.alertMode, tier)</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$out += occurrence(course, target.copy(id = slot.id + "-moved"), newDate, week, CourseStatus.SCHEDULED)</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$private</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$return CourseOccurrence(course.id, slot.id, date, start, end, slot.startSection..slot.endSection, slot.locationOverride ?: course.location, week, status)</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$val cancelledByUser = dayExceptions.any { it.courseId == course.id &amp;&amp; it.type == CourseExceptionType.CANCEL }</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$val follow = dayExceptions.firstOrNull { it.type == CourseExceptionType.WORKDAY_FOLLOW &amp;&amp; it.targetWeekday != null }</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$val moved = dayExceptions.firstOrNull { it.courseId == course.id &amp;&amp; it.type == CourseExceptionType.MOVE &amp;&amp; it.newSlot != null }</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler$val newDate = date.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).with(TemporalAdjusters.nextOrSame(target.weekday))</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler.Companion$return listOf(course.name, sections, occ.location, HHMM.format(occ.startLocal)).filter { it.isNotBlank() }.joinToString(" · ")</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler.Companion$val sections = if (occ.sections.first == occ.sections.last) "第${occ.sections.first}节" else "第${occ.sections.first}-${occ.sections.last}节"</ID>
+    <ID>MaxLineLength:CourseScheduler.kt$CourseScheduler.Companion$val weeks = slots.associate { it.id to WeekPatternParser.parse(it.weekPattern, totalWeeks).weeks.weeks().toSet() }</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$"08:00" to "08:45"</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$"16:00" to "16:45"</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$assertEquals(CourseStatus.CANCELLED_BY_USER, s.occurrences.single { it.dateLocal == LocalDate.of(2026, 10, 22) }.status)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$assertEquals(CourseStatus.MOVED_AWAY, s.occurrences.single { it.dateLocal == LocalDate.of(2026, 10, 15) }.status)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$assertEquals(LocalDateTime.of(2026, 10, 16, 14, 0), s.occurrences.single { it.dateLocal == LocalDate.of(2026, 10, 16) }.startLocal)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$assertEquals(listOf(Instant.parse("2026-09-09T23:45:00Z"), Instant.parse("2026-09-09T23:55:00Z")), r.map { it.scheduledAt })</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val bad = scheduler().schedule(listOf(english), listOf(CourseSlot("bad", "eng", DayOfWeek.MONDAY, 1, 2, "看教务通知")), emptyList(), LocalDate.of(2026, 9, 7), 14)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val follow = CourseException("x", null, saturday, CourseExceptionType.WORKDAY_FOLLOW, targetWeekday = DayOfWeek.THURSDAY)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val move = CourseException("m", "math", LocalDate.of(2026, 10, 15), CourseExceptionType.MOVE, newSlot = CourseSlot("tmp", "math", DayOfWeek.FRIDAY, 5, 6, "1-16"))</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val reminders = scheduler().reminders(s, courses, "guest", Instant.parse("2026-09-27T00:00:00Z"), zone, true, 35)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val reminders = scheduler().reminders(s, listOf(math), "guest", Instant.parse("2026-10-11T00:00:00Z"), zone, true, 35)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val reminders = scheduler().reminders(sched, many, "guest", Instant.parse("2026-09-01T00:00:00Z"), zone, true, 35)</ID>
+    <ID>MaxLineLength:CourseSchedulerTest.kt$CourseSchedulerTest$val tail = scheduler().schedule(courses, slots + CourseSlot("w", "eng", DayOfWeek.SUNDAY, 1, 1, "1-18"), emptyList(), LocalDate.of(2027, 1, 4), 28)</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$if (table.isEmpty()) return CsvImportResult(emptyList(), listOf(RowError(0, "文件没有内容")), decoded.charset, emptyMap())</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$private fun sha(s: String): String</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$return CsvImportResult(emptyList(), listOf(RowError(1, "缺少列：${missing.joinToString()}，请按模板 ${TEMPLATE_HEADER.joinToString(",")}")), decoded.charset, map)</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$return aliases.mapNotNull { (col, names) -&gt; normalized.indexOfFirst { it in names }.takeIf { it &gt;= 0 }?.let { col to it } }.toMap()</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$rows += ImportedCourseRow(line, name, teacher, location, weekday, start!!, end!!, weeksRaw, parsed.needsConfirmation, sourceId, ruleHash)</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$val required = listOf(CourseColumn.NAME, CourseColumn.WEEKDAY, CourseColumn.START_SECTION, CourseColumn.END_SECTION)</ID>
+    <ID>MaxLineLength:CsvImport.kt$CourseCsvImporter$val weekday = parseWeekday(cell(CourseColumn.WEEKDAY)).also { if (it == null) problems += "星期无法识别：${cell(CourseColumn.WEEKDAY)}" }</ID>
+    <ID>MaxLineLength:CsvImport.kt$CsvImportResult</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$assertTrue(schedule.occurrences.any { it.status == CourseStatus.CANCELLED_HOLIDAY })</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$mapOf(CourseColumn.NAME to 0, CourseColumn.WEEKDAY to 1, CourseColumn.START_SECTION to 2, CourseColumn.END_SECTION to 3)</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$reminders.forEach { assertEquals(byStart.getValue(it.sourceId to it.occurrenceLocal).startLocal.minusMinutes(15).atZone(zone).toInstant(), it.scheduledAt) }</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$val bom = CourseCsvImporter.import(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + text.toByteArray(), 18)</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$val courses = result.rows.map { Course("c${it.line}", "guest", "sem", it.name, it.teacher, it.location, leadMinutes = listOf(15), createdAt = t, updatedAt = t) }</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$val slots = result.rows.map { CourseSlot("slot${it.line}", "c${it.line}", it.weekday, it.startSection, it.endSection, it.weekPattern) }</ID>
+    <ID>MaxLineLength:CsvImportTest.kt$CsvImportTest$val slots = rows.map { CourseSlot("l${it.line}", "c${it.line}", it.weekday, it.startSection, it.endSection, it.weekPattern) }</ID>
+    <ID>MaxLineLength:Delivery.kt$DeliveryArchiver$DeliveryLog(it.dedupeKey, it.namespace, it.alertMode, it.scheduleTier, it.scheduledAt, snoozeCount = it.snoozeCount)</ID>
+    <ID>MaxLineLength:Delivery.kt$MakeupQueue$Decision</ID>
+    <ID>MaxLineLength:Delivery.kt$MissedDetector$return log.ackAt == null &amp;&amp; now.isAfter(log.scheduledAt.plus(Duration.ofMinutes(TimeConstants.MISSED_GRACE_MINUTES)))</ID>
+    <ID>MaxLineLength:Delivery.kt$TierStats$data</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$assertFalse(MissedDetector.isMissed(log("cancelled", at, firedAfterSec = null, cancelled = at.minusSeconds(5)), now))</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$assertFalse(MissedDetector.isMissed(log("inexact", now.minusSeconds(600), ScheduleTier.INEXACT, firedAfterSec = null, postedAfterSec = null), now))</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$assertTrue(MissedDetector.isMissed(log("inexact2", now.minusSeconds(1000), ScheduleTier.INEXACT, firedAfterSec = null, postedAfterSec = null), now))</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$key</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$unreachable = listOf(UnreachablePeriod(TimeRange(offAt.minusSeconds(60), offAt.plusSeconds(3600)), UnreachableReason.POWERED_OFF))</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$val cancelled = log("cancel", base.plusSeconds(500_000), firedAfterSec = null, postedAfterSec = null, cancelled = base.plusSeconds(499_000))</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$val exact = (0 until 40).map { log("x$it", base.plusSeconds(it * 600L), postedAfterSec = if (it == 0) 120 else 5) }</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$val inexact = (0 until 30).map { log("i$it", base.plusSeconds(it * 900L + 7), ScheduleTier.INEXACT, firedAfterSec = 590, postedAfterSec = 600) }</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$val powerRestricted = log("pr", base.plusSeconds(600_000), firedAfterSec = null, postedAfterSec = null, fail = FailReason.POWER_RESTRICTION)</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$val purged = DeliveryArchiver.purgeExpired(listOf(log("old", now.minusSeconds(91L * 86_400)), log("new", now.minusSeconds(86_400))), now)</ID>
+    <ID>MaxLineLength:DeliveryTest.kt$DeliveryTest$val registered = (1..5).map { instance("c1-$it", now.plusSeconds(it * 3600L), "c1") } + instance("c2-1", now.plusSeconds(7200), "c2")</ID>
+    <ID>MaxLineLength:HolidayCoverageTest.kt$HolidayCoverageTest$private</ID>
+    <ID>MaxLineLength:HolidayCoverageTest.kt$HolidayCoverageTest$val names = HolidayCalendarSource(empty, null).itemsOf(2026).occurrences.filter { it.category == HolidayCategory.SOLAR }.map { it.name }.toSet()</ID>
+    <ID>MaxLineLength:HolidayPackageTest.kt$HolidayPackageTest$assertTrue("$w should be a weekend day", w.dayOfWeek == DayOfWeek.SATURDAY || w.dayOfWeek == DayOfWeek.SUNDAY)</ID>
+    <ID>MaxLineLength:HolidayPackageTest.kt$HolidayPackageTest$val remote = """{"version":"2028.1","years":[{"year":2028,"holidays":[{"name":"元旦","start":"2028-01-01","end":"2028-01-03"}],"workdays":[]}]}""".toByteArray()</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource$constructor(pkg: HolidayPackage, lunar: LunarCalendarPort?, solarTerms: Map&lt;Int, List&lt;Pair&lt;String, LocalDate&gt;&gt;&gt;) : this(pkg, lunar, { solarTerms[it] })</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource$if (r is LunarResolution.Date &amp;&amp; r.date.year == year) out += HolidayOccurrence(HolidayCategory.TRADITIONAL, name, r.date)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource$return HolidayYearItems(deduped.sortedWith(compareBy({ it.dateLocal }, { it.category })), terms != null, lunar != null)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource$terms?.firstOrNull { it.first == "清明" }?.let { out += HolidayOccurrence(HolidayCategory.TRADITIONAL, "寒食节", it.second.minusDays(1)) }</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource$y.shiftedWorkdaysLocal.sorted().forEach { out += HolidayOccurrence(HolidayCategory.WORKDAY_SHIFT, "调休上班日", it) }</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource.Companion$"元旦" to MonthDay.of(1, 1)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource.Companion$"劳动节" to MonthDay.of(5, 1)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource.Companion$"国庆节" to MonthDay.of(10, 1)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayCalendarSource.Companion$"建党节" to MonthDay.of(7, 1)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayDefaults$HolidayCategory.TRADITIONAL to CategorySetting(HolidayCategory.TRADITIONAL, false, listOf(0), allDayDefault)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayDefaults$fun</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayReminderPlanner$out += ReminderInstance(key, namespace, "lead$lead", SourceType.HOLIDAY, sourceId, key, item.dateLocal.atStartOfDay(), at, s.alertMode, tier)</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayRuleMerger$id = old.id</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$HolidayYearItems</ID>
+    <ID>MaxLineLength:HolidayReminders.kt$WeekdayFestival$fun dateIn(year: Int): LocalDate</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$.</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$HolidayRule(id, "guest", name, HolidayCategory.TRADITIONAL, true, 7, 7, leadDays = lead, fireTimeLocal = LocalTime.of(9, 0), enabled = enabled, userDisabled = userDisabled, createdAt = t, updatedAt = t)</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$assertEquals(before.filterNot { is2028(it.sourceId) }.map { it.dedupeKey }.toSet(), diff.keep.filter { !is2028(beforeByKey.getValue(it).sourceId) }.toSet())</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$assertEquals(setOf(HolidayCategory.LEGAL, HolidayCategory.WORKDAY_SHIFT, HolidayCategory.TRADITIONAL, HolidayCategory.SOLAR), on.filterValues { it.enabled }.keys)</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$assertTrue(HolidayReminderPlanner.plan(items, "guest", HolidayDefaults.initial(), emptySet(), now, zone, true, 35).isEmpty())</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$listOf(LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 14), LocalDate.of(2027, 5, 8), LocalDate.of(2027, 9, 26), LocalDate.of(2027, 10, 9))</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$val imported = listOf(rule("n1", "七夕", true, false, listOf(0)), rule("n2", "中秋节", true, false, listOf(0)), rule("n3", "重阳节", true, false, listOf(0)))</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$val items = HolidayCalendarSource(pkg, cal).itemsOf(2025).occurrences.filter { it.category == HolidayCategory.TRADITIONAL }</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$val plan = HolidayReminderPlanner.plan(items, "guest", settings, emptySet(), Instant.parse("2026-12-20T00:00:00Z"), zone, true, 35)</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$val remote = """{"version":"2028.1","years":[{"year":2028,"holidays":[{"name":"元旦","start":"2028-01-01","end":"2028-01-03"}],"workdays":[]}]}""".toByteArray()</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$val updated = (HolidayPackageSelector.select(remote, HolidayPackageCodec.sha256Hex(remote)) as PackageLoadResult.Loaded).pkg</ID>
+    <ID>MaxLineLength:HolidayRemindersTest.kt$HolidayRemindersTest$val withoutSpring = HolidayReminderPlanner.plan(items, "guest", settings, setOf("LEGAL:春节"), now, zone, true, 35)</ID>
+    <ID>MaxLineLength:Home.kt$TodayPlanBuilder$val timed = today.filter { !it.allDay &amp;&amp; !it.dateOnly }.sortedWith(compareBy({ it.startLocal }, { it.sourceType }, { it.title }))</ID>
+    <ID>MaxLineLength:HomeTest.kt$HomeTest$assertEquals(BannerIssue.NOTIFICATIONS_OFF, BannerSelector.select(setOf(BannerIssue.EXACT_ALARM_OFF, BannerIssue.NOTIFICATIONS_OFF)).shown)</ID>
+    <ID>MaxLineLength:HomeTest.kt$HomeTest$assertEquals(BannerIssue.SYNC_ERROR, BannerSelector.select(setOf(BannerIssue.CLOCK_SKEW, BannerIssue.SYNC_ERROR)).shown)</ID>
+    <ID>MaxLineLength:HomeTest.kt$HomeTest$assertEquals(setOf(ItemAction.OPEN, ItemAction.MUTE_THIS_HOLIDAY), TodayPlanBuilder.actionsFor(SourceType.HOLIDAY))</ID>
+    <ID>MaxLineLength:HomeTest.kt$HomeTest$val b = BannerSelector.select(setOf(BannerIssue.SYNC_ERROR, BannerIssue.CLOCK_SKEW, BannerIssue.HOLIDAY_DATA_OUTDATED, BannerIssue.FORCE_STOPPED))</ID>
+    <ID>MaxLineLength:IcsExport.kt$IcsExportResult</ID>
+    <ID>MaxLineLength:IcsExport.kt$IcsExporter$fun</ID>
+    <ID>MaxLineLength:IcsExport.kt$IcsExporter$lines</ID>
+    <ID>MaxLineLength:IcsExport.kt$IcsExporter$lines += listOf("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:${escape(e.title)}", "TRIGGER:-PT${offset}M", "END:VALARM")</ID>
+    <ID>MaxLineLength:IcsExportTest.kt$IcsExportTest$private fun ev(id: String, title: String)</ID>
+    <ID>MaxLineLength:IcsExportTest.kt$IcsExportTest$startLocal = LocalDateTime.of(2026, 11, 6, 17, 0)</ID>
+    <ID>MaxLineLength:IcsExportTest.kt$IcsExportTest$val lunar = ev("l", "农历生日").copy(startLocal = LocalDate.of(2026, 1, 1).atStartOfDay(), allDay = true, ruleKind = RuleKind.LUNAR_YEARLY, lunarAnchor = LunarAnchor(8, 15))</ID>
+    <ID>MaxLineLength:IcsExportTest.kt$IcsExportTest$val workdays = ev("w", "晨会").copy(startLocal = LocalDateTime.of(2026, 11, 2, 9, 30), ruleKind = RuleKind.WORKDAYS_ONLY)</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$customZones.putIfAbsent(tzName!!, ZoneOffset.of(l.value.let { it.substring(0, 3) + ":" + it.substring(3, 5) }))</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$if</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$inside == "DAYLIGHT" -&gt; tzName?.let { customZones.remove(it); tzName = null }</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$inside == "STANDARD" &amp;&amp; l.name == "TZOFFSETTO" &amp;&amp; tzName != null &amp;&amp; stack.none { it == "DAYLIGHT" }</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$l.value.split(',').map { v -&gt; parseDateTime(l.copy(value = v), zones).let { (dt, z, _) -&gt; convert(dt, z, zone) } }</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$private fun String.unescape()</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$val params = head.drop(1).mapNotNull { p -&gt; p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].uppercase() to it[1].trim('"') } }.toMap()</ID>
+    <ID>MaxLineLength:IcsImport.kt$IcsImporter$val skipping = stack.any { it !in setOf("VCALENDAR", "VEVENT", "VTIMEZONE", "STANDARD", "DAYLIGHT") }</ID>
+    <ID>MaxLineLength:ListOps.kt$ListOps$return deletion.deletedList.copy(deleted = false, updatedAt = now, version = deletion.deletedList.version + 1) to restored</ID>
+    <ID>MaxLineLength:ListOps.kt$ListOps$val deletion = ListDeletion(list.copy(deleted = true, updatedAt = now, version = list.version + 1), affected, inbox.id, now.plus(UNDO_WINDOW))</ID>
+    <ID>MaxLineLength:ListOps.kt$ListOps$val restored = events.map { e -&gt; original[e.id]?.let { o -&gt; e.copy(listId = o.listId, version = e.version + 1, updatedAt = now) } ?: e }</ID>
+    <ID>MaxLineLength:ListOpsTest.kt$ListOpsTest$Event("e1", "guest", "周会", startLocal = LocalDateTime.of(2027, 1, 25, 10, 0), ruleKind = RuleKind.RRULE, rrule = "FREQ=WEEKLY", listId = "work", createdAt = t, updatedAt = t)</ID>
+    <ID>MaxLineLength:LunarCalendar.kt$LunarYearlyRule$fun</ID>
+    <ID>MaxLineLength:LunarCalendar.kt$LunarYearlyRule$private</ID>
+    <ID>MaxLineLength:LunarYearlyRuleTest.kt$LunarYearlyRuleTest$val inLeapYear = rule.resolve(2025, LunarDate(6, 15, isLeapMonth = true), LeapPolicy.FALLBACK_TO_NORMAL) as LunarResolution.Date</ID>
+    <ID>MaxLineLength:LunarYearlyRuleTest.kt$LunarYearlyRuleTest$val r = rule.resolve(2024, LunarDate(6, 15, isLeapMonth = true), LeapPolicy.FALLBACK_TO_NORMAL) as LunarResolution.Date</ID>
+    <ID>MaxLineLength:LunarYearlyRuleTest.kt$TableLunarCalendar$2023 to LocalDate.of(2023, 1, 22)</ID>
+    <ID>MaxLineLength:NextOccurrenceTest.kt$NextOccurrenceTest$val brute = series.sequenceFrom().takeWhile { it.year &lt;= 2040 }.map { TimeResolution.resolve(it, zone).instant }.toList()</ID>
+    <ID>MaxLineLength:RRule.kt$RRuleParser$add("BYDAY=" + rule.byDay.joinToString(",") { (if (it.ordinal != 0) it.ordinal.toString() else "") + it.day.name.take(2) })</ID>
+    <ID>MaxLineLength:RRule.kt$RRuleParser$intIn(v, "BYMONTHDAY", -31..31).also { if (it == 0) throw RuleRejectedException("BYMONTHDAY", "0 is invalid") }</ID>
+    <ID>MaxLineLength:RRule.kt$RRuleParser$intIn(v, "BYSETPOS", -366..366).also { if (it == 0) throw RuleRejectedException("BYSETPOS", "0 is invalid") }</ID>
+    <ID>MaxLineLength:RRule.kt$RRuleParser$private val supported = setOf("FREQ", "INTERVAL", "BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "COUNT", "UNTIL", "WKST")</ID>
+    <ID>MaxLineLength:RRuleParserTest.kt$RRuleParserTest$assertEquals(Instant.parse("2027-01-31T15:59:59Z"), RRuleParser.parse("FREQ=DAILY;UNTIL=20270131T155959Z").untilAt)</ID>
+    <ID>MaxLineLength:RRuleParserTest.kt$RRuleParserTest$assertEquals(LocalDateTime.of(2027, 1, 31, 8, 0), RRuleParser.parse("FREQ=DAILY;UNTIL=20270131T080000").untilLocal)</ID>
+    <ID>MaxLineLength:RRuleParserTest.kt$RRuleParserTest$val r = RRuleParser.parse("RRULE:FREQ=MONTHLY;INTERVAL=2;BYDAY=MO,-1FR;BYMONTH=1,6;BYMONTHDAY=-1;BYSETPOS=1;COUNT=10;WKST=SU")</ID>
+    <ID>MaxLineLength:Recurrence.kt$RecurrenceSeries$LocalDate.of(year, 12, 31).with(TemporalAdjusters.previousOrSame(w.day)).minusWeeks((-w.ordinal - 1).toLong())</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$assertEquals(Instant.parse("2027-03-01T00:00:00Z"), TimeResolution.startInstant(fixed, tokyo))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$assertEquals(listOf(1, 15, 29), first("FREQ=WEEKLY;INTERVAL=2", LocalDateTime.of(2027, 3, 1, 7, 0), 3).map { it.dayOfMonth })</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$assertEquals(listOf(1, 3, 5, 8), first("FREQ=WEEKLY;BYDAY=MO,WE,FR", LocalDateTime.of(2027, 3, 1, 7, 0), 4).map { it.dayOfMonth })</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$assertEquals(listOf(LocalDateTime.of(2027, 6, 15, 8, 0), LocalDateTime.of(2027, 6, 16, 8, 0)), e.occurrencesLocal)</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$assertEquals(listOf(d(2027, 1, 27), d(2027, 2, 24), d(2027, 3, 24)), first("FREQ=MONTHLY;BYDAY=4WE", LocalDateTime.of(2027, 1, 1, 9, 0), 3))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$assertEquals(listOf(d(2027, 5, 17), d(2028, 5, 15)), first("FREQ=YEARLY;BYDAY=20MO", LocalDateTime.of(2027, 1, 1, 9, 0), 2))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$listOf(d(2027, 1, 31), d(2027, 3, 31), d(2027, 5, 31), d(2027, 7, 31), d(2027, 8, 31), d(2027, 10, 31), d(2027, 12, 31))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$private</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$private fun first(rule: String, start: LocalDateTime, n: Int)</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$val absolute = base.copy(wallClockMode = WallClockMode.ABSOLUTE, startAt = Instant.parse("2027-03-01T00:00:00Z"))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$val base = Event("e", "guest", "吃药", startLocal = LocalDateTime.of(2027, 3, 1, 8, 0), listId = "inbox", createdAt = t, updatedAt = t)</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$val e = RecurrenceExpander.expand(series("FREQ=DAILY", LocalDateTime.of(2026, 12, 1, 8, 0)), LocalDateTime.of(2027, 6, 15, 0, 0), maxInstances = 2)</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$val e = RecurrenceExpander.expand(series("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30", LocalDateTime.of(2027, 1, 1, 8, 0)), LocalDateTime.of(2027, 1, 1, 0, 0))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$val finite = RecurrenceExpander.expand(series("FREQ=DAILY;COUNT=3", LocalDateTime.of(2026, 12, 1, 8, 0)), LocalDateTime.of(2026, 12, 1, 0, 0))</ID>
+    <ID>MaxLineLength:RecurrenceBoundaryTest.kt$RecurrenceBoundaryTest$val withEx = series("FREQ=DAILY;COUNT=5", start, setOf(LocalDateTime.of(2027, 3, 3, 8, 0))).sequenceFrom().toList()</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$.</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$OverrideAction.MODIFY, OverrideAction.POSTPONE -&gt; occ to (byOccurrence.getValue(occ).newStartLocal ?: occ)</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$addIfFuture(instances, passed, event, spec, tier, anchorLocal, absolute, absolute.atZone(zone).toLocalDateTime(), ctx.now, horizonEnd)</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$addIfFuture(instances, passed, event, spec, tier, originalLocal, triggerAt, triggerLocal, ctx.now, horizonEnd)</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$dedupeKey = key</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$fun</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$if (event.deleted || event.status != EventStatus.ACTIVE) return ReminderPlan(emptyList(), emptyList(), emptyList())</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$private</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$val firstPeriod = if (series.rule.count == null) maxOf(0L, series.periodIndexFor(from.toLocalDate()) - 1) else 0L</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$val firstYear = if (from.toLocalDate().isBefore(java.time.LocalDate.of(from.year, 2, 21))) from.year - 1 else from.year</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$val series = RecurrenceSeries(RRuleParser.parse(requireNotNull(event.rrule)), start, zone, event.exDatesLocal)</ID>
+    <ID>MaxLineLength:ReminderPlanner.kt$ReminderPlanner$val triggerAt = resolved?.instant ?: requireNotNull(event.startAt).minusSeconds(offset * TimeConstants.SECONDS_PER_MINUTE)</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$Event(id, "guest", "事件 $id", startLocal = start, allDay = allDay, rrule = rrule, ruleKind = kind, listId = "inbox", createdAt = t0, updatedAt = t0)</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$ReminderSpec(id, "guest", SourceType.EVENT, source, offsetMinutes = offset, alertMode = mode, createdAt = t0, updatedAt = t0)</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$assertEquals(listOf(LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 26)), plan.instances.map { it.occurrenceLocal.toLocalDate() })</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$assertTrue(planner.plan(event(start = start).copy(deleted = true), listOf(spec("s", 0)), emptyList(), c).instances.isEmpty())</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$assertTrue(planner.plan(event(start = start).copy(status = EventStatus.COMPLETED), listOf(spec("s", 0)), emptyList(), c).instances.isEmpty())</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$planner.plan(event(start = LocalDateTime.of(2027, 3, 10, 15, 0)), (1..6).map { spec("s$it", it.toLong()) }, emptyList(), ctx("2027-03-01T00:00:00Z"))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$private</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val done = OccurrenceOverride("o1", "guest", "e1", LocalDateTime.of(2027, 3, 5, 8, 0), OverrideAction.COMPLETE, createdAt = t0, updatedAt = t0)</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val e = event(start = start, kind = RuleKind.LUNAR_YEARLY).copy(lunarAnchor = LunarAnchor(6, 15, isLeapMonth = true, leapPolicy = LeapPolicy.SKIP))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val moved = OccurrenceOverride("o1", "guest", "e1", LocalDateTime.of(2027, 3, 5, 8, 0), OverrideAction.POSTPONE, LocalDateTime.of(2027, 3, 5, 20, 0), t0, t0)</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val noPermission = planner.plan(e, listOf(spec("h", 60, AlertMode.ALARM)), emptyList(), ctx("2027-03-01T00:00:00Z", exact = false))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(daily, listOf(spec("s", 0)), listOf(done), ctx("2027-03-04T23:00:00Z", horizon = 2)) // 07:00 local on 5 March</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(e, listOf(spec("d", 1440), spec("h", 60, AlertMode.ALARM), spec("now", 0, AlertMode.SILENT)), emptyList(), ctx("2027-03-01T00:00:00Z"))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(e, listOf(spec("s", 0)), emptyList(), PlanContext(Instant.parse("2024-01-01T00:00:00Z"), shanghai, true, 35, horizonDays = 1000))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(e, listOf(spec("s", 0)), emptyList(), ctx("2027-03-11T00:00:00Z", zone = ny, horizon = 10))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(event(start = LocalDateTime.of(2027, 3, 1, 8, 0), rrule = "FREQ=DAILY"), listOf(spec("s", 0)), emptyList(), ctx("2027-03-01T01:00:00Z", horizon = 30))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(event(start = LocalDateTime.of(2027, 3, 10, 0, 0), allDay = true), listOf(spec("same", 0)), emptyList(), ctx("2027-03-10T03:00:00Z"))</ID>
+    <ID>MaxLineLength:ReminderPlannerTest.kt$ReminderPlannerTest$val plan = planner.plan(event(start = LocalDateTime.of(2027, 3, 10, 0, 0), allDay = true), listOf(spec("same", 0), spec("dayBefore", 1440)), emptyList(), ctx("2027-03-01T00:00:00Z"))</ID>
+    <ID>MaxLineLength:Scheduling.kt$AlarmBudget$val future = instances.filter { it.scheduledAt.isAfter(now) }.sortedWith(compareBy({ it.scheduledAt }, { it.dedupeKey }))</ID>
+    <ID>MaxLineLength:Scheduling.kt$DedupeKey$fun</ID>
+    <ID>MaxLineLength:Scheduling.kt$DedupeKey$return MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)</ID>
+    <ID>MaxLineLength:Scheduling.kt$RebuildPolicy$RebuildTrigger.COLD_START -&gt; RebuildAction(fullRebuild = false, clearOccurrenceCache = false, directBootOnly = false)</ID>
+    <ID>MaxLineLength:Scheduling.kt$RebuildPolicy$RebuildTrigger.LOCKED_BOOT_COMPLETED -&gt; RebuildAction(fullRebuild = false, clearOccurrenceCache = false, directBootOnly = true)</ID>
+    <ID>MaxLineLength:SchedulingTest.kt$SchedulingTest$assertTrue(plan.deferred.none { it.dedupeKey == "past" } &amp;&amp; plan.registered.none { s -&gt; s.instances.any { it.dedupeKey == "past" } })</ID>
+    <ID>MaxLineLength:SchedulingTest.kt$SchedulingTest$for (e in 0 until 100) instances += instance("e$e", now.plusSeconds(1800L * (e + 1)), if (e % 10 == 0) AlertMode.ALARM else AlertMode.RING)</ID>
+    <ID>MaxLineLength:SchedulingTest.kt$SchedulingTest$occurrenceLocal = LocalDateTime.of(2027, 3, 1, 8, 0)</ID>
+    <ID>MaxLineLength:SchedulingTest.kt$SchedulingTest$val classStart = now.plusSeconds(86_400L * (7 * week + (course % 5) + session * 2) + 3600L * (8 + course % 10))</ID>
+    <ID>MaxLineLength:SeriesEditor.kt$SeriesEditor$fun</ID>
+    <ID>MaxLineLength:Snooze.kt$SnoozePolicy$fun</ID>
+    <ID>MaxLineLength:SnoozeAndSeriesTest.kt$SnoozeAndSeriesTest$"e1"</ID>
+    <ID>MaxLineLength:SnoozeAndSeriesTest.kt$SnoozeAndSeriesTest$"k"</ID>
+    <ID>MaxLineLength:SnoozeAndSeriesTest.kt$SnoozeAndSeriesTest$RecurrenceSeries(RRuleParser.parse(e.rrule!!), e.startLocal!!, ZoneId.of("Asia/Shanghai"), e.exDatesLocal).sequenceFrom().take(n).map { it.dayOfMonth }.toList()</ID>
+    <ID>MaxLineLength:SnoozeAndSeriesTest.kt$SnoozeAndSeriesTest$val (old, new) = SeriesEditor.splitFrom(event, LocalDateTime.of(2027, 3, 5, 6, 30), "e2", { it.copy(title = "晨跑 5km") }, now)</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$// Truncated VSOP87D series for the Earth (Meeus, appendix III): triples of A, B, C for A·cos(B + C·τ), in 1e-8 rad / AU.</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$100013989.0</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$175347046.0</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$doubleArrayOf(103019.0, 1.107490, 6283.075850, 1721.0, 1.0644, 12566.1517, 702.0, 3.142, 0.0, 32.0, 1.02, 18849.23, 31.0, 2.84, 5507.55, 25.0, 1.32, 5223.69, 18.0, 1.42, 1577.34, 10.0, 5.91, 10977.08, 9.0, 1.42, 6275.96, 9.0, 0.27, 5486.78)</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$doubleArrayOf(280.0, 3.199, 84334.662, 102.0, 5.422, 5507.553, 80.0, 3.88, 5223.69, 44.0, 3.70, 2352.87, 32.0, 4.00, 1577.34)</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$doubleArrayOf(289.0, 5.844, 6283.076, 35.0, 0.0, 0.0, 17.0, 5.49, 12566.15, 3.0, 5.20, 155.42, 1.0, 4.72, 3.52, 1.0, 5.30, 18849.23, 1.0, 5.97, 242.73)</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$doubleArrayOf(4359.0, 5.7846, 6283.0758, 124.0, 5.579, 12566.152, 12.0, 3.14, 0.0, 9.0, 3.63, 77713.77, 6.0, 1.87, 5573.14, 3.0, 5.47, 18849.23)</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$theta += (-0.09033 + 0.03916 * (cos(rad(lambdaPrime)) + sin(rad(lambdaPrime))) * kotlin.math.tan(rad(beta))) / ARCSEC_PER_DEG</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$val dPsi = -17.20 * sin(rad(omega)) - 1.32 * sin(rad(2 * lSun)) - 0.23 * sin(rad(2 * lMoon)) + 0.21 * sin(rad(2 * omega))</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$y &lt; 1920 -&gt; { val t = y - 1900; -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t * t * t - 0.000197 * t * t * t * t }</ID>
+    <ID>MaxLineLength:SolarTerms.kt$SolarTerms$y &lt; 2005 -&gt; { val t = y - 2000; 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t * t * t + 0.000651814 * t * t * t * t + 0.00002373599 * t * t * t * t * t }</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$*</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2025 to "01-05 01-20 02-03 02-18 03-05 03-20 04-04 04-20 05-05 05-21 06-05 06-21 07-07 07-22 08-07 08-23 09-07 09-23 10-08 10-23 11-07 11-22 12-07 12-21"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2026 to "01-05 01-20 02-04 02-18 03-05 03-20 04-05 04-20 05-05 05-21 06-05 06-21 07-07 07-23 08-07 08-23 09-07 09-23 10-08 10-23 11-07 11-22 12-07 12-22"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2027 to "01-05 01-20 02-04 02-19 03-06 03-21 04-05 04-20 05-06 05-21 06-06 06-21 07-07 07-23 08-08 08-23 09-08 09-23 10-08 10-23 11-07 11-22 12-07 12-22"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2028 to "01-06 01-20 02-04 02-19 03-05 03-20 04-04 04-19 05-05 05-20 06-05 06-21 07-06 07-22 08-07 08-22 09-07 09-22 10-08 10-23 11-07 11-22 12-06 12-21"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2029 to "01-05 01-20 02-03 02-18 03-05 03-20 04-04 04-20 05-05 05-21 06-05 06-21 07-07 07-22 08-07 08-23 09-07 09-23 10-08 10-23 11-07 11-22 12-07 12-21"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2030 to "01-05 01-20 02-04 02-18 03-05 03-20 04-05 04-20 05-05 05-21 06-05 06-21 07-07 07-23 08-07 08-23 09-07 09-23 10-08 10-23 11-07 11-22 12-07 12-22"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2031 to "01-05 01-20 02-04 02-19 03-06 03-21 04-05 04-20 05-06 05-21 06-06 06-21 07-07 07-23 08-08 08-23 09-08 09-23 10-08 10-23 11-07 11-22 12-07 12-22"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2032 to "01-06 01-20 02-04 02-19 03-05 03-20 04-04 04-19 05-05 05-20 06-05 06-21 07-06 07-22 08-07 08-22 09-07 09-22 10-08 10-23 11-07 11-22 12-06 12-21"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2033 to "01-05 01-20 02-03 02-18 03-05 03-20 04-04 04-20 05-05 05-21 06-05 06-21 07-07 07-22 08-07 08-23 09-07 09-23 10-08 10-23 11-07 11-22 12-07 12-21"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2034 to "01-05 01-20 02-04 02-18 03-05 03-20 04-05 04-20 05-05 05-21 06-05 06-21 07-07 07-23 08-07 08-23 09-07 09-23 10-08 10-23 11-07 11-22 12-07 12-22"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$2035 to "01-05 01-20 02-04 02-19 03-06 03-21 04-05 04-20 05-05 05-21 06-06 06-21 07-07 07-23 08-07 08-23 09-08 09-23 10-08 10-23 11-07 11-22 12-07 12-22"</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$actual.forEachIndexed { i, t -&gt; if (t.dateBeijing != expected[i]) mismatches += "$year ${t.name}: ${t.dateBeijing} (HKO ${expected[i]}, ${t.instant})" }</ID>
+    <ID>MaxLineLength:SolarTermsTest.kt$SolarTermsTest$val published = mapOf("春分" to "2025-03-20T09:01:00Z", "夏至" to "2025-06-21T02:42:00Z", "秋分" to "2025-09-22T18:19:00Z", "冬至" to "2025-12-21T15:03:00Z")</ID>
+    <ID>MaxLineLength:Sync.kt$ClockSkew$fun isSkewed(deviceNow: Instant, serverNow: Instant): Boolean</ID>
+    <ID>MaxLineLength:Sync.kt$ConflictCopy</ID>
+    <ID>MaxLineLength:Sync.kt$ConflictResolver$OutboxEntry(c.entityType, c.entityId, c.serverVersion, c.localPayload, "resolve-${c.entityId}-${c.serverVersion}", now)</ID>
+    <ID>MaxLineLength:Sync.kt$ConflictResolver$fun conflictOf(op: PushOperation, r: PushResponse.Conflict)</ID>
+    <ID>MaxLineLength:Sync.kt$OutboxCoalescer$private fun sha(s: String)</ID>
+    <ID>MaxLineLength:Sync.kt$PushOperation</ID>
+    <ID>MaxLineLength:Sync.kt$RemoteConfig</ID>
+    <ID>MaxLineLength:Sync.kt$RemoteConfigParser$val features = o["features"]?.jsonObject?.mapNotNull { (k, v) -&gt; v.jsonPrimitive.booleanOrNull?.let { k to it } }?.toMap()</ID>
+    <ID>MaxLineLength:Sync.kt$Resolution</ID>
+    <ID>MaxLineLength:SyncTest.kt$SyncTest$private fun e(id: String, base: Long?, payload: String?, sec: Long)</ID>
+    <ID>MaxLineLength:SyncTest.kt$SyncTest$val ok = RemoteConfigParser.parse("""{"minVersion":"1.2.0","features":{"decorativeBlur":true,"x":"bad"},"serverTimeMillis":1800000000000,"other":1}""")</ID>
+    <ID>MaxLineLength:WeekPattern.kt$WeekPatternParser$if (from &lt; 1 || to &gt; totalWeeks || from &gt; to) return fallback(totalWeeks, "week range $from-$to out of 1-$totalWeeks")</ID>
+    <ID>MaxLineLength:WeekPattern.kt$WeekPatternParser$return WeekParseResult(WeekSet.of(filter(1..totalWeeks, if (text == "单") Parity.ODD else Parity.EVEN)), false)</ID>
+    <ID>MaxLineLength:WeekPattern.kt$WeekSet$override fun toString(): String</ID>
+    <ID>MaxLineLength:WorkdayEngineTest.kt$WorkdayEngineTest$assertEquals(LocalDate.of(2027, 1, 31), engine.lastWorkdayOfMonth(YearMonth.of(2027, 1)))</ID>
+    <ID>MaxLineLength:WorkdayEngineTest.kt$WorkdayEngineTest$assertEquals(listOf(LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 26), LocalDate.of(2027, 3, 31)), lastWorkdays.map { it.toLocalDate() })</ID>
+    <ID>MaxLineLength:WorkdayEngineTest.kt$WorkdayEngineTest$mapOf(LocalDate.of(2027, 1, 31) to false, LocalDate.of(2027, 2, 8) to true, LocalDate.of(2027, 3, 8) to false)</ID>
+    <ID>MayBeConst:WeekPattern.kt$WeekPatternParser$private val fullWidthDigits = "０１２３４５６７８９"</ID>
+    <ID>NestedBlockDepth:HolidayReminders.kt$HolidayCalendarSource$fun itemsOf(year: Int): HolidayYearItems</ID>
+    <ID>NestedBlockDepth:IcsImport.kt$IcsImporter$fun import(text: String): IcsImportResult</ID>
+    <ID>NestedBlockDepth:SchedulingTest.kt$SchedulingTest$@Test fun heavyTimetableStaysWithinBudget()</ID>
+    <ID>ReturnCount:Account.kt$VerificationThrottle$fun secondsUntilAllowed(phone: String, now: Instant): Long</ID>
+    <ID>ReturnCount:CsvImport.kt$CourseCsvImporter$fun import(bytes: ByteArray, totalWeeks: Int, mapping: Map&lt;CourseColumn, Int&gt;? = null): CsvImportResult</ID>
+    <ID>ReturnCount:Delivery.kt$DeliveryStatsCalculator$fun isDelivered(log: DeliveryLog): Boolean</ID>
+    <ID>ReturnCount:Delivery.kt$MissedDetector$fun isMissed(log: DeliveryLog, now: Instant): Boolean</ID>
+    <ID>ReturnCount:HolidayPackage.kt$HolidayPackageSelector$fun select(remoteBytes: ByteArray?, remoteSha256: String?): PackageLoadResult</ID>
+    <ID>ReturnCount:IcsImport.kt$IcsImporter$private fun parseDateTime(l: Line, zones: Map&lt;String, ZoneId&gt;): Triple&lt;LocalDateTime, ZoneId?, Boolean&gt;</ID>
+    <ID>ReturnCount:LunarCalendar.kt$LunarYearlyRule$fun resolve(lunarYear: Int, target: LunarDate, policy: LeapPolicy): LunarResolution</ID>
+    <ID>ReturnCount:Recurrence.kt$RecurrenceExpander$fun expand( series: RecurrenceSeries, fromLocal: LocalDateTime, maxInstances: Int = TimeConstants.EXPANSION_MAX_INSTANCES, maxMonths: Long = TimeConstants.EXPANSION_MAX_MONTHS, ): Expansion</ID>
+    <ID>ReturnCount:Recurrence.kt$RecurrenceSeries$private fun matchesDay(d: LocalDate, w: WeekdayNum): Boolean</ID>
+    <ID>ReturnCount:WeekPattern.kt$WeekPatternParser$fun parse(raw: String, totalWeeks: Int): WeekParseResult</ID>
+    <ID>ReturnCount:WorkdayEngine.kt$WorkdayEngine$fun kindOf(date: LocalDate): DayKind</ID>
+    <ID>SwallowedException:Backup.kt$BackupCodec$e: IllegalArgumentException</ID>
+    <ID>ThrowsCount:Backup.kt$BackupCodec$fun import(bytes: ByteArray, password: CharArray, currentSchemaVersion: Int): BackupContent</ID>
+    <ID>ThrowsCount:Backup.kt$BackupCodec$private fun parse(bytes: ByteArray): Triple&lt;JsonObject, ByteArray, ByteArray&gt;</ID>
+    <ID>ThrowsCount:RRule.kt$RRuleParser$fun parse(text: String): RRule</ID>
+    <ID>ThrowsCount:RRule.kt$RRuleParser$private fun parseByDay(token: String, freq: Freq): WeekdayNum</ID>
+    <ID>TooGenericExceptionCaught:Backup.kt$RestoreService$e: Exception</ID>
+    <ID>TooManyFunctions:SolarTerms.kt$SolarTerms</ID>
+    <ID>UseCheckOrError:BackupTest.kt$BackupTest.MemoryStore$throw IllegalStateException("disk full")</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,118 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ReminderNotifier.kt$ReminderNotifier$fun build(r: ScheduledReminder, ui: ReminderUi, showOnLockScreen: Boolean, snoozeMinutes: Long, inUse: Boolean = false): Notification</ID>
+    <ID>CyclomaticComplexMethod:ReminderScheduler.kt$ReminderScheduler$@Synchronized private fun fire(code: Int, released: () -&gt; Unit = {})</ID>
+    <ID>CyclomaticComplexMethod:ReminderScheduler.kt$ReminderScheduler$private fun bodyOf(i: ReminderInstance, d: AppData, zone: ZoneId): String</ID>
+    <ID>LongParameterList:AlarmActivity.kt$(r: ScheduledReminder, escalated: Boolean, snoozeOffered: Boolean, onComplete: () -&gt; Unit, onSnooze: (Long) -&gt; Unit, onClose: () -&gt; Unit)</ID>
+    <ID>LongParameterList:NotificationModule.kt$NotificationModule$( @ApplicationContext ctx: Context, repo: Repository, agenda: Agenda, store: AlarmStore, notifier: ReminderNotifier, prefs: PrefsStore, log: ActivityLog, mirror: DirectBootMirror, @AppScope scope: CoroutineScope, )</ID>
+    <ID>LongParameterList:ReminderScheduler.kt$ReminderScheduler$( private val context: Context, private val repo: Repository, private val agenda: Agenda, private val store: AlarmStore, val notifier: ReminderNotifier, private val prefs: PrefsStore, private val log: ActivityLog, private val mirror: DirectBootMirror, private val scope: CoroutineScope, )</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$150</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$2000</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$250</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$31</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$33</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$500</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$600</ID>
+    <ID>MagicNumber:ReminderSound.kt$ReminderSound$700</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$AlarmActivity$*</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$AlarmActivity$AlarmPage(r, ui.escalated, ui.snoozeOffered, onComplete = { act(ReminderNotifier.ACTION_COMPLETE) }, onSnooze = { act(ReminderNotifier.ACTION_SNOOZE, it) }, onClose = { act(ReminderNotifier.ACTION_DISMISS); scheduler.notifier.cancel(key) })</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$AlarmActivity$if (intent.getStringExtra(ReminderNotifier.EXTRA_KEY) == this.intent.getStringExtra(ReminderNotifier.EXTRA_KEY)) return</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$AlarmActivity$val ui = SnoozePolicy.uiFor(r.instance, scheduler.notifier.canFullScreen(), 0, r.instance.alertMode == AlertMode.ALARM)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$Column</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$Modifier.fillMaxSize().background(YoyoTheme.colors.alarmBackground).safeDrawingPadding().padding(YoyoTheme.spacing.xl)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$Text(dateText().time(r.instance.scheduledAt.atZone(ZoneId.systemDefault()).toLocalDateTime()), color = c.onAlarm, style = YoyoTheme.type.clock)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$Text(stringResource(R.string.alarm_snoozed_count, r.instance.snoozeCount), color = c.accent, style = YoyoTheme.type.caption, modifier = Modifier.padding(top = YoyoTheme.spacing.s))</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$YoyoButton(stringResource(R.string.alarm_snooze_minutes, m.toInt()), { onSnooze(m) }, Modifier.weight(1f), variant = ButtonVariant.OUTLINED, emphasis = ButtonEmphasis.ON_ALARM, enabled = snoozeEnabled)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$YoyoButton(stringResource(R.string.n_complete), onComplete, Modifier.fillMaxWidth().heightIn(min = YoyoTheme.spacing.touch * 2), emphasis = ButtonEmphasis.ACCENT)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_close), onClose, Modifier.padding(top = YoyoTheme.spacing.s), variant = ButtonVariant.TEXT, emphasis = ButtonEmphasis.ON_ALARM)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_close), onClose, emphasis = ButtonEmphasis.ACCENT)</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$color = c.onAlarm</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$if (snoozeEnabled) stringResource(R.string.alarm_snooze_label) else stringResource(R.string.alarm_snooze_locked, (SnoozePolicy.SNOOZE_LOCK_SECONDS - shownSeconds).toInt())</ID>
+    <ID>MaxLineLength:AlarmActivity.kt$private</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -&gt; player?.takeIf { it.isPlaying }?.pause()</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$Log.i(TAG, "ringing (alarm volume ${am.getStreamVolume(AudioManager.STREAM_ALARM)}/${am.getStreamMaxVolume(AudioManager.STREAM_ALARM)})")</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$Thread { repeat(FALLBACK_BEEPS) { if (ringing.isNotEmpty()) ReminderSound.beep(AudioManager.STREAM_ALARM, FALLBACK_BEEP_MS) } }.start()</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$focus</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$if (am.ringerMode != AudioManager.RINGER_MODE_SILENT) ReminderSound.vibrate(this, VIBRATION, repeat = true, alarm = true)</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$val n = IntentCompat.getParcelableExtra(intent, EXTRA_NOTIFICATION, Notification::class.java) ?: return START_NOT_STICKY</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService$wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "yoyo:alarm-ring").apply { acquire(RING_TIMEOUT_MS + WAKE_MARGIN_MS) }</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService.Companion$.</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService.Companion$context.startService(Intent(context, AlarmRingService::class.java).setAction(ACTION_STOP).putExtra(EXTRA_KEY, key))</ID>
+    <ID>MaxLineLength:AlarmRingService.kt$AlarmRingService.Companion$fun</ID>
+    <ID>MaxLineLength:DirectBootMirror.kt$DirectBootMirror$JSONObject().put("code", it.code).put("at", it.triggerAtMillis).put("tier", it.tier).put("alarm", it.alarm).put("channel", it.channel).put("loud", it.ignoreSilent)</ID>
+    <ID>MaxLineLength:DirectBootMirror.kt$DirectBootMirror$Slot</ID>
+    <ID>MaxLineLength:DirectBootMirror.kt$DirectBootMirror$Slot(it.getInt("code"), it.getLong("at"), it.getString("tier"), it.getBoolean("alarm"), it.getString("channel"), it.optBoolean("loud", true))</ID>
+    <ID>MaxLineLength:NotificationModule.kt$NotificationModule$@ApplicationContext ctx: Context</ID>
+    <ID>MaxLineLength:Receivers.kt$AlarmReceiver$scheduler.onAction(key, intent.action!!, intent.getLongExtra(ReminderNotifier.EXTRA_MINUTES, DEFAULT_SNOOZE), goAsync())</ID>
+    <ID>MaxLineLength:Receivers.kt$LockedBootAlarms$if</ID>
+    <ID>MaxLineLength:Receivers.kt$LockedBootAlarms$val pi = ReminderScheduler.alarmPendingIntent(context, s.code, PendingIntent.FLAG_UPDATE_CURRENT) ?: continue</ID>
+    <ID>MaxLineLength:Receivers.kt$fun</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$*</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$.</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$// Escalated reminders lock "稍后" for 5 s, which only the full-screen page can enforce, so the notification omits it.</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$Intent(context, AlarmActivity::class.java).putExtra(EXTRA_KEY, i.dedupeKey).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$Intent(context, AlarmReceiver::class.java).setAction(action).setData(Uri.parse("yoyo-action://reminder/$key/$action/$minutes"))</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$b.addAction(0, context.getString(R.string.n_snooze, snoozeMinutes.toInt()), actionIntent(i.dedupeKey, ACTION_SNOOZE, snoozeMinutes))</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$channel(CH_SERVICE, R.string.ch_service, R.string.ch_service_desc, NotificationManager.IMPORTANCE_DEFAULT)</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$context</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$fun</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$fun canFullScreen(): Boolean</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$private</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$return PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$return listOf(CH_TASK, CH_COURSE, CH_HOLIDAY, CH_SNOOZE).filter { m.getNotificationChannel(it)?.importance == NotificationManager.IMPORTANCE_NONE }</ID>
+    <ID>MaxLineLength:ReminderNotifier.kt$ReminderNotifier$val data = if (i.sourceType == SourceType.EVENT) Uri.parse("yoyo://event/${Uri.encode(i.sourceId)}?occ=${i.occurrenceLocal}") else Uri.parse("yoyo://today")</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$*</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$.</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$// Repeated taps or swipes on a reminder already handled change nothing; they must not queue seconds of work each.</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$// Shown and ringing: let go of the broadcast now so a tap on the notification is not queued behind the saving below.</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$DirectBootMirror.Slot(s.requestCode, s.triggerAt.toEpochMilli(), s.tier.name, s.reminders.any { DirectBootMirror.isAlarm(it.instance.alertMode) }, notifier.channelFor(s.reminders.first()), p.alarmIgnoresSilent)</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$Log.i(TAG, "rebuild($reason): ${slots.size} slots, ${budget.deferred.size} deferred, exact=$canExact permission=$change, lost=${lostLogs.size}")</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$context</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$else</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$fun onUserPresent()</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$i.dedupeKey</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$if</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$if (!FireGuard.shouldFire(i.dedupeKey, state.deliveryLogs)) continue</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$if (ExactAlarmPermissionWatcher(last).check(canScheduleExact()) != PermissionChange.NONE) rebuild("permission changed")</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$l.copy(failReason = if (!canExact &amp;&amp; l.scheduleTier != ScheduleTier.INEXACT) FailReason.PERMISSION_MISSING else FailReason.UNKNOWN)</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$log.log(namespace, "fired slot $code: ${fired.size} reminder(s), posted=$posted, late=${Duration.between(slot.triggerAt, now).seconds}s")</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$override</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$override fun canScheduleExact(): Boolean</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$prefs.prefs.map { it.allDayAnchor to it.lockScreenDetails }.distinctUntilChanged().drop(1).collect { requestRebuild("preferences changed") }</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$s.copy(logs = s.logs.map { if (it.log.dedupeKey == key &amp;&amp; it.log.ackAt == null) it.copy(log = it.log.copy(ackAt = now, ackType = type)) else it })</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$s.showing.firstOrNull { it.instance.dedupeKey == key } ?: s.slots.flatMap { it.reminders }.firstOrNull { it.instance.dedupeKey == key }</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$save(store.update(ns) { it.copy(oneOff = it.oneOff + ScheduledReminder(inst, context.getString(R.string.n_test_title, label), context.getString(R.string.n_test_body))) })</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$state = state.copy(slots = slots, codes = codes, nextCode = next, oneOff = oneOff, logs = logs, lastExactPermission = canExact)</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$store.setMeta(namespace, META_ANNOUNCED, JSONArray((announced.filter { it in keep } + decision.digest.map { it.dedupeKey }).distinct()).toString())</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val announced = store.meta(namespace, META_ANNOUNCED)?.let { j -&gt; JSONArray(j).let { a -&gt; (0 until a.length()).map { a.getString(it) } } }.orEmpty().toSet()</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val date = parts.getOrNull(2)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: i.occurrenceLocal.toLocalDate()</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val inUse = context.getSystemService(android.os.PowerManager::class.java).isInteractive &amp;&amp; !context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val inst = ReminderInstance(key, ns, "test", SourceType.EVENT, TEST_SOURCE, key, occ, now.plusSeconds(seconds), mode, TierSelector.select(mode, canScheduleExact(), Build.VERSION.SDK_INT))</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val label = context.getString(when (mode) { AlertMode.ALARM -&gt; R.string.mode_alarm; AlertMode.RING -&gt; R.string.mode_ring; AlertMode.SILENT -&gt; R.string.mode_silent })</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val next = SnoozePolicy.snooze(r.instance, minutes.takeIf { it in SnoozePolicy.allowedMinutes } ?: DEFAULT_SNOOZE, now)</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val occ = agenda.courseSchedule(d, i.occurrenceLocal.toLocalDate(), 1).occurrences.firstOrNull { it.courseId == i.sourceId &amp;&amp; it.startLocal == i.occurrenceLocal }</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler$val titles = decision.digest.map { d -&gt; state.logs.firstOrNull { it.log.dedupeKey == d.dedupeKey }?.title.orEmpty().ifEmpty { context.getString(R.string.title_fallback) } }</ID>
+    <ID>MaxLineLength:ReminderScheduler.kt$ReminderScheduler.Companion$Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_FIRE).putExtra(AlarmReceiver.EXTRA_CODE, code)</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$.</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$/** Settings-provider URIs: readable without media permission even when the user's tone is a file on shared storage. */</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$AudioManager.RINGER_MODE_NORMAL -&gt; Decision(am.getStreamVolume(AudioManager.STREAM_NOTIFICATION) &gt; 0, true, "ringer normal")</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$am.getStreamVolume(AudioManager.STREAM_NOTIFICATION)</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$if</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$if (context.getSystemService(NotificationManager::class.java).currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_NONE) return false</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$return ignoreSilent || context.getSystemService(AudioManager::class.java).ringerMode == AudioManager.RINGER_MODE_NORMAL</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$v.vibrate(effect, VibrationAttributes.createForUsage(if (alarm) VibrationAttributes.USAGE_ALARM else VibrationAttributes.USAGE_NOTIFICATION))</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(ALARM_ATTRS).build()</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound$val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(NOTIFICATION_ATTRS).build()</ID>
+    <ID>MaxLineLength:ReminderSound.kt$ReminderSound.Volumes$data</ID>
+    <ID>ReturnCount:AlarmRingService.kt$AlarmRingService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>ReturnCount:Receivers.kt$SystemEventReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
+    <ID>TooGenericExceptionCaught:AlarmRingService.kt$AlarmRingService.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ReminderScheduler.kt$ReminderScheduler$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ReminderSound.kt$ReminderSound$e: Exception</ID>
+    <ID>TooManyFunctions:ReminderNotifier.kt$ReminderNotifier</ID>
+    <ID>TooManyFunctions:ReminderScheduler.kt$ReminderScheduler : ReminderEngine</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Many universities still serve their 教务 system (正方 / 强智 / URP / EAMS) over plain http on campus or WebVPN
+  addresses that cannot be listed in advance, so the import browser needs cleartext. Only system CAs are trusted.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

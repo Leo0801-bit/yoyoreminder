@@ -1,0 +1,35 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:HolidayScreens.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HolidaySettingsScreen(vm: HolidayViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:HolidayScreens.kt$@Composable fun HolidayCenterScreen(vm: HolidayViewModel = hiltViewModel())</ID>
+    <ID>LongMethod:HolidayScreens.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HolidaySettingsScreen(vm: HolidayViewModel = hiltViewModel())</ID>
+    <ID>MagicNumber:HolidayScreens.kt$14</ID>
+    <ID>MagicNumber:HolidayScreens.kt$3</ID>
+    <ID>MagicNumber:HolidayScreens.kt$30</ID>
+    <ID>MagicNumber:HolidayScreens.kt$7</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$HolidayViewModel$HolidayReminderPlanner.plan(items.filter { it.category == category }, d.namespace, d.holidaySettings, d.mutedHolidayKeys, now, zone, true, android.os.Build.VERSION.SDK_INT)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$HolidayViewModel$upcoming = items.filter { it.category != HolidayCategory.WORKDAY_SHIFT }.distinctBy { it.key + it.dateLocal }.take(UPCOMING)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$HolidayViewModel$val category: HolidayCategory? = handle.get&lt;String&gt;("category")?.let { runCatching { HolidayCategory.valueOf(it) }.getOrNull() }</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$HolidayViewModel$val items = (agenda.holidaysOf(today.year) + agenda.holidaysOf(today.year + 1)).filter { !it.dateLocal.isBefore(today) }</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoButton(stringResource(R.string.hol_one_click), { vm.oneClick(); askPermission() }, variant = ButtonVariant.TEXT)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), { vm.update(setting.copy(fireTimeLocal = LocalTime.of(state.hour, state.minute))); pickTime = false }, Modifier.fillMaxWidth())</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoButton(text.time(s.today.atTime(setting.fireTimeLocal)), { pickTime = true }, variant = ButtonVariant.OUTLINED, icon = Icons.Outlined.AccessTime)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoCard { YoyoSwitchRow(stringResource(R.string.hs_enabled), setting.enabled, { on -&gt; vm.update(setting.copy(enabled = on)); if (on) askPermission() }) }</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoEmptyState(stringResource(R.string.cat_term_unavailable)) { YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_back), nav::back, variant = ButtonVariant.OUTLINED) }</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoListRow(stringResource(R.string.hol_data_version, s.version, s.years.joinToString("、")), subtitle = stringResource(R.string.hol_data_builtin))</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoListRow(stringResource(R.string.hs_preview_line, text.mdw(at.toLocalDate()), text.time(at), p.sourceId.split(':').getOrElse(1) { "" }))</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$YoyoSwitchRow(h.name, !muted, { on -&gt; vm.setMuted(h.key, !on) }, subtitle = if (muted) stringResource(R.string.hs_item_off) else text.mdw(h.dateLocal))</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$else</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$else -&gt; stringResource(R.string.cat_summary, setting.leadDays.sortedDescending().joinToString("/"), text.time(s.today.atTime(setting.fireTimeLocal)))</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.TIRAMISU &amp;&amp; PermissionPlanner.POST_NOTIFICATIONS in prompts) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$if (n == 0) stringResource(R.string.hs_lead_same_day) else stringResource(R.string.hs_lead_day, n)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$if (s.missingYears.isNotEmpty()) YoyoListRow(stringResource(R.string.hol_data_missing, s.missingYears.joinToString("、")), muted = true)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$listOf(AlertMode.ALARM to stringResource(R.string.mode_alarm), AlertMode.RING to stringResource(R.string.mode_ring), AlertMode.SILENT to stringResource(R.string.mode_silent))</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$status = { Switch(checked = setting?.enabled == true &amp;&amp; available, enabled = available, onCheckedChange = { on -&gt; vm.setEnabled(c, on); if (on) askPermission() }) }</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$val prompts = PermissionPlanner.promptsFor(PermissionTrigger.ENABLE_HOLIDAYS, Build.VERSION.SDK_INT, PlatformHealth.read(context, null).granted())</ID>
+    <ID>MaxLineLength:HolidayScreens.kt$val state = rememberTimePickerState(setting.fireTimeLocal.hour, setting.fireTimeLocal.minute, is24Hour = true)</ID>
+    <ID>MaxLineLength:HolidayScreens.kt${ val next = if (on) setting.leadDays - n else (setting.leadDays + n).sorted(); if (next.isNotEmpty()) vm.update(setting.copy(leadDays = next)) }</ID>
+  </CurrentIssues>
+</SmellBaseline>
