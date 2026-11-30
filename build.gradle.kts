@@ -5,6 +5,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.baselineprofile) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
@@ -17,10 +19,10 @@ plugins {
     alias(libs.plugins.kover) apply false
 }
 
-// ktlintCheck / detekt on every module except :app. Existing code is frozen in per-module baselines under config/
+// ktlintCheck / detekt on every module except :app and the :baselineprofile test module. Existing code is frozen in per-module baselines under config/
 // (introducing the gates must not rewrite the codebase); new and changed code is checked in full.
 subprojects {
-    if (name == "app") return@subprojects
+    if (name == "app" || name == "baselineprofile") return@subprojects
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "io.gitlab.arturbosch.detekt")
     extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {

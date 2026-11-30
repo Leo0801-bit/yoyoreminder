@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.UserManager
 import com.yoyo.reminder.core.data.di.AppScope
+import com.yoyo.reminder.core.data.diag.CrashRecorder
 import com.yoyo.reminder.core.data.prefs.PrefsStore
 import com.yoyo.reminder.core.notification.ReminderScheduler
 import com.yoyo.reminder.widget.YoyoWidget
@@ -31,6 +32,8 @@ class YoyoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Local-only crash and ANR records (R39); installed before anything else can fail. Nothing is uploaded.
+        CrashRecorder.install(this)
         val um = getSystemService(UserManager::class.java)
         if (um.isUserUnlocked) {
             startIfConsented()

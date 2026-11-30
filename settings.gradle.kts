@@ -21,6 +21,8 @@ include(
     ":core-model", ":core-domain", ":core-ui", ":core-data", ":core-notification",
     ":feature-today", ":feature-calendar", ":feature-event", ":feature-holiday", ":feature-timetable", ":feature-settings",
     ":widget", ":app",
+    // Generates the app's Baseline Profile and measures startup (com.android.test module, never shipped).
+    ":baselineprofile",
 )
 project(":core-model").projectDir = file("core/model")
 project(":core-domain").projectDir = file("core/domain")

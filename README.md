@@ -11,8 +11,14 @@
 ./gradlew :core-model:test :core-domain:test testDebugUnitTest   # 全部单元测试（JUnit5 + vintage 运行原 JUnit4 用例，Robolectric）
 ./gradlew :app:lintDebug                                   # Android lint
 ./gradlew :app:installProfile                              # 测流畅度用：关闭调试的 debug 包，接近正式版性能；同签名覆盖安装，数据保留
+./gradlew :app:connectedE2eAndroidTest                     # 端到端测试（真机/模拟器；装成独立的 com.yoyo.reminder.e2e，不碰已装 App 的数据）
+./gradlew :core-ui:connectedDebugAndroidTest               # 基础组件 Compose UI 测试
+./gradlew :app:generateReleaseBaselineProfile              # 生成 Baseline Profile（Android 13+ 真机或模拟器）
+./gradlew :app:bundleRelease                               # 上架用 AAB（R8 压缩混淆；签名见 keystore.properties.example）
 GRADLE_LIB=<gradle-8.14.3>/lib tools/build.sh              # 原有离线门禁：静态检查 + 核心模块测试
 ```
+
+在 Android Studio 里测试、打包、上架的完整步骤见 [docs/android-studio-release.md](docs/android-studio-release.md)。
 
 **测流畅度请用 `profile` 包**，不要用 debug 包：debug 包开着调试、不加载 Compose 的基线配置，切换页面时会多出数倍的卡顿，测出来的数据不能代表用户实际体验。装好后执行 `adb shell cmd package compile -f -m speed-profile com.yoyo.reminder`，按用户从应用商店安装后的方式编译。
 
@@ -41,7 +47,8 @@ GRADLE_LIB=<gradle-8.14.3>/lib tools/build.sh              # 原有离线门禁�
 - **节日数据包联网更新**：同样依赖服务端；使用随包内置数据（含校验和）。
 - **2008–2025 历史节假日数据**：没有核实过的数据源，继续标为不可用。（二十四节气已在 v0.2 补上，见下方「节假日数据」。）
 - **分享码、OCR、自然语言等**：P1b/P1c，不在第一版。
-- **detekt / ktlint / Kover 覆盖率门禁、Baseline Profile**：未配置。lint 已跑：0 error，74 warning（66 条是"有更新版本"）。
+- **Kover 覆盖率门禁**：未配置（detekt / ktlint 已接入，存量代码冻结在 `config/` 下的基线里）。
+- **Baseline Profile**：已生成（`app/src/release/generated/baselineProfiles/`，红米 K80 实测冷启动中位数 400.8 → 357.3 ms）。启动流程或主要页面改动后要重新生成，步骤见 docs/android-studio-release.md。
 - **真机验证**：v0.2 尚未安装到真机。
 
 ## 运行

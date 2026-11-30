@@ -35,7 +35,14 @@ class ActivityLog(
     }
 
     suspend fun recent(namespace: String, now: Instant = time.now()): List<LogLine> = withContext(io) {
-        db.diag().since(namespace, now.minus(RETENTION).toEpochMilli()).map { LogLine(Instant.ofEpochMilli(it.at), it.namespace, it.message) }
+        val from = now.minus(RETENTION)
+        val logged =
+            db.diag().since(namespace, from.toEpochMilli()).map {
+                LogLine(Instant.ofEpochMilli(it.at), it.namespace, it.message)
+            }
+        // Crash and ANR records (CrashRecorder) are device-wide; they are listed with the current namespace's lines.
+        val failures = CrashRecorder.recent(from).map { (at, text) -> LogLine(at, namespace, text) }
+        (logged + failures).sortedBy { it.at }
     }
 
     companion object {

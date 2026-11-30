@@ -4,3 +4,10 @@ local.properties
 *.iml
 .idea/
 .kotlin/
+hs_err_pid*.log
+replay_pid*.log
+
+# Release signing secrets
+keystore.properties
+*.jks
+*.keystore
