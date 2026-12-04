@@ -82,6 +82,13 @@
     <string name="sem_section_line">第 %1$d 节</string>
     <string name="sem_add_section">添加节次</string>
     <string name="sem_remove_section">删除最后一节</string>
+    <string name="sem_section_edit">第 %1$d 节上课时间</string>
+    <string name="sem_section_start">开始 %1$s</string>
+    <string name="sem_section_end">结束 %1$s</string>
+    <string name="sem_section_pick_start">① 选择上课时间</string>
+    <string name="sem_section_pick_end">② 选择下课时间</string>
+    <string name="sem_section_next">下一步：设置下课时间</string>
+    <string name="sem_section_end_error">下课时间需要晚于上课时间</string>
     <string name="sem_match_school">按学校匹配上课时间</string>
     <string name="sem_match_school_desc">输入学校名称，联网查找该校作息时间后自动填入</string>
     <string name="st_title">按学校匹配上课时间</string>

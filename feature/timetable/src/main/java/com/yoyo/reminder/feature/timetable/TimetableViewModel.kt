@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -53,17 +54,34 @@ class TimetableViewModel @Inject constructor(
     private val tick = MutableStateFlow(0)
 
     val state: StateFlow<TimetableUiState> = combine(repo.data, monday, tick) { d, mon, _ ->
-        if (d == null) return@combine TimetableUiState(monday = mon, today = today)
+        if (d == null) TimetableUiState(monday = mon, today = today) else build(d, mon)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), TimetableUiState())
+
+    /** Monday of the week that contains today: page 0 of the week pager is counted from it. */
+    val thisMonday: LocalDate get() = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+    /** Monday of the week shown now (kept when the page is recreated). */
+    val shownMonday: LocalDate get() = monday.value
+
+    /** The week pager settled on another week: header, conflicts and day choices follow it. */
+    fun setMonday(mon: LocalDate) {
+        monday.value = mon
+    }
+
+    /** A neighbouring week for the pager, computed off the main thread so swiping never waits on it. */
+    suspend fun weekState(d: AppData, mon: LocalDate): TimetableUiState = withContext(Dispatchers.Default) { build(d, mon) }
+
+    private fun build(d: AppData, mon: LocalDate): TimetableUiState {
         val semester = d.semester
         val schedule = agenda.courseSchedule(d, mon, DAYS_PER_WEEK.toLong())
         val placed = schedule.occurrences.groupBy { it.dateLocal }.mapValues { (_, list) -> lanes(list) }
-        TimetableUiState(
+        return TimetableUiState(
             loading = false, data = d, monday = mon, today = today, week = semester?.weekOf(mon),
             schedule = schedule, placed = placed,
             dayKinds = (0 until DAYS_PER_WEEK).associate { mon.plusDays(it.toLong()).let { day -> day to agenda.workdays.kindOf(day) } },
             conflicts = semester?.let { CourseScheduler.conflicts(d.semesterSlots, it.totalWeeks) }.orEmpty(),
         )
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), TimetableUiState())
+    }
 
     /** Greedy lane assignment so clashing classes are drawn next to each other instead of on top. */
     private fun lanes(list: List<CourseOccurrence>): List<Placed> {
@@ -79,8 +97,6 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
-    fun shiftWeek(weeks: Long) { monday.value = monday.value.plusWeeks(weeks) }
-    fun thisWeek() { monday.value = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
     fun toggleCancel(courseId: String, date: LocalDate) = courses.toggleCancel(courseId, date)
     fun setFollow(on: Boolean) = courses.setFollowShiftedWorkdays(on)
 

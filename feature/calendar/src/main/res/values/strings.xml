@@ -21,4 +21,12 @@
     <string name="cal_course_cancelled">停课</string>
     <string name="cal_a11y_day">%1$s，%2$d 项安排</string>
     <string name="cal_open">打开</string>
+    <string name="cal_upcoming">近期节日</string>
+    <string name="cal_upcoming_sub">%1$s · 农历%2$s</string>
+    <string name="cal_upcoming_today">就是今天</string>
+    <string name="cal_upcoming_tomorrow">明天</string>
+    <string name="cal_upcoming_days">%1$d 天后</string>
+    <string name="cal_cat_legal">法定节假日</string>
+    <string name="cal_cat_traditional">传统节日</string>
+    <string name="cal_cat_solar">公历节日</string>
 </resources>

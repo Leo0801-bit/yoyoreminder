@@ -91,6 +91,11 @@ import com.yoyo.reminder.core.ui.nav.Routes
 import com.yoyo.reminder.core.ui.text.dateText
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import java.time.DayOfWeek
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.snapshotFlow
+import com.yoyo.reminder.core.domain.timetable.weekOf
 import kotlin.math.roundToInt
 
 private const val COURSE_LONG_PRESS_MS = 500L
@@ -101,6 +106,10 @@ private const val CANCELLED_ALPHA = 0.70f
 
 /** A dragged block's shadow grows this much deeper and wider when fully lifted. */
 private const val DRAG_SHADOW_BOOST = 1.6f
+
+/** Weeks reachable by swiping: two years either side of this week. */
+private const val WEEK_PAGE_COUNT = 209
+private const val WEEK_PAGE_CENTER = WEEK_PAGE_COUNT / 2
 
 private data class CourseDrag(val occ: CourseOccurrence, val pos: Offset, val weekday: DayOfWeek?, val section: Int?)
 
@@ -120,6 +129,14 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
     LaunchedEffect(refreshing) { if (refreshing) { vm.refresh(); refreshing = false } }
     val d = s.data
     val semester = d?.semester
+    // Weeks are pages: swiping drags the grid with the finger and flings to the next / previous week (W10).
+    val thisMonday = remember { vm.thisMonday }
+    fun mondayOf(page: Int): LocalDate = thisMonday.plusWeeks((page - WEEK_PAGE_CENTER).toLong())
+    val pager = rememberPagerState(initialPage = WEEK_PAGE_CENTER + ChronoUnit.WEEKS.between(thisMonday, vm.shownMonday).toInt()) { WEEK_PAGE_COUNT }
+    val pagerScope = rememberCoroutineScope()
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { vm.setMonday(mondayOf(it)) } }
+    // The header follows the page under the finger, not only the settled one.
+    val shownMonday = mondayOf(pager.currentPage)
 
     // W9-01d: apply a whole colour scheme to this semester's courses.
     if (schemes) {
@@ -141,15 +158,15 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
                     Text(semester?.name ?: stringResource(R.string.tt_empty), style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary)
                     if (semester != null) {
                         Text(
-                            (s.week?.let { stringResource(R.string.tt_week, it, semester.totalWeeks) } ?: stringResource(R.string.tt_out_of_term)) + " · " + stringResource(R.string.tt_from, text.md(s.monday)),
+                            (semester.weekOf(shownMonday)?.let { stringResource(R.string.tt_week, it, semester.totalWeeks) } ?: stringResource(R.string.tt_out_of_term)) + " · " + stringResource(R.string.tt_from, text.md(shownMonday)),
                             style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary,
                         )
                     }
                 }
                 if (semester != null) {
-                    IconButton(onClick = { vm.shiftWeek(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.tt_prev)) }
-                    YoyoButton(stringResource(R.string.tt_this_week), vm::thisWeek, variant = ButtonVariant.TEXT)
-                    IconButton(onClick = { vm.shiftWeek(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.tt_next)) }
+                    IconButton(onClick = { pagerScope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.tt_prev)) }
+                    YoyoButton(stringResource(R.string.tt_this_week), { pagerScope.launch { pager.animateScrollToPage(WEEK_PAGE_CENTER) } }, variant = ButtonVariant.TEXT)
+                    IconButton(onClick = { pagerScope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.tt_next)) }
                 }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.tt_menu)) }
@@ -188,11 +205,29 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
                             }
                         }
                     }
-                    Grid(s, drag, onCell = { day, section -> nav.open(Routes.courseEdit(null, day.value, section)) }, onCourse = { selected = it },
-                        onDragStart = { o, p -> drag = CourseDrag(o, p, null, null) },
-                        onDragMove = { p, w, sec -> drag = drag?.copy(pos = p, weekday = w, section = sec) },
-                        onDragEnd = { drag?.takeIf { it.weekday != null && it.section != null }?.let { dropped = it }; drag = null },
-                    )
+                    HorizontalPager(
+                        pager,
+                        Modifier.fillMaxWidth(),
+                        pageSpacing = YoyoTheme.spacing.m,
+                        beyondViewportPageCount = 1,
+                        verticalAlignment = Alignment.Top,
+                        // A long-pressed course is being dragged: the week stays put.
+                        userScrollEnabled = drag == null,
+                        key = { it },
+                    ) { page ->
+                        val mon = mondayOf(page)
+                        // The settled week comes from the view model; its neighbours are computed for the pager.
+                        val ws = if (s.monday == mon) s else produceState<TimetableUiState?>(null, d, mon) { value = vm.weekState(d, mon) }.value
+                        if (ws == null) {
+                            YoyoSkeleton(Modifier.fillMaxWidth().padding(top = YoyoTheme.spacing.s).height(YoyoTheme.spacing.gridRow * d.semesterSections.size + YoyoTheme.spacing.xxl))
+                        } else {
+                            Grid(ws, drag.takeIf { page == pager.currentPage }, onCell = { day, section -> nav.open(Routes.courseEdit(null, day.value, section)) }, onCourse = { selected = it },
+                                onDragStart = { o, p -> drag = CourseDrag(o, p, null, null) },
+                                onDragMove = { p, w, sec -> drag = drag?.copy(pos = p, weekday = w, section = sec) },
+                                onDragEnd = { drag?.takeIf { it.weekday != null && it.section != null }?.let { dropped = it }; drag = null },
+                            )
+                        }
+                    }
                     if (drag != null) Text(stringResource(R.string.tt_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary)
                     // W9-01b: one row, one capsule glass.
                     YoyoGlassRow(Modifier.padding(top = YoyoTheme.spacing.m)) {

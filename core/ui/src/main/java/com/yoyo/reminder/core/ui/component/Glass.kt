@@ -72,6 +72,7 @@ import com.yoyo.reminder.core.ui.glass.LocalLiquidGlassBackdrop
 import com.yoyo.reminder.core.ui.glass.drawGlassBezel
 import com.yoyo.reminder.core.ui.glass.resolveGlassLevel
 import com.yoyo.reminder.core.ui.glass.sampleBackdrop
+import com.yoyo.reminder.core.ui.nav.LocalPageFrame
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -274,7 +275,7 @@ fun rememberGlassMotion(): GlassMotion {
     return remember(scope, enabled) { GlassMotion(scope, enabled) }
 }
 
-/** Page-level motion (scroll, page transitions) read by every glass surface on the page. */
+/** Page-level motion (scroll) read by every glass surface on the page. */
 val LocalGlassMotion = staticCompositionLocalOf<GlassMotion?> { null }
 
 /** Feeds the page's scroll into [motion]; put it on the container of the pages. */
@@ -462,7 +463,7 @@ fun GlassSurface(
     val scope = rememberCoroutineScope()
     // W9-01a: with a glass token the body is the tiered liquid glass (LENS / BLUR / FAKE) sampling the page backdrop.
     val context = LocalContext.current
-    val device = remember { LiquidGlassTier.detect(context) }
+    val device = remember { LiquidGlassTier.device(context) }
     val backdrop = LocalLiquidGlassBackdrop.current
     val lens = remember { LiquidGlassPainter() }
     // W9-01b: per-screen glass budget (≤ 12 containers, of which ≤ 6 at the full refraction tier).
@@ -476,6 +477,7 @@ fun GlassSurface(
     }
     val surfaceTint = YoyoTheme.colors.surface
     var anchor by remember { mutableStateOf(Offset.Zero) }
+    val pageFrame = LocalPageFrame.current
     val press = remember(scope) { GlassPress(scope) }
     val page = LocalGlassMotion.current
     val painter = rememberGlassPainter()
@@ -494,7 +496,8 @@ fun GlassSurface(
     Box(
         modifier
             .then(if (squish) Modifier.graphicsLayer { val s = 1f - squishScale * press.energy.value; scaleX = s; scaleY = s } else Modifier)
-            .then(if (glass != null) Modifier.onGloballyPositioned { anchor = it.positionInRoot() } else Modifier)
+            // The position with the page's slide taken out: a page transition does not redraw its glass every frame.
+            .then(if (glass != null) Modifier.onGloballyPositioned { anchor = pageFrame?.rest(it) ?: it.positionInRoot() } else Modifier)
             .drawWithContent {
                 val rect = size.toRect()
                 val r = radius.toPx()

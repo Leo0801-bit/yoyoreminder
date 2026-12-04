@@ -185,7 +185,7 @@ fun AppShell(
     val pendingLink by links.collectAsStateWithLifecycle()
     val motion = YoyoTheme.motion
     val backdrop = rememberGlassBackdrop()
-    // Page motion for the glass on the pages (cards, buttons): scroll and page transitions switch the aberration on.
+    // Page motion for the glass on the pages (cards, buttons): scrolling switches the aberration on.
     val glassMotion = rememberGlassMotion()
     // W9-01a: the page background under the liquid glass, recorded once and shared by every glass container.
     val liquidBackdrop = rememberLiquidGlassBackdrop()
@@ -249,12 +249,8 @@ fun AppShell(
                     LiquidGlassSource(liquidBackdrop, Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize().glassAmbient(YoyoTheme.colors.background, YoyoTheme.colors.isDark))
                     }
-                    val transition = remember { mutableStateOf<String?>(null) }
-                    LaunchedEffect(route) {
-                        // A page transition is motion too: aberration while it runs, off when it ends.
-                        if (transition.value != null && transition.value != route) glassMotion.kick(TRANSITION_ENERGY, vertical = false, dir = 1f, holdMs = motion.short.toLong())
-                        transition.value = route
-                    }
+                    // Page transitions do not kick the glass aberration: it would re-record a blurred layer for every
+                    // glass piece of both pages on every frame of the slide / fade (the cause of dropped frames).
                     // W9-01b: one glass budget for the pages (≤ 12 containers, ≤ 6 at full refraction).
                     val glassBudget = remember { GlassBudget() }
                     CompositionLocalProvider(LocalGlassMotion provides glassMotion, LocalGlassBudget provides glassBudget, LocalNavMotion provides navMotion) {
@@ -287,8 +283,10 @@ fun AppShell(
                         enter = slideInVertically(tween(NavMotion.DURATION_MS, easing = NavMotion.EASING)) { it } + fadeIn(tween(NavMotion.DURATION_MS)),
                         exit = slideOutVertically(tween(NavMotion.DURATION_MS, easing = NavMotion.EASING)) { it } + fadeOut(tween(NavMotion.DURATION_MS)),
                     ) {
+                        val labels = TABS.map { stringResource(it.label) }
+                        val glassTabs = remember(labels) { TABS.mapIndexed { i, t -> GlassTab(labels[i], t.icon, t.selected) } }
                         LiquidGlassBar(
-                            tabs = TABS.map { GlassTab(stringResource(it.label), it.icon, it.selected) },
+                            tabs = glassTabs,
                             selected = TABS.indexOfFirst { it.route == route }.coerceAtLeast(0),
                             onSelect = { navigator.openTab(TABS[it].route) },
                             actionIcon = Icons.Filled.Add,
@@ -328,7 +326,6 @@ fun AppShell(
 }
 
 private const val DETAIL_PANE_STEPS = 12
-private const val TRANSITION_ENERGY = 0.7f
 
 @Composable
 private fun TopBar(route: String?, save: SaveState, today: LocalDate, dark: Boolean, onToggleTheme: (Offset) -> Unit, onSearch: () -> Unit) {

@@ -59,12 +59,18 @@ import androidx.navigation.NavGraphBuilder
 import com.yoyo.reminder.core.data.agenda.AgendaEntry
 import com.yoyo.reminder.core.data.agenda.EventOccurrence
 import com.yoyo.reminder.core.domain.workday.DayKind
+import com.yoyo.reminder.core.model.HolidayCategory
 import com.yoyo.reminder.core.ui.component.LocalBottomBarInset
 import com.yoyo.reminder.core.ui.component.BadgeTone
 import com.yoyo.reminder.core.ui.component.ButtonVariant
 import com.yoyo.reminder.core.ui.component.ColorDot
 import com.yoyo.reminder.core.ui.component.LocalSnackbar
 import com.yoyo.reminder.core.ui.component.YoyoBadge
+import com.yoyo.reminder.core.ui.component.CapsuleSize
+import com.yoyo.reminder.core.ui.component.YoyoCapsule
+import com.yoyo.reminder.core.ui.component.YoyoGlassRow
+import com.yoyo.reminder.core.ui.component.YoyoRowStack
+import com.yoyo.reminder.core.ui.component.YoyoSectionHeader
 import com.yoyo.reminder.core.ui.component.YoyoButton
 import com.yoyo.reminder.core.ui.component.YoyoCard
 import com.yoyo.reminder.core.ui.component.YoyoEmptyState
@@ -166,6 +172,7 @@ fun CalendarScreen(vm: CalendarViewModel = hiltViewModel()) {
                 if (drag != null) Text(stringResource(R.string.cal_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary, modifier = Modifier.padding(top = YoyoTheme.spacing.xs))
             }
         }
+        if (s.upcoming.isNotEmpty()) UpcomingHolidays(s.upcoming, onOpen = vm::focus)
         androidx.compose.foundation.layout.Spacer(Modifier.height(YoyoTheme.spacing.xxl * 3))
     }
 
@@ -281,6 +288,43 @@ private fun Cell(c: DayCell, isToday: Boolean, hovered: Boolean, modifier: Modif
                 stringResource(if (c.kind == DayKind.LEGAL_HOLIDAY) R.string.cal_badge_off else R.string.cal_badge_work),
                 if (c.kind == DayKind.LEGAL_HOLIDAY) BadgeTone.HOLIDAY else BadgeTone.WORKDAY, Modifier.align(Alignment.TopEnd),
             )
+        }
+    }
+}
+
+/** 近期节日: the next festivals as capsule glass rows (the same rows as the day list and home), tap opens the day. */
+@Composable
+private fun UpcomingHolidays(items: List<UpcomingHoliday>, onOpen: (LocalDate) -> Unit) {
+    val text = dateText()
+    YoyoSectionHeader(stringResource(R.string.cal_upcoming))
+    YoyoRowStack {
+        items.forEach { h ->
+            val kind = stringResource(
+                when {
+                    h.legal -> R.string.cal_cat_legal
+                    h.category == HolidayCategory.TRADITIONAL -> R.string.cal_cat_traditional
+                    else -> R.string.cal_cat_solar
+                },
+            )
+            val countdown = when (h.days) {
+                0L -> stringResource(R.string.cal_upcoming_today)
+                1L -> stringResource(R.string.cal_upcoming_tomorrow)
+                else -> stringResource(R.string.cal_upcoming_days, h.days.toInt())
+            }
+            YoyoGlassRow {
+                YoyoEntryRow(
+                    title = h.name,
+                    subtitle = stringResource(R.string.cal_upcoming_sub, kind, h.lunar),
+                    leading = text.md(h.date),
+                    leadingSub = text.weekday(h.date.dayOfWeek),
+                    color = YoyoTheme.colors.holiday,
+                    onClick = { onOpen(h.date) },
+                    trailing = {
+                        val tone = if (h.days == 0L) BadgeTone.HOLIDAY else BadgeTone.NEUTRAL
+                        YoyoCapsule(CapsuleSize.SMALL, tone = tone) { Text(countdown, maxLines = 1) }
+                    },
+                )
+            }
         }
     }
 }

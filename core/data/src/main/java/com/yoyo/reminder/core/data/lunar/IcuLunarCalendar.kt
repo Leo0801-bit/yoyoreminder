@@ -9,20 +9,32 @@ import java.time.ZoneOffset
 
 /**
  * ICU adapter of [LunarCalendarPort] (PRD 1.3, R28.6). The domain's "lunar year" is the Gregorian year in
- * which that lunar year starts; ICU's EXTENDED_YEAR counts from 2637 BC, hence the offset.
+ * which that lunar year starts.
+ *
+ * The lunar year is addressed by its sexagenary cycle (ERA) and year in the cycle (YEAR), read from a Gregorian date
+ * that always lies inside it (1 June: every lunar new year falls between 21 January and 20 February). ICU's
+ * EXTENDED_YEAR is not used: its meaning for the Chinese calendar differs between ICU versions (count from 2637 BC on
+ * older ones), and a fixed offset put every lunar festival outside its year on newer Android releases.
  */
 object IcuLunarCalendar : LunarCalendarPort {
-    private const val EXTENDED_YEAR_OFFSET = 2637
+    private const val PROBE_MONTH = 6
     private val utc: TimeZone = TimeZone.getTimeZone("UTC")
 
-    private fun calendarAt(lunarYear: Int, month: Int, day: Int, isLeapMonth: Boolean): ChineseCalendar =
-        ChineseCalendar(utc).apply {
+    private fun calendarAt(lunarYear: Int, month: Int, day: Int, isLeapMonth: Boolean): ChineseCalendar {
+        val probe = ChineseCalendar(utc).apply { timeInMillis = millisOf(LocalDate.of(lunarYear, PROBE_MONTH, 1)) }
+        val era = probe.get(ChineseCalendar.ERA)
+        val year = probe.get(ChineseCalendar.YEAR)
+        return ChineseCalendar(utc).apply {
             clear()
-            set(ChineseCalendar.EXTENDED_YEAR, lunarYear + EXTENDED_YEAR_OFFSET)
+            set(ChineseCalendar.ERA, era)
+            set(ChineseCalendar.YEAR, year)
             set(ChineseCalendar.MONTH, month - 1)
             set(ChineseCalendar.IS_LEAP_MONTH, if (isLeapMonth) 1 else 0)
             set(ChineseCalendar.DAY_OF_MONTH, day)
         }
+    }
+
+    private fun millisOf(date: LocalDate): Long = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
     override fun daysInMonth(lunarYear: Int, month: Int, isLeapMonth: Boolean): Int? {
         val cal = calendarAt(lunarYear, month, 1, isLeapMonth)
@@ -38,7 +50,7 @@ object IcuLunarCalendar : LunarCalendarPort {
 
     fun fromSolar(date: LocalDate): Lunar {
         val cal = ChineseCalendar(utc)
-        cal.timeInMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        cal.timeInMillis = millisOf(date)
         return Lunar(cal.get(ChineseCalendar.MONTH) + 1, cal.get(ChineseCalendar.DAY_OF_MONTH), cal.get(ChineseCalendar.IS_LEAP_MONTH) == 1)
     }
 }

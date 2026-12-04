@@ -9,6 +9,7 @@ import com.yoyo.reminder.core.data.agenda.EventOccurrence
 import com.yoyo.reminder.core.data.lunar.IcuLunarCalendar
 import com.yoyo.reminder.core.data.lunar.LunarText
 import com.yoyo.reminder.core.data.repo.Repository
+import com.yoyo.reminder.core.domain.holiday.HolidayOccurrence
 import com.yoyo.reminder.core.domain.timetable.CourseStatus
 import com.yoyo.reminder.core.domain.workday.DayKind
 import com.yoyo.reminder.core.model.HolidayCategory
@@ -22,7 +23,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
+import kotlin.math.abs
 
 /** One cell of the month grid. [markers] are colours, at most three shown, the rest as "+N" (R35). */
 data class DayCell(
@@ -35,6 +38,19 @@ data class DayCell(
     val movable: List<EventOccurrence>,
 )
 
+/**
+ * One festival in the "近期节日" list under the month: [legal] when it is (part of) a statutory day off, [lunar] the
+ * lunar date of [date], [days] from today (0 = today).
+ */
+data class UpcomingHoliday(
+    val name: String,
+    val date: LocalDate,
+    val category: HolidayCategory,
+    val legal: Boolean,
+    val lunar: String,
+    val days: Long,
+)
+
 data class CalendarUiState(
     val month: YearMonth,
     val today: LocalDate,
@@ -42,6 +58,7 @@ data class CalendarUiState(
     val cells: List<DayCell>? = null,
     val selected: LocalDate? = null,
     val dayEntries: List<AgendaEntry> = emptyList(),
+    val upcoming: List<UpcomingHoliday> = emptyList(),
 ) {
     val loading: Boolean get() = cells == null
 }
@@ -78,6 +95,7 @@ class CalendarViewModel @Inject constructor(
         val l = IcuLunarCalendar.fromSolar(m.atDay(MID_MONTH))
         base.copy(
             lunarMonth = LunarText.month(l.month, l.leap), cells = cells,
+            upcoming = upcomingHolidays(agenda.holidaysOf(t.year) + agenda.holidaysOf(t.year + 1), t),
             dayEntries = sel?.let { d -> agenda.dayEntries(data, d, zone).sortedWith(compareBy({ !it.plan.allDay }, { it.plan.startLocal })) }.orEmpty(),
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), CalendarUiState(YearMonth.from(today), today))
@@ -87,11 +105,52 @@ class CalendarViewModel @Inject constructor(
     fun goToday() { month.value = YearMonth.from(today); selected.value = today }
     fun select(d: LocalDate?) { selected.value = d }
 
+    /** A festival tapped in the list: its month comes into view and its day opens. */
+    fun focus(d: LocalDate) {
+        month.value = YearMonth.from(d)
+        selected.value = d
+    }
+
     /** Drop of a drag, or the non-gesture "改期" (R40): one-off events move, a series moves this occurrence only. */
     fun reschedule(o: EventOccurrence, to: LocalDate) = events.reschedule(o, to)
 
     companion object {
         const val GRID_DAYS = 42
+        const val UPCOMING_COUNT = 5
+        private const val MERGE_DAYS = 10L
+
+        /**
+         * The next [count] festivals from [today] (solar terms and shifted workdays left out). A legal holiday and the
+         * festival it is named after (春节 period from 除夕, 春节 on 正月初一) are one entry: the festival's own date,
+         * marked as a day off.
+         */
+        fun upcomingHolidays(items: List<HolidayOccurrence>, today: LocalDate, count: Int = UPCOMING_COUNT): List<UpcomingHoliday> {
+            val picked = ArrayList<Pair<HolidayOccurrence, Boolean>>()
+            items.asSequence()
+                .filter { it.category != HolidayCategory.WORKDAY_SHIFT && it.category != HolidayCategory.SOLAR_TERM }
+                .filter { !it.dateLocal.isBefore(today.minusDays(MERGE_DAYS)) }
+                .sortedWith(compareBy({ it.dateLocal }, { it.category }))
+                .forEach { h ->
+                    val i = picked.indexOfFirst { (p, _) ->
+                        p.name == h.name && abs(ChronoUnit.DAYS.between(p.dateLocal, h.dateLocal)) <= MERGE_DAYS
+                    }
+                    when {
+                        i < 0 -> picked += h to (h.category == HolidayCategory.LEGAL)
+                        // The festival's own date wins over the first day of the legal period.
+                        h.category != HolidayCategory.LEGAL -> picked[i] = h to true
+                        else -> picked[i] = picked[i].first to true
+                    }
+                }
+            return picked.asSequence()
+                .filter { (h, _) -> !h.dateLocal.isBefore(today) }
+                .take(count)
+                .map { (h, legal) ->
+                    val l = IcuLunarCalendar.fromSolar(h.dateLocal)
+                    val lunar = LunarText.full(l.month, l.day, l.leap)
+                    UpcomingHoliday(h.name, h.dateLocal, h.category, legal, lunar, ChronoUnit.DAYS.between(today, h.dateLocal))
+                }
+                .toList()
+        }
         private const val MID_MONTH = 15
         private const val STOP_MS = 5_000L
     }

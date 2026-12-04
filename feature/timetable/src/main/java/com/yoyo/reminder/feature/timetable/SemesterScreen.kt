@@ -1,6 +1,17 @@
 package com.yoyo.reminder.feature.timetable
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import com.yoyo.reminder.core.ui.component.YoyoSegmented
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -129,17 +140,16 @@ fun SemesterScreen(vm: SemesterViewModel = hiltViewModel()) {
                 editSection?.let { (index, isStart) ->
                     val sec = sections.getOrNull(index)
                     if (sec != null) {
-                        val t = if (isStart) sec.startLocal else sec.endLocal
-                        val state = rememberTimePickerState(t.hour, t.minute, is24Hour = true)
-                        YoyoSheet(onDismiss = { editSection = null }) {
-                            TimePicker(state)
-                            YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), {
-                                val picked = LocalTime.of(state.hour, state.minute)
-                                val times = sections.map { it.startLocal to it.endLocal }.toMutableList()
-                                times[index] = if (isStart) picked to maxOf(picked.plusMinutes(1), times[index].second) else times[index].first to picked
-                                vm.setSections(current.id, times)
-                                editSection = if (isStart) index to false else null
-                            }, Modifier.fillMaxWidth())
+                        SectionTimeSheet(
+                            index = sec.index,
+                            start = sec.startLocal,
+                            end = sec.endLocal,
+                            startFirst = isStart,
+                            onDismiss = { editSection = null },
+                        ) { start, end ->
+                            val times = sections.map { it.startLocal to it.endLocal }.toMutableList()
+                            times[index] = start to end
+                            vm.setSections(current.id, times)
                         }
                     }
                 }
@@ -201,6 +211,75 @@ private fun SemesterDialog(kind: SemesterForm, src: Semester?, today: LocalDate,
                 state.selectedDateMillis?.let { start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
                 pickDate = false
             }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+private enum class SectionPhase { START, END }
+
+private val HHMM = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+
+/**
+ * Start and end time of one section, as two steps. The dock at the top says which one is being set; confirming the
+ * start slides its lens to 结束 while the clock slides out to the left and the end clock comes in from the right, so
+ * it is clear the second clock is the end time. Both are saved together at the end.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SectionTimeSheet(
+    index: Int,
+    start: LocalTime,
+    end: LocalTime,
+    startFirst: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (LocalTime, LocalTime) -> Unit,
+) {
+    var phase by remember { mutableStateOf(if (startFirst) SectionPhase.START else SectionPhase.END) }
+    val startState = rememberTimePickerState(start.hour, start.minute, is24Hour = true)
+    val endState = rememberTimePickerState(end.hour, end.minute, is24Hour = true)
+    val pickedStart = LocalTime.of(startState.hour, startState.minute)
+    val pickedEnd = LocalTime.of(endState.hour, endState.minute)
+    val endOk = pickedEnd.isAfter(pickedStart)
+    val duration = YoyoTheme.motion.long
+    YoyoSheet(onDismiss = onDismiss) {
+        Text(stringResource(R.string.sem_section_edit, index), style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.textPrimary)
+        YoyoSegmented(
+            listOf(
+                SectionPhase.START to stringResource(R.string.sem_section_start, pickedStart.format(HHMM)),
+                SectionPhase.END to stringResource(R.string.sem_section_end, pickedEnd.format(HHMM)),
+            ),
+            phase,
+            { phase = it },
+        )
+        AnimatedContent(
+            targetState = phase,
+            transitionSpec = {
+                val dir = if (targetState == SectionPhase.END) 1 else -1
+                (slideInHorizontally(tween(duration)) { it * dir } + fadeIn(tween(duration))) togetherWith
+                    (slideOutHorizontally(tween(duration)) { -it * dir } + fadeOut(tween(duration))) using SizeTransform(clip = false)
+            },
+            label = "section-phase",
+        ) { ph ->
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    stringResource(if (ph == SectionPhase.START) R.string.sem_section_pick_start else R.string.sem_section_pick_end),
+                    style = YoyoTheme.type.body,
+                    color = YoyoTheme.colors.primary,
+                    modifier = Modifier.padding(vertical = YoyoTheme.spacing.s),
+                )
+                TimePicker(if (ph == SectionPhase.START) startState else endState)
+            }
+        }
+        if (phase == SectionPhase.END && !endOk) {
+            Text(stringResource(R.string.sem_section_end_error), style = YoyoTheme.type.caption, color = YoyoTheme.colors.danger)
+        }
+        if (phase == SectionPhase.START) {
+            YoyoButton(stringResource(R.string.sem_section_next), { phase = SectionPhase.END }, Modifier.fillMaxWidth())
+        } else {
+            YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), {
+                onSave(pickedStart, pickedEnd)
+                onDismiss()
+            }, Modifier.fillMaxWidth(), enabled = endOk)
         }
     }
 }

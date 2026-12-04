@@ -516,7 +516,7 @@ private fun GlassCapsule(backdrop: GlassBackdrop?, modifier: Modifier) {
     // W9-01a: the navigation island is GlassTokens.Large. LENS → the AGSL lens chained after the live blur; switch off
     // (or a FAKE / NONE device) → the cheap tier, no backdrop sampling at all; BLUR → the blur as before.
     val context = LocalContext.current
-    val device = remember { LiquidGlassTier.detect(context) }
+    val device = remember { LiquidGlassTier.device(context) }
     val level = resolveGlassLevel(device, enabled = true, live = true, switchOn = GlassSwitch.effective)
     val token = GlassTokens.Large
     val sampling = canBlur && (level == GlassLevel.LENS || level == GlassLevel.BLUR)

@@ -200,7 +200,7 @@ fun Modifier.liquidGlassPanel(
 ): Modifier {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val device = remember { LiquidGlassTier.detect(context) }
+    val device = remember { LiquidGlassTier.device(context) }
     val level = resolveGlassLevel(device, enabled = true, live = true, switchOn = GlassSwitch.effective)
     var anchor by remember { mutableStateOf(Offset.Zero) }
     val painter = remember { LiquidGlassPainter() }
@@ -244,7 +244,7 @@ fun Modifier.liquidGlass(
 ): Modifier {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val device = remember { LiquidGlassTier.detect(context) }
+    val device = remember { LiquidGlassTier.device(context) }
     val level = resolveGlassLevel(device, enabled, live, GlassSwitch.effective)
     var anchor by remember { mutableStateOf(Offset.Zero) }
     val painter = remember { LiquidGlassPainter() }

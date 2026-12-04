@@ -18,7 +18,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.background
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -30,6 +35,7 @@ import androidx.navigation.compose.composable
 import com.yoyo.reminder.core.ui.component.LocalBottomBarInset
 import com.yoyo.reminder.core.ui.component.glassAmbient
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
+import kotlin.math.roundToInt
 
 /*
  * Page transitions of the whole app (one rule, every destination):
@@ -86,25 +92,30 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.yoyoEnter(
         EnterTransition.None
     }
 
+@Suppress("UNUSED_PARAMETER", "UnusedParameter") // same signature as the fading pair
 fun AnimatedContentTransitionScope<NavBackStackEntry>.yoyoExit(
     state: NavMotionState,
     fadeMs: Int,
 ): ExitTransition =
     if (isTabSwitch()) {
+        // The new tab is drawn above the old one and both are opaque: only the new one fades in, the old one stays
+        // put underneath until it is covered (one offscreen alpha layer per frame instead of two).
         state.move = NavMove.TAB
-        fadeOut(tween(fadeMs))
+        ExitTransition.KeepUntilTransitionsFinished
     } else {
         state.move = NavMove.PUSH
         ExitTransition.KeepUntilTransitionsFinished
     }
 
+@Suppress("UNUSED_PARAMETER", "UnusedParameter") // same signature as the fading pair
 fun AnimatedContentTransitionScope<NavBackStackEntry>.yoyoPopEnter(
     state: NavMotionState,
     fadeMs: Int,
 ): EnterTransition =
     if (isTabSwitch()) {
+        // A pop (back to the start tab) draws the old page on top: it fades out over the new one, which stays still.
         state.move = NavMove.TAB
-        fadeIn(tween(fadeMs))
+        EnterTransition.None
     } else {
         state.move = NavMove.POP
         EnterTransition.None
@@ -185,17 +196,20 @@ private fun YoyoPage(
     }
     val route = entry.destination.route
     val tab = route in Routes.TABS
+    val frame = remember { PageFrame() }
     Box(
         Modifier
             .fillMaxSize()
+            .onPlaced { frame.outer = it }
+            // Slide and scrim change only layer properties each frame: nothing on the page is re-recorded while it moves.
             .graphicsLayer { translationX = shift * size.width }
-            .glassAmbient(c.background, c.isDark)
-            .drawWithContent {
-                drawContent()
-                if (scrim > SCRIM_VISIBLE) drawRect(Color.Black, alpha = scrim)
-            },
+            .onPlaced { frame.inner = it }
+            .glassAmbient(c.background, c.isDark),
     ) {
-        CompositionLocalProvider(LocalBottomBarInset provides if (tab) LocalBottomBarInset.current else 0.dp) {
+        CompositionLocalProvider(
+            LocalBottomBarInset provides if (tab) LocalBottomBarInset.current else 0.dp,
+            LocalPageFrame provides frame,
+        ) {
             if (tab && route != null) {
                 Column(Modifier.fillMaxSize()) {
                     LocalTabTopBar.current(route)
@@ -205,8 +219,34 @@ private fun YoyoPage(
                 scope.content()
             }
         }
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer { alpha = if (scrim > SCRIM_VISIBLE) scrim else 0f }
+                .background(Color.Black),
+        )
     }
 }
+
+/**
+ * The page's box outside and inside its sliding layer. [rest] gives a descendant's window position with the page's
+ * slide taken out, so glass on a moving page keeps sampling the same backdrop spot and is not redrawn every frame.
+ */
+class PageFrame {
+    internal var outer: LayoutCoordinates? = null
+    internal var inner: LayoutCoordinates? = null
+
+    fun rest(c: LayoutCoordinates): Offset {
+        val o = outer?.takeIf { it.isAttached }
+        val i = inner?.takeIf { it.isAttached }
+        val p = c.positionInRoot()
+        val r = if (o == null || i == null) p else p - i.positionInRoot() + o.positionInRoot()
+        // Whole pixels: float noise from the moving layer must not count as a new position.
+        return Offset(r.x.roundToInt().toFloat(), r.y.roundToInt().toFloat())
+    }
+}
+
+val LocalPageFrame = staticCompositionLocalOf<PageFrame?> { null }
 
 /** Below this the scrim is invisible and not drawn. */
 private const val SCRIM_VISIBLE = 0.001f
