@@ -101,7 +101,12 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
     val bad = health.items.filter { it.readable && it.ok != true }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.l).padding(bottom = LocalBottomBarInset.current)) {
         Spacer(Modifier.height(YoyoTheme.spacing.s))
-        YoyoGlassRow { YoyoListRow(stringResource(R.string.set_guest), subtitle = stringResource(R.string.set_guest_desc)) }
+        // Signed in: who, 退出登录, 注销账号. In 本地基础模式 there is no account and the guest note stays.
+        if (p.localBasicMode) {
+            YoyoGlassRow { YoyoListRow(stringResource(R.string.set_guest), subtitle = stringResource(R.string.set_guest_desc), onClick = { vm.acceptPrivacy() }) }
+        } else {
+            AccountSection()
+        }
         YoyoSectionHeader(stringResource(R.string.set_health))
         // W9-01b: every row its own capsule glass; the group's emphasis tints each row.
         YoyoRowStack(emphasis = if (bad.isEmpty()) CardEmphasis.HIGHLIGHT else CardEmphasis.NORMAL) {

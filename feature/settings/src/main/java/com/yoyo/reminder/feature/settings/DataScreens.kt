@@ -297,6 +297,8 @@ private const val PREVIEW_HEIGHT_STEPS = 12
 fun NavGraphBuilder.settingsGraph(onPrivacyAccepted: () -> Unit) {
     yoyoComposable(Routes.SETTINGS) { SettingsScreen() }
     yoyoComposable(Routes.PRIVACY) { PrivacyScreen(onAccepted = onPrivacyAccepted) }
+    yoyoComposable(Routes.LOGIN) { LoginScreen() }
+    yoyoComposable(Routes.REGISTER) { RegisterScreen() }
     yoyoComposable(Routes.SELF_CHECK) { SelfCheckScreen() }
     yoyoComposable(Routes.PERMISSIONS) { PermissionScreen() }
     yoyoComposable(Routes.OEM_GUIDE) { OemGuideScreen() }

@@ -448,10 +448,12 @@ fun YoyoTextField(
     minLines: Int = 1,
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
     password: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value, onValueChange = onValueChange, modifier = modifier.fillMaxWidth(),
         label = { Text(label) }, singleLine = singleLine, minLines = minLines, isError = isError,
+        trailingIcon = trailing,
         supportingText = supporting?.let { s -> { Text(s) } },
         keyboardOptions = keyboardOptions,
         visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,

@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
                 YoyoTheme(mode, p.reduceMotion) {
                     AppShell(
                         consented = p.privacyAcceptedVersion == PrefsStore.PRIVACY_POLICY_VERSION || p.localBasicMode,
+                        localOnly = p.localBasicMode,
                         appScope = lifecycleScope,
                         links = links,
                         onConsented = { (application as YoyoApp).startServices() },

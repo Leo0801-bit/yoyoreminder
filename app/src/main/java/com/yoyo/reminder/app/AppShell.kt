@@ -70,6 +70,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.yoyo.reminder.core.data.repo.Repository
+import com.yoyo.reminder.core.data.auth.AuthRepository
+import com.yoyo.reminder.core.data.auth.AuthState
 import com.yoyo.reminder.core.model.SaveState
 import com.yoyo.reminder.core.ui.component.BadgeTone
 import com.yoyo.reminder.core.ui.component.LocalAppScope
@@ -117,8 +119,9 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 @HiltViewModel
-class ShellViewModel @Inject constructor(private val repo: Repository) : ViewModel() {
+class ShellViewModel @Inject constructor(private val repo: Repository, auth: AuthRepository) : ViewModel() {
     val saveState = repo.saveState
+    val auth = auth.state
     val today: LocalDate get() = repo.time.now().atZone(repo.time.zone()).toLocalDate()
 }
 
@@ -164,6 +167,7 @@ private class ShellNavigator(
 fun AppShell(
     consented: Boolean,
     appScope: CoroutineScope,
+    localOnly: Boolean = false,
     links: MutableStateFlow<Intent?>,
     onConsented: () -> Unit,
     dark: Boolean = false,
@@ -182,6 +186,10 @@ fun AppShell(
     val route = entry?.destination?.route
     val chrome = route in Routes.TABS
     val save by vm.saveState.collectAsStateWithLifecycle()
+    val auth by vm.auth.collectAsStateWithLifecycle()
+    // An account is needed once the privacy policy is accepted, except in 本地基础模式 (no network at all).
+    val accountRequired = consented && !localOnly
+    val signedIn = auth is AuthState.SignedIn
     val pendingLink by links.collectAsStateWithLifecycle()
     val motion = YoyoTheme.motion
     val backdrop = rememberGlassBackdrop()
@@ -193,9 +201,11 @@ fun AppShell(
     LaunchedEffect(dark) { liquidBackdrop.invalidate() }
 
     // Notification, widget and digest deep links (R26.10, R33): the back stack starts at home.
-    LaunchedEffect(pendingLink, consented) {
+    LaunchedEffect(pendingLink, consented, accountRequired, signedIn) {
         val intent = pendingLink ?: return@LaunchedEffect
         if (!consented) return@LaunchedEffect
+        // Held until login: the link is opened once the user is in.
+        if (accountRequired && !signedIn) return@LaunchedEffect
         val uri = intent.data ?: return@LaunchedEffect
         when (uri.host) {
             "event" -> uri.lastPathSegment?.let { id -> navigator.openEvent(id, uri.getQueryParameter("occ")?.takeIf { it.isNotBlank() }?.let(LocalDateTime::parse)) }
@@ -204,6 +214,19 @@ fun AppShell(
             "makeup" -> navigator.open(Routes.MAKEUP)
         }
         links.value = null
+    }
+
+    // Account gate: losing the session (logout, account deleted, token rejected) goes to the login page with an empty
+    // back stack; signing in (or no account being needed) leaves the account pages for home.
+    LaunchedEffect(auth, accountRequired, route) {
+        val r = route ?: return@LaunchedEffect
+        val home = { main.navigate(Routes.TODAY) { popUpTo(main.graph.id) { inclusive = true }; launchSingleTop = true } }
+        when {
+            r == Routes.PRIVACY -> Unit
+            accountRequired && auth is AuthState.SignedOut && r !in Routes.AUTH ->
+                main.navigate(Routes.LOGIN) { popUpTo(main.graph.id) { inclusive = true }; launchSingleTop = true }
+            r in Routes.AUTH && (signedIn || !accountRequired) -> home()
+        }
     }
 
     // Page transitions (NavMotion.kt): one motion state per NavHost; the tab top bar is drawn inside each tab page.
@@ -256,8 +279,15 @@ fun AppShell(
                     CompositionLocalProvider(LocalGlassMotion provides glassMotion, LocalGlassBudget provides glassBudget, LocalNavMotion provides navMotion) {
                     // Full-screen pages slide in from the right over a parallax-shifted, dimmed page; back (button or
                     // the system gesture, which follows the finger) reverses it; the four tabs cross-fade.
+                    // The stored session is read before the first page is chosen (a few ms; the page background shows).
+                    if (accountRequired && auth == AuthState.Loading) return@CompositionLocalProvider
                     NavHost(
-                        main, startDestination = if (consented) Routes.TODAY else Routes.PRIVACY,
+                        main,
+                        startDestination = when {
+                            !consented -> Routes.PRIVACY
+                            accountRequired && !signedIn -> Routes.LOGIN
+                            else -> Routes.TODAY
+                        },
                         enterTransition = { yoyoEnter(navMotion, motion.short) },
                         exitTransition = { yoyoExit(navMotion, motion.short) },
                         popEnterTransition = { yoyoPopEnter(navMotion, motion.short) },

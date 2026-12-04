@@ -30,14 +30,20 @@ class FirstRunE2eTest {
     val rules: RuleChain = RuleChain.outerRule(NotificationPermissionRule()).around(compose)
 
     @Test
-    fun privacyConsentLeadsToHome() {
+    fun privacyConsentLeadsToLogin() {
         compose.acceptPrivacy()
+        compose.onNode(hasText("登录") and androidx.compose.ui.test.hasClickAction()).assertExists()
+    }
+
+    @Test
+    fun localOnlyModeOpensHomeWithoutAccount() {
+        compose.enterLocalOnly()
         compose.tab("首页").assertIsSelected()
     }
 
     @Test
     fun everyTabOpens() {
-        compose.acceptPrivacy()
+        compose.enterLocalOnly()
         for (label in listOf("月历", "课程表", "设置", "首页")) {
             compose.tab(label).performSemanticsAction(SemanticsActions.OnClick)
             compose.waitUntil(TIMEOUT_MS) { runCatching { compose.tab(label).assertIsSelected() }.isSuccess }
@@ -47,7 +53,7 @@ class FirstRunE2eTest {
     @Test
     fun quickCreateSavesAReminder() {
         val title = "E2E 测试提醒"
-        compose.acceptPrivacy()
+        compose.enterLocalOnly()
         compose.onNode(hasText("快速新增") or androidx.compose.ui.test.hasContentDescription("快速新增")).performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForText("快速创建")
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput(title)

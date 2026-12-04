@@ -36,12 +36,22 @@ class NotificationPermissionRule : TestRule {
 fun ComposeTestRule.waitForText(text: String, substring: Boolean = false) =
     waitUntil(TIMEOUT_MS) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
 
-/** A fresh install opens on the privacy page; accept it and wait for the home tab. */
+/** A fresh install opens on the privacy page; accept it. Without a session the app then asks to log in. */
 fun ComposeTestRule.acceptPrivacy() {
     waitForText("同意并继续")
     onNode(hasText("同意并继续")).performSemanticsAction(SemanticsActions.OnClick)
+    waitForText(TO_REGISTER)
+}
+
+/** A fresh install, 不同意，仅本地查看: 本地基础模式 needs no account and opens on the home tab. */
+fun ComposeTestRule.enterLocalOnly() {
+    waitForText("不同意，仅本地查看")
+    onNode(hasText("不同意，仅本地查看")).performSemanticsAction(SemanticsActions.OnClick)
     waitUntil(TIMEOUT_MS) { onAllNodes(isTab("首页")).fetchSemanticsNodes().isNotEmpty() }
 }
+
+/** The login page's link to the register page: its presence means the login page is shown. */
+const val TO_REGISTER = "还没有账号？立即注册"
 
 /** Bottom-bar tab (liquid-glass bar on phones, navigation rail on tablets) by its label. */
 fun isTab(label: String) = hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
