@@ -6,43 +6,42 @@
 openapi: 3.0.3
 info:
   title: Yoyo Reminder API
-  version: 0.1.0
+  version: 0.2.0
   description: 账号接口（PocketBase users 集合）。错误响应统一为 ApiError。
 paths:
-  /api/collections/users/records:
+  /api/collections/users/request-otp:
     post:
-      summary: 注册
+      summary: 发送邮箱验证码（新邮箱由服务器钩子 otp_register.pb.js 先自动创建用户）
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [email, password, passwordConfirm]
+              required: [email]
               properties:
-                email: { type: string, format: email }
-                password: { type: string, minLength: 8, maxLength: 72 }
-                passwordConfirm: { type: string }
-                name: { type: string, maxLength: 100 }
+                email: { type: string, format: email, description: 客户端已去空格并转小写 }
       responses:
-        "200": { description: 新建的用户, content: { application/json: { schema: { $ref: "#/components/schemas/UserRecord" } } } }
-        "400": { description: "字段错误：data.email.code = validation_not_unique（邮箱已注册）、data.password（长度）等", content: { application/json: { schema: { $ref: "#/components/schemas/ApiError" } } } }
-  /api/collections/users/auth-with-password:
+        "200": { description: 已发送, content: { application/json: { schema: { type: object, required: [otpId], properties: { otpId: { type: string } } } } } }
+        "400": { description: "邮箱格式错误：data.email.code = validation_is_email", content: { application/json: { schema: { $ref: "#/components/schemas/ApiError" } } } }
+        "429": { description: 请求过于频繁：每个 IP 每 60 秒最多 5 次（ACCOUNT-decisions A-007） }
+  /api/collections/users/auth-with-otp:
     post:
-      summary: 邮箱密码登录
+      summary: 验证码登录（注册与登录合一）
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [identity, password]
+              required: [otpId, password]
               properties:
-                identity: { type: string, description: 邮箱 }
-                password: { type: string }
+                otpId: { type: string, description: request-otp 返回的 otpId }
+                password: { type: string, description: 邮件中的 8 位数字验证码 }
       responses:
         "200": { description: 登录成功, content: { application/json: { schema: { $ref: "#/components/schemas/AuthResponse" } } } }
-        "400": { description: 邮箱或密码错误（Failed to authenticate.） }
+        "400": { description: 验证码错误、过期或已使用（Invalid or expired OTP.） }
+        "429": { description: 请求过于频繁：每个 IP 每 60 秒最多 10 次（ACCOUNT-decisions A-007） }
   /api/collections/users/auth-refresh:
     post:
       summary: 校验并刷新登录态（启动时）
@@ -95,3 +94,5 @@ components:
 # ---- 变更记录（R31.8）--------------------------------------------------------
 # 2026-11-23 · 远程配置新增 decorativeBlur: bool（W9-01a；默认 true，用于开关液态玻璃，见 docs/decisions/W9-01a-decisions.md D-003）
 # 2026-12-04 · 新增账号接口（PocketBase users 集合）：注册、密码登录、auth-refresh、注销（立即删除）
+# 2026-12-04 · 登录改为邮箱验证码：新增 request-otp、auth-with-otp；客户端不再使用注册与密码登录接口
+# 2026-12-04 · request-otp、auth-with-otp 按 IP 限流，超出返回 429

@@ -10,7 +10,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -27,12 +26,10 @@ sealed interface AuthState {
 /** Why an account request failed; the pages turn each into a message in Chinese. */
 enum class AuthError {
     NETWORK,
-    INVALID_CREDENTIALS,
-    EMAIL_TAKEN,
+
+    /** The code is wrong, expired, already used, or was sent for another email. */
+    INVALID_CODE,
     EMAIL_INVALID,
-    PASSWORD_INVALID,
-    CONFIRM_MISMATCH,
-    NAME_INVALID,
     TOO_MANY_REQUESTS,
     FORBIDDEN,
     SESSION_EXPIRED,
@@ -43,13 +40,17 @@ enum class AuthError {
 sealed interface AuthResult {
     data object Ok : AuthResult
 
+    /** The code is on its way; [otpId] identifies it when signing in. */
+    data class CodeSent(val otpId: String) : AuthResult
+
     /** [detail]: the server's own message, for errors without a specific text. */
     data class Failed(val error: AuthError, val detail: String? = null) : AuthResult
 }
 
 /**
- * Account of the app against PocketBase's users collection: register, login, staying signed in across launches
- * (auth-refresh), logout and deleting the account. Requests run one at a time.
+ * Account of the app against PocketBase's users collection: sign-in by email code (a new email becomes an account,
+ * see pb_hooks/otp_register.pb.js), staying signed in across launches (auth-refresh), logout and deleting the
+ * account. Requests run one at a time.
  */
 class AuthRepository(
     private val api: PocketBaseApi,
@@ -93,16 +94,16 @@ class AuthRepository(
         }
     }
 
-    suspend fun login(email: String, password: String): AuthResult = lock.withLock {
-        request(loginFailure = true) { save(api.authWithPassword(PasswordAuthBody(email.trim(), password))) }
+    /** Emails a sign-in code to [email] (normalised by the caller); a new email gets an account on the server. */
+    suspend fun requestCode(email: String): AuthResult = lock.withLock {
+        var sent: AuthResult = AuthResult.Ok
+        val result = request(Call.REQUEST_CODE) { sent = AuthResult.CodeSent(api.requestOtp(OtpRequestBody(email)).otpId) }
+        if (result == AuthResult.Ok) sent else result
     }
 
-    /** Creates the account, then signs in with it, so registering lands on the home page. */
-    suspend fun register(email: String, password: String, confirm: String, name: String): AuthResult = lock.withLock {
-        val mail = email.trim()
-        val created = request(loginFailure = false) { api.register(RegisterBody(mail, password, confirm, name.trim())) }
-        if (created != AuthResult.Ok) return@withLock created
-        request(loginFailure = true) { save(api.authWithPassword(PasswordAuthBody(mail, password))) }
+    /** Signs in with the emailed [code] for [otpId]; the session is saved and the app opens home. */
+    suspend fun loginWithCode(otpId: String, code: String): AuthResult = lock.withLock {
+        request(Call.CODE_LOGIN) { save(api.authWithOtp(OtpAuthBody(otpId, code))) }
     }
 
     /** Forgets the credentials on this device; the account itself stays. */
@@ -117,7 +118,7 @@ class AuthRepository(
      */
     suspend fun deleteAccount(): AuthResult = lock.withLock {
         val saved = store.read() ?: return@withLock AuthResult.Failed(AuthError.SESSION_EXPIRED)
-        val result = request(loginFailure = false) {
+        val result = request(Call.OTHER) {
             var token = saved.token
             var response = api.deleteUser(saved.user.id, bearer(token))
             if (response.code() == HTTP_UNAUTHORIZED) {
@@ -141,13 +142,16 @@ class AuthRepository(
         _state.value = AuthState.SignedIn(auth.record)
     }
 
-    /** Runs [block], mapping failures; [loginFailure]: a 400 means wrong email or password. */
-    private suspend fun request(loginFailure: Boolean, block: suspend () -> Unit): AuthResult =
+    /** Which request is running: it decides what a 400 means. */
+    private enum class Call { REQUEST_CODE, CODE_LOGIN, OTHER }
+
+    /** Runs [block], mapping failures to [AuthError]s. */
+    private suspend fun request(call: Call, block: suspend () -> Unit): AuthResult =
         try {
             block()
             AuthResult.Ok
         } catch (e: HttpException) {
-            failure(e, loginFailure)
+            failure(e, call)
         } catch (e: IOException) {
             Log.w(TAG, "account request failed: ${e.message}")
             AuthResult.Failed(AuthError.NETWORK)
@@ -156,12 +160,12 @@ class AuthRepository(
             AuthResult.Failed(AuthError.SERVER)
         }
 
-    private fun failure(e: HttpException, loginFailure: Boolean): AuthResult.Failed {
+    private fun failure(e: HttpException, call: Call): AuthResult.Failed {
         val body = runCatching { e.response()?.errorBody()?.string() }.getOrNull()
         val error = body?.let { runCatching { json.decodeFromString(ApiError.serializer(), it) }.getOrNull() }
         Log.w(TAG, "account request rejected: ${e.code()} ${error?.message.orEmpty()}")
         return when (e.code()) {
-            HTTP_BAD_REQUEST -> if (loginFailure) AuthResult.Failed(AuthError.INVALID_CREDENTIALS) else fieldFailure(error)
+            HTTP_BAD_REQUEST -> badRequest(call, error)
             HTTP_UNAUTHORIZED -> AuthResult.Failed(AuthError.SESSION_EXPIRED)
             HTTP_FORBIDDEN -> AuthResult.Failed(AuthError.FORBIDDEN, error?.message)
             HTTP_NOT_FOUND -> AuthResult.Failed(AuthError.SERVER, error?.message)
@@ -171,25 +175,17 @@ class AuthRepository(
         }
     }
 
-    /** A 400 of the record API names the fields that failed: the first one decides the message. */
-    private fun fieldFailure(error: ApiError?): AuthResult.Failed {
+    /**
+     * A 400: on auth-with-otp the code is wrong or expired ("Invalid or expired OTP."); on request-otp the email was
+     * refused (data.email, e.g. validation_is_email); anything else keeps the server's message.
+     */
+    private fun badRequest(call: Call, error: ApiError?): AuthResult.Failed {
         val fields: JsonObject = error?.data ?: JsonObject(emptyMap())
-        fun code(field: String) = (fields[field] as? JsonObject)?.get("code")?.jsonPrimitive?.content
-        val email = code("email")
         return when {
-            email == "validation_not_unique" || isDuplicateMessage(fields) -> AuthResult.Failed(AuthError.EMAIL_TAKEN)
-            email != null -> AuthResult.Failed(AuthError.EMAIL_INVALID)
-            code("password") != null -> AuthResult.Failed(AuthError.PASSWORD_INVALID)
-            code("passwordConfirm") != null -> AuthResult.Failed(AuthError.CONFIRM_MISMATCH)
-            code("name") != null -> AuthResult.Failed(AuthError.NAME_INVALID)
+            call == Call.CODE_LOGIN -> AuthResult.Failed(AuthError.INVALID_CODE)
+            fields["email"] is JsonObject -> AuthResult.Failed(AuthError.EMAIL_INVALID)
             else -> AuthResult.Failed(AuthError.UNKNOWN, error?.message)
         }
-    }
-
-    /** Some PocketBase versions report a taken email under another code, with "already in use" / "unique" in the text. */
-    private fun isDuplicateMessage(fields: JsonObject): Boolean {
-        val text = (fields["email"] as? JsonObject)?.get("message")?.jsonPrimitive?.content.orEmpty()
-        return text.contains("in use", ignoreCase = true) || text.contains("unique", ignoreCase = true)
     }
 
     private companion object {

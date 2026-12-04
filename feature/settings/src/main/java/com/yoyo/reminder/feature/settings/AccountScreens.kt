@@ -14,13 +14,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,8 +41,6 @@ import com.yoyo.reminder.core.data.auth.AuthResult
 import com.yoyo.reminder.core.data.auth.AuthState
 import com.yoyo.reminder.core.domain.account.AuthForm
 import com.yoyo.reminder.core.domain.account.FieldError
-import com.yoyo.reminder.core.domain.account.FormErrors
-import com.yoyo.reminder.core.ui.component.ButtonVariant
 import com.yoyo.reminder.core.ui.component.LocalAppScope
 import com.yoyo.reminder.core.ui.component.LocalSnackbar
 import com.yoyo.reminder.core.ui.component.YoyoButton
@@ -55,53 +50,101 @@ import com.yoyo.reminder.core.ui.component.YoyoListRow
 import com.yoyo.reminder.core.ui.component.YoyoRowStack
 import com.yoyo.reminder.core.ui.component.YoyoSectionHeader
 import com.yoyo.reminder.core.ui.component.YoyoTextField
-import com.yoyo.reminder.core.ui.nav.LocalNavigator
-import com.yoyo.reminder.core.ui.nav.Routes
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** What the account pages are waiting for. */
+enum class Busy { NONE, SENDING, SIGNING_IN, DELETING }
+
+/** A code was emailed to [email]; [otpId] signs in with it. */
+data class SentCode(val email: String, val otpId: String)
+
 /**
- * Login, register, logout and account deletion. Where the app goes afterwards is decided by the shell, which follows
- * [AuthRepository.state]: signed in → home, signed out → login.
+ * Email-code sign-in (a new email becomes an account), logout and account deletion. Where the app goes afterwards is
+ * decided by the shell, which follows [AuthRepository.state]: signed in → home, signed out → login.
  */
 @HiltViewModel
 class AccountViewModel @Inject constructor(private val auth: AuthRepository) : ViewModel() {
     val state: StateFlow<AuthState> = auth.state
 
-    private val _busy = MutableStateFlow(false)
-    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+    private val _busy = MutableStateFlow(Busy.NONE)
+    val busy: StateFlow<Busy> = _busy.asStateFlow()
 
     private val _error = MutableStateFlow<AuthResult.Failed?>(null)
     val error: StateFlow<AuthResult.Failed?> = _error.asStateFlow()
+
+    private val _sent = MutableStateFlow<SentCode?>(null)
+    val sent: StateFlow<SentCode?> = _sent.asStateFlow()
+
+    /** Seconds until another code may be requested; 0 = now. */
+    private val _cooldown = MutableStateFlow(0)
+    val cooldown: StateFlow<Int> = _cooldown.asStateFlow()
+    private var timer: Job? = null
 
     fun clearError() {
         _error.value = null
     }
 
-    fun login(email: String, password: String) = run { auth.login(email, password) }
+    /** A code is only good for the address it was sent to: another address needs a new one. */
+    fun emailChanged(email: String) {
+        if (_sent.value != null && _sent.value?.email != AuthForm.normalize(email)) _sent.value = null
+    }
 
-    fun register(email: String, password: String, confirm: String, name: String) = run { auth.register(email, password, confirm, name) }
+    fun sendCode(email: String) {
+        if (_cooldown.value > 0) return
+        val mail = AuthForm.normalize(email)
+        run(Busy.SENDING) {
+            auth.requestCode(mail).also {
+                if (it is AuthResult.CodeSent) {
+                    _sent.value = SentCode(mail, it.otpId)
+                    startCooldown()
+                }
+            }
+        }
+    }
+
+    fun login(code: String) {
+        val sent = _sent.value ?: return
+        run(Busy.SIGNING_IN) { auth.loginWithCode(sent.otpId, code) }
+    }
 
     fun logout() = viewModelScope.launch { auth.logout() }
 
-    fun deleteAccount(onDone: (AuthResult) -> Unit) = run { auth.deleteAccount().also(onDone) }
+    fun deleteAccount(onDone: (AuthResult) -> Unit) = run(Busy.DELETING) { auth.deleteAccount().also(onDone) }
 
-    private fun run(block: suspend () -> AuthResult) {
-        if (_busy.value) return
-        _busy.value = true
+    private fun startCooldown() {
+        timer?.cancel()
+        timer = viewModelScope.launch {
+            for (left in AuthForm.RESEND_SECONDS downTo 1) {
+                _cooldown.value = left
+                delay(SECOND_MS)
+            }
+            _cooldown.value = 0
+        }
+    }
+
+    private fun run(what: Busy, block: suspend () -> AuthResult) {
+        if (_busy.value != Busy.NONE) return
+        _busy.value = what
         _error.value = null
         viewModelScope.launch {
             try {
                 _error.value = block() as? AuthResult.Failed
             } finally {
-                _busy.value = false
+                _busy.value = Busy.NONE
             }
         }
+    }
+
+    private companion object {
+        const val SECOND_MS = 1_000L
     }
 }
 
@@ -111,11 +154,8 @@ private fun fieldMessage(e: FieldError?): String? = e?.let {
         when (it) {
             FieldError.EMAIL_EMPTY -> R.string.auth_err_email_empty
             FieldError.EMAIL_INVALID -> R.string.auth_err_email_invalid
-            FieldError.PASSWORD_EMPTY -> R.string.auth_err_password_empty
-            FieldError.PASSWORD_SHORT -> R.string.auth_err_password_short
-            FieldError.PASSWORD_LONG -> R.string.auth_err_password_long
-            FieldError.CONFIRM_MISMATCH -> R.string.auth_err_confirm
-            FieldError.NAME_LONG -> R.string.auth_err_name_long
+            FieldError.CODE_EMPTY -> R.string.auth_err_code_empty
+            FieldError.CODE_INVALID -> R.string.auth_err_code_length
         },
     )
 }
@@ -124,12 +164,8 @@ private fun fieldMessage(e: FieldError?): String? = e?.let {
 private fun errorMessage(f: AuthResult.Failed): String {
     val res = when (f.error) {
         AuthError.NETWORK -> R.string.auth_err_network
-        AuthError.INVALID_CREDENTIALS -> R.string.auth_err_credentials
-        AuthError.EMAIL_TAKEN -> R.string.auth_err_email_taken
+        AuthError.INVALID_CODE -> R.string.auth_err_code_wrong
         AuthError.EMAIL_INVALID -> R.string.auth_err_email_rejected
-        AuthError.PASSWORD_INVALID -> R.string.auth_err_password_rejected
-        AuthError.CONFIRM_MISMATCH -> R.string.auth_err_confirm
-        AuthError.NAME_INVALID -> R.string.auth_err_name_rejected
         AuthError.TOO_MANY_REQUESTS -> R.string.auth_err_too_many
         AuthError.FORBIDDEN -> R.string.auth_err_forbidden
         AuthError.SESSION_EXPIRED -> R.string.auth_err_session
@@ -139,129 +175,105 @@ private fun errorMessage(f: AuthResult.Failed): String {
     return stringResource(res)
 }
 
-/** Page frame of the two account pages: title, subtitle, a scrolling column that stays above the keyboard. */
+/**
+ * 登录页 (also sign-up): email → 发送验证码 (then a 60 s countdown) → the 8-digit code from the email → 登录. A new
+ * email becomes an account once its code is accepted. Back leaves the app (there is nothing behind it).
+ */
 @Composable
-private fun AuthPage(title: String, subtitle: String, content: @Composable () -> Unit) {
+fun LoginScreen(vm: AccountViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    val focus = LocalFocusManager.current
+    BackHandler { (context as? Activity)?.finish() }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val error by vm.error.collectAsStateWithLifecycle()
+    val sent by vm.sent.collectAsStateWithLifecycle()
+    val cooldown by vm.cooldown.collectAsStateWithLifecycle()
+    var email by rememberSaveable { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf("") }
+    // Field errors appear once the user has tried to send / log in, then follow the typing.
+    var triedSend by rememberSaveable { mutableStateOf(false) }
+    var triedLogin by rememberSaveable { mutableStateOf(false) }
+    val emailError = if (triedSend || triedLogin) AuthForm.email(email) else null
+    val codeError = if (triedLogin) AuthForm.code(code) else null
+
+    val send = {
+        triedSend = true
+        if (AuthForm.email(email) == null) vm.sendCode(email)
+    }
+    val login = {
+        triedLogin = true
+        if (sent != null && AuthForm.login(email, code).ok) {
+            focus.clearFocus()
+            vm.login(code)
+        }
+    }
+    // The whole code typed (or pasted): log in straight away.
+    LaunchedEffect(code, sent) {
+        if (sent != null && code.length == AuthForm.CODE_LENGTH && busy == Busy.NONE && error == null) login()
+    }
+
     Column(
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.l),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = FORM_MAX_WIDTH.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(YoyoTheme.spacing.s)) {
             Spacer(Modifier.height(YoyoTheme.spacing.xxl * 2))
-            Text(title, style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary)
-            Text(subtitle, style = YoyoTheme.type.body, color = YoyoTheme.colors.textSecondary)
+            Text(stringResource(R.string.auth_title), style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary)
+            Text(stringResource(R.string.auth_sub), style = YoyoTheme.type.body, color = YoyoTheme.colors.textSecondary)
             Spacer(Modifier.height(YoyoTheme.spacing.m))
-            content()
+            if ((state as? AuthState.SignedOut)?.expired == true && error == null) {
+                Text(stringResource(R.string.auth_expired), style = YoyoTheme.type.body, color = YoyoTheme.colors.danger)
+            }
+            YoyoTextField(
+                email,
+                {
+                    email = it
+                    vm.emailChanged(it)
+                    vm.clearError()
+                },
+                stringResource(R.string.auth_email),
+                supporting = fieldMessage(emailError),
+                isError = emailError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Send),
+                trailing = {
+                    TextButton(onClick = send, enabled = cooldown == 0 && busy == Busy.NONE) {
+                        Text(
+                            when {
+                                busy == Busy.SENDING -> stringResource(R.string.auth_sending)
+                                cooldown > 0 -> stringResource(R.string.auth_resend_in, cooldown)
+                                sent != null -> stringResource(R.string.auth_resend)
+                                else -> stringResource(R.string.auth_send_code)
+                            },
+                        )
+                    }
+                },
+            )
+            YoyoTextField(
+                code,
+                {
+                    code = AuthForm.cleanCode(it)
+                    vm.clearError()
+                },
+                stringResource(R.string.auth_code),
+                supporting = fieldMessage(codeError)
+                    ?: sent?.let { stringResource(R.string.auth_code_sent, it.email) }
+                    ?: stringResource(R.string.auth_code_hint),
+                isError = codeError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+            )
+            if (error != null) Text(errorMessage(error!!), style = YoyoTheme.type.body, color = YoyoTheme.colors.danger)
+            Spacer(Modifier.height(YoyoTheme.spacing.s))
+            YoyoButton(
+                stringResource(R.string.auth_login),
+                login,
+                Modifier.fillMaxWidth(),
+                enabled = sent != null && busy == Busy.NONE,
+                loading = busy == Busy.SIGNING_IN,
+            )
+            Text(stringResource(R.string.auth_new_account_note), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
             Spacer(Modifier.height(YoyoTheme.spacing.xxl))
         }
-    }
-}
-
-@Composable
-private fun PasswordField(value: String, onChange: (String) -> Unit, label: String, error: String?, supporting: String? = null, last: Boolean) {
-    var visible by rememberSaveable { mutableStateOf(false) }
-    YoyoTextField(
-        value, onChange, label,
-        supporting = error ?: supporting,
-        isError = error != null,
-        password = !visible,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (last) ImeAction.Done else ImeAction.Next),
-        trailing = {
-            IconButton(onClick = { visible = !visible }) {
-                Icon(
-                    if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = stringResource(if (visible) R.string.auth_hide_password else R.string.auth_show_password),
-                )
-            }
-        },
-    )
-}
-
-@Composable
-private fun ServerError(error: AuthResult.Failed?) {
-    if (error != null) Text(errorMessage(error), style = YoyoTheme.type.body, color = YoyoTheme.colors.danger)
-}
-
-/** 登录页: the start page without a session. Back leaves the app (there is nothing behind it). */
-@Composable
-fun LoginScreen(vm: AccountViewModel = hiltViewModel()) {
-    val context = LocalContext.current
-    val nav = LocalNavigator.current
-    val focus = LocalFocusManager.current
-    BackHandler { (context as? Activity)?.finish() }
-    val state by vm.state.collectAsStateWithLifecycle()
-    val busy by vm.busy.collectAsStateWithLifecycle()
-    val error by vm.error.collectAsStateWithLifecycle()
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    // Field errors appear once the user has tried to log in, then follow the typing.
-    var tried by rememberSaveable { mutableStateOf(false) }
-    val errors = if (tried) AuthForm.login(email, password) else FormErrors()
-    val submit = {
-        tried = true
-        if (AuthForm.login(email, password).ok) {
-            focus.clearFocus()
-            vm.login(email, password)
-        }
-    }
-    AuthPage(stringResource(R.string.auth_login_title), stringResource(R.string.auth_login_sub)) {
-        if ((state as? AuthState.SignedOut)?.expired == true && error == null) {
-            Text(stringResource(R.string.auth_expired), style = YoyoTheme.type.body, color = YoyoTheme.colors.danger)
-        }
-        YoyoTextField(
-            email, { email = it; vm.clearError() }, stringResource(R.string.auth_email),
-            supporting = fieldMessage(errors.email), isError = errors.email != null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-        )
-        PasswordField(password, { password = it; vm.clearError() }, stringResource(R.string.auth_password), fieldMessage(errors.password), last = true)
-        ServerError(error)
-        Spacer(Modifier.height(YoyoTheme.spacing.s))
-        YoyoButton(stringResource(R.string.auth_login), submit, Modifier.fillMaxWidth(), enabled = !busy, loading = busy)
-        YoyoButton(stringResource(R.string.auth_to_register), { vm.clearError(); nav.open(Routes.REGISTER) }, Modifier.fillMaxWidth(), variant = ButtonVariant.TEXT, enabled = !busy)
-    }
-}
-
-/** 注册页: after the account is created the app signs in with it and the shell opens the home page. */
-@Composable
-fun RegisterScreen(vm: AccountViewModel = hiltViewModel()) {
-    val nav = LocalNavigator.current
-    val focus = LocalFocusManager.current
-    val busy by vm.busy.collectAsStateWithLifecycle()
-    val error by vm.error.collectAsStateWithLifecycle()
-    var name by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirm by rememberSaveable { mutableStateOf("") }
-    var tried by rememberSaveable { mutableStateOf(false) }
-    val errors = if (tried) AuthForm.register(email, password, confirm, name) else FormErrors()
-    val edit: (String, (String) -> Unit) -> Unit = { v, set -> set(v); vm.clearError() }
-    val submit = {
-        tried = true
-        if (AuthForm.register(email, password, confirm, name).ok) {
-            focus.clearFocus()
-            vm.register(email, password, confirm, name)
-        }
-    }
-    AuthPage(stringResource(R.string.auth_register_title), stringResource(R.string.auth_register_sub)) {
-        YoyoTextField(
-            name, { edit(it) { v -> name = v } }, stringResource(R.string.auth_name),
-            supporting = fieldMessage(errors.name), isError = errors.name != null,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        )
-        YoyoTextField(
-            email, { edit(it) { v -> email = v } }, stringResource(R.string.auth_email),
-            supporting = fieldMessage(errors.email), isError = errors.email != null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-        )
-        PasswordField(
-            password, { edit(it) { v -> password = v } }, stringResource(R.string.auth_password),
-            fieldMessage(errors.password), supporting = stringResource(R.string.auth_password_hint), last = false,
-        )
-        PasswordField(confirm, { edit(it) { v -> confirm = v } }, stringResource(R.string.auth_confirm), fieldMessage(errors.confirm), last = true)
-        ServerError(error)
-        Spacer(Modifier.height(YoyoTheme.spacing.s))
-        YoyoButton(stringResource(R.string.auth_register), submit, Modifier.fillMaxWidth(), enabled = !busy, loading = busy)
-        YoyoButton(stringResource(R.string.auth_to_login), { nav.back() }, Modifier.fillMaxWidth(), variant = ButtonVariant.TEXT, enabled = !busy)
     }
 }
 
@@ -277,6 +289,7 @@ fun AccountSection(vm: AccountViewModel = hiltViewModel()) {
     var failure by remember { mutableStateOf<AuthResult.Failed?>(null) }
     val deleted = stringResource(R.string.acc_deleted)
     val failureText = failure?.let { errorMessage(it) }
+    val idle = busy == Busy.NONE
     YoyoSectionHeader(stringResource(R.string.acc_section))
     YoyoRowStack {
         YoyoGlassRow {
@@ -289,14 +302,14 @@ fun AccountSection(vm: AccountViewModel = hiltViewModel()) {
             YoyoListRow(
                 stringResource(R.string.acc_delete),
                 subtitle = failureText ?: stringResource(R.string.acc_delete_desc),
-                onClick = { if (!busy) confirmDelete = true },
+                onClick = { if (idle) confirmDelete = true },
             )
         }
     }
     if (confirmDelete) {
         YoyoDialog(
             title = stringResource(R.string.acc_delete_title),
-            onDismiss = { if (!busy) confirmDelete = false },
+            onDismiss = { if (idle) confirmDelete = false },
             confirmText = stringResource(R.string.acc_delete_confirm),
             onConfirm = {
                 failure = null
@@ -307,7 +320,7 @@ fun AccountSection(vm: AccountViewModel = hiltViewModel()) {
             },
             dismissText = stringResource(R.string.acc_cancel),
             danger = true,
-            confirmEnabled = !busy,
+            confirmEnabled = idle,
         ) {
             Text(stringResource(R.string.acc_delete_body, user.email), style = YoyoTheme.type.body, color = YoyoTheme.colors.textSecondary)
         }

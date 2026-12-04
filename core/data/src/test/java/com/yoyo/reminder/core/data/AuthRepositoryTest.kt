@@ -101,49 +101,54 @@ class AuthRepositoryTest {
     }
 
     @Test
-    fun loginSavesTokenAndRecord() = runBlocking {
+    fun requestCodeReturnsOtpId() = runBlocking {
+        val r = repo(MemoryStore())
+        settled(r)
+        server.enqueue(MockResponse().setBody("""{"otpId":"otp1"}"""))
+        assertEquals(AuthResult.CodeSent("otp1"), r.requestCode("new@b.com"))
+        val req = server.takeRequest()
+        assertEquals("/api/collections/users/request-otp", req.path)
+        assertEquals("""{"email":"new@b.com"}""", req.body.readUtf8())
+        assertEquals(AuthState.SignedOut(), r.state.value)
+    }
+
+    @Test
+    fun refusedEmailIsReported() = runBlocking {
+        val r = repo(MemoryStore())
+        settled(r)
+        server.enqueue(error(400, """{"data":{"email":{"code":"validation_is_email","message":"Must be a valid email address."}},"message":"An error occurred while validating the submitted data.","status":400}"""))
+        assertEquals(AuthResult.Failed(AuthError.EMAIL_INVALID), r.requestCode("nope"))
+    }
+
+    @Test
+    fun codeLoginSavesTokenAndRecord() = runBlocking {
         val store = MemoryStore()
         val r = repo(store)
         settled(r)
         server.enqueue(auth("tok"))
-        assertEquals(AuthResult.Ok, r.login(" a@b.com ", "password1"))
-        val body = server.takeRequest().body.readUtf8()
-        assertEquals("""{"identity":"a@b.com","password":"password1"}""", body)
+        assertEquals(AuthResult.Ok, r.loginWithCode("otp1", "12345678"))
+        val req = server.takeRequest()
+        assertEquals("/api/collections/users/auth-with-otp", req.path)
+        assertEquals("""{"otpId":"otp1","password":"12345678"}""", req.body.readUtf8())
         assertEquals("tok", store.saved?.token)
         assertTrue(r.state.value is AuthState.SignedIn)
     }
 
     @Test
-    fun wrongPasswordIsInvalidCredentials() = runBlocking {
+    fun wrongOrExpiredCodeIsInvalidCode() = runBlocking {
         val r = repo(MemoryStore())
         settled(r)
-        server.enqueue(error(400, """{"status":400,"message":"Failed to authenticate.","data":{}}"""))
-        assertEquals(AuthResult.Failed(AuthError.INVALID_CREDENTIALS), r.login("a@b.com", "wrongpass"))
+        server.enqueue(error(400, """{"data":{},"message":"Invalid or expired OTP.","status":400}"""))
+        assertEquals(AuthResult.Failed(AuthError.INVALID_CODE), r.loginWithCode("otp1", "00000000"))
         assertEquals(AuthState.SignedOut(), r.state.value)
     }
 
     @Test
-    fun registerCreatesThenSignsIn() = runBlocking {
-        val store = MemoryStore()
-        val r = repo(store)
-        settled(r)
-        server.enqueue(MockResponse().setBody("""{"id":"u9","email":"n@b.com","name":"New"}"""))
-        server.enqueue(auth("tok9", id = "u9", email = "n@b.com"))
-        assertEquals(AuthResult.Ok, r.register("n@b.com", "password1", "password1", "New"))
-        val create = server.takeRequest()
-        assertEquals("/api/collections/users/records", create.path)
-        assertEquals("""{"email":"n@b.com","password":"password1","passwordConfirm":"password1","name":"New"}""", create.body.readUtf8())
-        assertEquals("/api/collections/users/auth-with-password", server.takeRequest().path)
-        assertEquals("u9", store.saved?.user?.id)
-    }
-
-    @Test
-    fun takenEmailIsReported() = runBlocking {
+    fun tooManyRequests() = runBlocking {
         val r = repo(MemoryStore())
         settled(r)
-        server.enqueue(error(400, """{"status":400,"message":"Failed to create record.","data":{"email":{"code":"validation_not_unique","message":"Value must be unique."}}}"""))
-        assertEquals(AuthResult.Failed(AuthError.EMAIL_TAKEN), r.register("a@b.com", "password1", "password1", ""))
-        assertEquals(1, server.requestCount)
+        server.enqueue(error(429, """{"data":{},"message":"Too Many Requests.","status":429}"""))
+        assertEquals(AuthResult.Failed(AuthError.TOO_MANY_REQUESTS), r.requestCode("a@b.com"))
     }
 
     @Test

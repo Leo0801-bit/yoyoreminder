@@ -9,13 +9,17 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/** The PocketBase REST endpoints of the users auth collection the app uses (no PocketBase SDK). */
+/**
+ * The PocketBase REST endpoints of the users auth collection the app uses (no PocketBase SDK). Sign-in is by email
+ * code: request-otp emails a code (the server hook pb_hooks/otp_register.pb.js first creates the user when the email
+ * is new), auth-with-otp exchanges otpId + code for a token.
+ */
 interface PocketBaseApi {
-    @POST("api/collections/users/records")
-    suspend fun register(@Body body: RegisterBody): UserRecord
+    @POST("api/collections/users/request-otp")
+    suspend fun requestOtp(@Body body: OtpRequestBody): OtpResponse
 
-    @POST("api/collections/users/auth-with-password")
-    suspend fun authWithPassword(@Body body: PasswordAuthBody): AuthResponse
+    @POST("api/collections/users/auth-with-otp")
+    suspend fun authWithOtp(@Body body: OtpAuthBody): AuthResponse
 
     @POST("api/collections/users/auth-refresh")
     suspend fun authRefresh(@Header("Authorization") bearer: String): AuthResponse
@@ -25,10 +29,14 @@ interface PocketBaseApi {
 }
 
 @Serializable
-data class RegisterBody(val email: String, val password: String, val passwordConfirm: String, val name: String)
+data class OtpRequestBody(val email: String)
 
 @Serializable
-data class PasswordAuthBody(val identity: String, val password: String)
+data class OtpResponse(val otpId: String)
+
+/** [password] is the code from the email (PocketBase's field name). */
+@Serializable
+data class OtpAuthBody(val otpId: String, val password: String)
 
 /** The fields of a users record the app keeps; PocketBase sends more, they are ignored. */
 @Serializable

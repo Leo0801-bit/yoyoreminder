@@ -14,6 +14,7 @@
 
 - 服务地址在 `core/data/build.gradle.kts` 的 `BuildConfig.BASE_URL`。Debug 默认 `http://127.0.0.1:8090/`（USB 连接的手机执行 `adb reverse tcp:8090 tcp:8090`），可在 `local.properties` 用 `pocketbase.baseUrl` 覆盖；release 上线前改为正式 https 域名。
 - 只用 Retrofit + OkHttp + kotlinx.serialization，不引入第三方 PocketBase SDK。接口见 `docs/api-contract.yaml`。
+- 登录方式见 A-006（邮箱验证码，取代最初的邮箱密码注册 / 登录）。
 - token 与当前用户经 Android Keystore 的 AES-GCM 加密后存入 DataStore（`yoyo_auth`），不进备份。
 
 ## A-003 启动与断网
@@ -30,3 +31,21 @@
 
 - 目前提醒、课表等数据仍只保存在本机（`guest` 命名空间），与登录哪个账号无关；换账号登录看到的是同一份本地数据。
 - 以后做多端云同步时，再按 userId 划分命名空间（PRD 29.5 的账号切换步骤）并接入 PocketBase 同步。
+
+## A-006 邮箱验证码登录（注册与登录合一）
+
+- 登录页：输入邮箱 → 「发送验证码」（成功后 60 秒倒计时，期间不能再发）→ 输入邮件里的 8 位数字验证码 → 「登录」（输满 8 位自动提交）。没有单独的注册页和密码。
+- 接口：`POST /api/collections/users/request-otp {"email"}` 返回 `otpId`；`POST /api/collections/users/auth-with-otp {"otpId", "password": 验证码}` 返回 token 与用户，之后与原来一样保存凭证、启动时 `auth-refresh`、退出、注销。
+- 新邮箱：PocketBase 原生 request-otp 只给已存在的用户发码（不存在时返回假的 otpId，防止枚举邮箱）。服务器钩子 `pb_hooks/otp_register.pb.js`（仓库副本在 `server/pocketbase/pb_hooks/`，部署时复制到 PocketBase 可执行文件旁的 `pb_hooks/`，改动后需重启 PocketBase）（`onRecordRequestOTPRequest`）在邮箱不存在时先用随机强密码静默创建用户（昵称取邮箱 @ 前部分），再交回原生流程生成验证码、发邮件并返回真实 otpId。用户第一次验证码登录成功后邮箱标记为已验证。
+- 客户端把邮箱去首尾空格并转小写后发送，同一地址始终对应同一账号。换了邮箱需要重新获取验证码。
+- 错误提示：验证码错误、过期或已用过 →「验证码错误或已过期，请重新获取」；邮箱被服务器拒绝、429 频繁请求、断网等各有中文提示。
+- 服务器要求：users 集合开启 OTP（默认 8 位、有效期 180 秒）；SMTP 可用（发件地址须是 SMTP 登录的那个邮箱，465 端口开 TLS）；开启接口限流。
+- 开发辅助：`pb_hooks/otp_dev_log.pb.js` 在环境变量 `PB_DEV_LOG_OTP=1` 时把验证码打印到 PocketBase 控制台，便于邮件没配好时测试。生产环境不要设这个变量，部署前删除该文件。
+
+## A-007 验证码接口限流
+
+- 任何人都可以为任意邮箱请求验证码并因此创建账号，所以服务器按 IP 限流（迁移 `pb_migrations/1796372247_otp_rate_limits.js`，同时打开 PocketBase 的限流开关，保留默认规则）：
+  - `users:requestOTP`：每个 IP 每 60 秒最多 5 次（学校、移动网络多人共用一个 IP 时也够用）；
+  - `users:authWithOTP`：每个 IP 每 60 秒最多 10 次（8 位验证码 180 秒内有效，猜不中）。
+- 超出返回 429，App 提示「操作太频繁，请稍后再试」。App 端另有 60 秒重发倒计时。
+- 要调整数值：在 PocketBase 后台 Settings → Rate limiting 修改，或改迁移后在新环境部署。

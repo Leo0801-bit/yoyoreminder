@@ -17,24 +17,25 @@ class AuthFormTest {
     }
 
     @Test
-    fun passwordNeedsEightCharacters() {
-        assertEquals(FieldError.PASSWORD_EMPTY, AuthForm.password(""))
-        assertEquals(FieldError.PASSWORD_SHORT, AuthForm.password("1234567"))
-        assertNull(AuthForm.password("12345678"))
-        assertEquals(FieldError.PASSWORD_LONG, AuthForm.password("x".repeat(73)))
+    fun emailIsNormalized() = assertEquals("leo@163.com", AuthForm.normalize("  Leo@163.COM "))
+
+    @Test
+    fun codeIsEightDigits() {
+        assertEquals(FieldError.CODE_EMPTY, AuthForm.code(""))
+        assertEquals(FieldError.CODE_INVALID, AuthForm.code("1234567"))
+        assertEquals(FieldError.CODE_INVALID, AuthForm.code("1234567a"))
+        assertNull(AuthForm.code("01234567"))
     }
 
     @Test
-    fun registerChecksEveryField() {
-        assertTrue(AuthForm.register("a@b.com", "password1", "password1", "").ok)
-        val e = AuthForm.register("bad", "short", "other", "n".repeat(101))
-        assertEquals(FormErrors(FieldError.EMAIL_INVALID, FieldError.PASSWORD_SHORT, FieldError.CONFIRM_MISMATCH, FieldError.NAME_LONG), e)
+    fun typedCodeKeepsDigitsOnly() {
+        assertEquals("12345678", AuthForm.cleanCode("1234 5678 9"))
+        assertEquals("0123", AuthForm.cleanCode("验证码：0123"))
     }
 
     @Test
-    fun loginOnlyNeedsAPassword() {
-        // A short password may still be an old account's: the server decides.
-        assertTrue(AuthForm.login("a@b.com", "x").ok)
-        assertEquals(FieldError.PASSWORD_EMPTY, AuthForm.login("a@b.com", "").password)
+    fun loginChecksBothFields() {
+        assertTrue(AuthForm.login("a@b.com", "12345678").ok)
+        assertEquals(FormErrors(FieldError.EMAIL_INVALID, FieldError.CODE_EMPTY), AuthForm.login("bad", ""))
     }
 }
