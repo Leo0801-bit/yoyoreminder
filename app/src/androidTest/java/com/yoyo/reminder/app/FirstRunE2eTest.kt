@@ -32,7 +32,8 @@ class FirstRunE2eTest {
     @Test
     fun privacyConsentLeadsToLogin() {
         compose.acceptPrivacy()
-        compose.onNode(hasText("登录") and androidx.compose.ui.test.hasClickAction()).assertExists()
+        compose.accountTab("登录").assertIsSelected()
+        compose.accountTab("注册").assertExists()
     }
 
     @Test

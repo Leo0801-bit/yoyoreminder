@@ -10,9 +10,9 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 /**
- * The PocketBase REST endpoints of the users auth collection the app uses (no PocketBase SDK). Sign-in is by email
- * code: request-otp emails a code (the server hook pb_hooks/otp_register.pb.js first creates the user when the email
- * is new), auth-with-otp exchanges otpId + code for a token.
+ * The PocketBase REST endpoints of the users auth collection the app uses (no PocketBase SDK). request-otp emails a
+ * code; auth-with-otp exchanges otpId + code for a token and, with newPassword, also sets the password (registration,
+ * forgotten password: server hooks in pb_hooks/otp_register.pb.js); auth-with-password signs in with email + password.
  */
 interface PocketBaseApi {
     @POST("api/collections/users/request-otp")
@@ -21,6 +21,9 @@ interface PocketBaseApi {
     @POST("api/collections/users/auth-with-otp")
     suspend fun authWithOtp(@Body body: OtpAuthBody): AuthResponse
 
+    @POST("api/collections/users/auth-with-password")
+    suspend fun authWithPassword(@Body body: PasswordAuthBody): AuthResponse
+
     @POST("api/collections/users/auth-refresh")
     suspend fun authRefresh(@Header("Authorization") bearer: String): AuthResponse
 
@@ -28,15 +31,20 @@ interface PocketBaseApi {
     suspend fun deleteUser(@Path("id") id: String, @Header("Authorization") bearer: String): Response<Unit>
 }
 
+/** [purpose]: "register" creates an account for a new email, "login" never does ([CodePurpose]). */
 @Serializable
-data class OtpRequestBody(val email: String)
+data class OtpRequestBody(val email: String, val purpose: String)
 
 @Serializable
 data class OtpResponse(val otpId: String)
 
-/** [password] is the code from the email (PocketBase's field name). */
+/** [password] is the code from the email (PocketBase's field name); [newPassword] becomes the account's password. */
 @Serializable
-data class OtpAuthBody(val otpId: String, val password: String)
+data class OtpAuthBody(val otpId: String, val password: String, val newPassword: String? = null)
+
+/** [identity] is the email. */
+@Serializable
+data class PasswordAuthBody(val identity: String, val password: String)
 
 /** The fields of a users record the app keeps; PocketBase sends more, they are ignored. */
 @Serializable

@@ -4,6 +4,7 @@ import com.yoyo.reminder.core.data.auth.AuthError
 import com.yoyo.reminder.core.data.auth.AuthRepository
 import com.yoyo.reminder.core.data.auth.AuthResult
 import com.yoyo.reminder.core.data.auth.AuthState
+import com.yoyo.reminder.core.data.auth.CodePurpose
 import com.yoyo.reminder.core.data.auth.CredentialStore
 import com.yoyo.reminder.core.data.auth.Credentials
 import com.yoyo.reminder.core.data.auth.PocketBaseApi
@@ -105,10 +106,10 @@ class AuthRepositoryTest {
         val r = repo(MemoryStore())
         settled(r)
         server.enqueue(MockResponse().setBody("""{"otpId":"otp1"}"""))
-        assertEquals(AuthResult.CodeSent("otp1"), r.requestCode("new@b.com"))
+        assertEquals(AuthResult.CodeSent("otp1"), r.requestCode("new@b.com", CodePurpose.REGISTER))
         val req = server.takeRequest()
         assertEquals("/api/collections/users/request-otp", req.path)
-        assertEquals("""{"email":"new@b.com"}""", req.body.readUtf8())
+        assertEquals("""{"email":"new@b.com","purpose":"register"}""", req.body.readUtf8())
         assertEquals(AuthState.SignedOut(), r.state.value)
     }
 
@@ -117,7 +118,7 @@ class AuthRepositoryTest {
         val r = repo(MemoryStore())
         settled(r)
         server.enqueue(error(400, """{"data":{"email":{"code":"validation_is_email","message":"Must be a valid email address."}},"message":"An error occurred while validating the submitted data.","status":400}"""))
-        assertEquals(AuthResult.Failed(AuthError.EMAIL_INVALID), r.requestCode("nope"))
+        assertEquals(AuthResult.Failed(AuthError.EMAIL_INVALID), r.requestCode("nope", CodePurpose.REGISTER))
     }
 
     @Test
@@ -144,11 +145,53 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun registeringSendsTheNewPasswordWithTheCode() = runBlocking {
+        val store = MemoryStore()
+        val r = repo(store)
+        settled(r)
+        server.enqueue(auth("tok"))
+        assertEquals(AuthResult.Ok, r.loginWithCode("otp1", "12345678", "secret123"))
+        assertEquals("""{"otpId":"otp1","password":"12345678","newPassword":"secret123"}""", server.takeRequest().body.readUtf8())
+        assertEquals("tok", store.saved?.token)
+    }
+
+    @Test
+    fun refusedNewPasswordIsNotAWrongCode() = runBlocking {
+        val r = repo(MemoryStore())
+        settled(r)
+        server.enqueue(error(400, """{"data":{"newPassword":{"code":"validation_invalid_password","message":"Must be 8 to 71 characters."}},"message":"Invalid new password.","status":400}"""))
+        assertEquals(AuthResult.Failed(AuthError.PASSWORD_REJECTED), r.loginWithCode("otp1", "12345678", "short"))
+    }
+
+    @Test
+    fun passwordLoginSavesTokenAndRecord() = runBlocking {
+        val store = MemoryStore()
+        val r = repo(store)
+        settled(r)
+        server.enqueue(auth("tok"))
+        assertEquals(AuthResult.Ok, r.loginWithPassword("a@b.com", "secret123"))
+        val req = server.takeRequest()
+        assertEquals("/api/collections/users/auth-with-password", req.path)
+        assertEquals("""{"identity":"a@b.com","password":"secret123"}""", req.body.readUtf8())
+        assertEquals("tok", store.saved?.token)
+        assertTrue(r.state.value is AuthState.SignedIn)
+    }
+
+    @Test
+    fun wrongPasswordIsInvalidCredentials() = runBlocking {
+        val r = repo(MemoryStore())
+        settled(r)
+        server.enqueue(error(400, """{"data":{},"message":"Failed to authenticate.","status":400}"""))
+        assertEquals(AuthResult.Failed(AuthError.INVALID_CREDENTIALS), r.loginWithPassword("a@b.com", "nope"))
+        assertEquals(AuthState.SignedOut(), r.state.value)
+    }
+
+    @Test
     fun tooManyRequests() = runBlocking {
         val r = repo(MemoryStore())
         settled(r)
         server.enqueue(error(429, """{"data":{},"message":"Too Many Requests.","status":429}"""))
-        assertEquals(AuthResult.Failed(AuthError.TOO_MANY_REQUESTS), r.requestCode("a@b.com"))
+        assertEquals(AuthResult.Failed(AuthError.TOO_MANY_REQUESTS), r.requestCode("a@b.com", CodePurpose.REGISTER))
     }
 
     @Test

@@ -18,7 +18,7 @@ object Routes {
 
     const val PRIVACY = "privacy"
 
-    // Account (PocketBase): without a session the app opens on LOGIN (email code; also signs up). No bottom bar.
+    // Account (PocketBase): without a session the app opens on LOGIN (password or email code, and registration). No bottom bar.
     const val LOGIN = "login"
     val AUTH = setOf(LOGIN)
     const val EVENT_DETAIL = "event/{id}?occ={occ}"

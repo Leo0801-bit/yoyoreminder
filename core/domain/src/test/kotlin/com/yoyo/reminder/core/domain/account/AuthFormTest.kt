@@ -34,8 +34,34 @@ class AuthFormTest {
     }
 
     @Test
-    fun loginChecksBothFields() {
-        assertTrue(AuthForm.login("a@b.com", "12345678").ok)
-        assertEquals(FormErrors(FieldError.EMAIL_INVALID, FieldError.CODE_EMPTY), AuthForm.login("bad", ""))
+    fun codeLoginChecksBothFields() {
+        assertTrue(AuthForm.codeLogin("a@b.com", "12345678").ok)
+        assertEquals(FormErrors(FieldError.EMAIL_INVALID, FieldError.CODE_EMPTY), AuthForm.codeLogin("bad", ""))
+    }
+
+    @Test
+    fun newPasswords() {
+        assertEquals(FieldError.PASSWORD_EMPTY, AuthForm.newPassword(""))
+        assertEquals(FieldError.PASSWORD_SHORT, AuthForm.newPassword("1234567"))
+        assertNull(AuthForm.newPassword("12345678"))
+        assertNull(AuthForm.newPassword("a".repeat(71)))
+        assertEquals(FieldError.PASSWORD_LONG, AuthForm.newPassword("a".repeat(72)))
+        // 3 bytes each in UTF-8.
+        assertEquals(FieldError.PASSWORD_LONG, AuthForm.newPassword("密".repeat(24)))
+    }
+
+    @Test
+    fun passwordLoginOnlyNeedsSomePassword() {
+        assertTrue(AuthForm.passwordLogin("a@b.com", "short").ok)
+        assertEquals(FormErrors(password = FieldError.PASSWORD_EMPTY), AuthForm.passwordLogin("a@b.com", ""))
+    }
+
+    @Test
+    fun settingAPasswordNeedsItTwice() {
+        assertTrue(AuthForm.setPassword("a@b.com", "12345678", "secret123", "secret123").ok)
+        assertEquals(
+            FormErrors(passwordAgain = FieldError.PASSWORD_MISMATCH),
+            AuthForm.setPassword("a@b.com", "12345678", "secret123", "secret124"),
+        )
     }
 }

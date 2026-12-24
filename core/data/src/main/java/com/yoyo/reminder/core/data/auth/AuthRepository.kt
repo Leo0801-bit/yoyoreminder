@@ -29,6 +29,12 @@ enum class AuthError {
 
     /** The code is wrong, expired, already used, or was sent for another email. */
     INVALID_CODE,
+
+    /** Email and password do not match (or the account has no password yet). */
+    INVALID_CREDENTIALS,
+
+    /** The server refused the new password; the code can still be used. */
+    PASSWORD_REJECTED,
     EMAIL_INVALID,
     TOO_MANY_REQUESTS,
     FORBIDDEN,
@@ -36,6 +42,9 @@ enum class AuthError {
     SERVER,
     UNKNOWN,
 }
+
+/** What an emailed code is for: only [REGISTER] creates an account for an email the server does not know. */
+enum class CodePurpose(internal val wire: String) { REGISTER("register"), LOGIN("login") }
 
 sealed interface AuthResult {
     data object Ok : AuthResult
@@ -48,9 +57,9 @@ sealed interface AuthResult {
 }
 
 /**
- * Account of the app against PocketBase's users collection: sign-in by email code (a new email becomes an account,
- * see pb_hooks/otp_register.pb.js), staying signed in across launches (auth-refresh), logout and deleting the
- * account. Requests run one at a time.
+ * Account of the app against PocketBase's users collection: registering with an emailed code and a password, sign-in by
+ * password or by code (see pb_hooks/otp_register.pb.js), staying signed in across launches (auth-refresh), logout and
+ * deleting the account. Requests run one at a time.
  */
 class AuthRepository(
     private val api: PocketBaseApi,
@@ -94,16 +103,27 @@ class AuthRepository(
         }
     }
 
-    /** Emails a sign-in code to [email] (normalised by the caller); a new email gets an account on the server. */
-    suspend fun requestCode(email: String): AuthResult = lock.withLock {
+    /**
+     * Emails a code to [email] (normalised by the caller). For [CodePurpose.LOGIN] the server answers the same whether
+     * or not the email has an account, but only mails an existing one.
+     */
+    suspend fun requestCode(email: String, purpose: CodePurpose): AuthResult = lock.withLock {
         var sent: AuthResult = AuthResult.Ok
-        val result = request(Call.REQUEST_CODE) { sent = AuthResult.CodeSent(api.requestOtp(OtpRequestBody(email)).otpId) }
+        val result = request(Call.REQUEST_CODE) { sent = AuthResult.CodeSent(api.requestOtp(OtpRequestBody(email, purpose.wire)).otpId) }
         if (result == AuthResult.Ok) sent else result
     }
 
-    /** Signs in with the emailed [code] for [otpId]; the session is saved and the app opens home. */
-    suspend fun loginWithCode(otpId: String, code: String): AuthResult = lock.withLock {
-        request(Call.CODE_LOGIN) { save(api.authWithOtp(OtpAuthBody(otpId, code))) }
+    /**
+     * Signs in with the emailed [code] for [otpId]; the session is saved and the app opens home. A [newPassword] also
+     * becomes the account's password (registration, forgotten password).
+     */
+    suspend fun loginWithCode(otpId: String, code: String, newPassword: String? = null): AuthResult = lock.withLock {
+        request(Call.CODE_LOGIN) { save(api.authWithOtp(OtpAuthBody(otpId, code, newPassword))) }
+    }
+
+    /** Signs in with the password set at registration. */
+    suspend fun loginWithPassword(email: String, password: String): AuthResult = lock.withLock {
+        request(Call.PASSWORD_LOGIN) { save(api.authWithPassword(PasswordAuthBody(email, password))) }
     }
 
     /** Forgets the credentials on this device; the account itself stays. */
@@ -143,7 +163,7 @@ class AuthRepository(
     }
 
     /** Which request is running: it decides what a 400 means. */
-    private enum class Call { REQUEST_CODE, CODE_LOGIN, OTHER }
+    private enum class Call { REQUEST_CODE, CODE_LOGIN, PASSWORD_LOGIN, OTHER }
 
     /** Runs [block], mapping failures to [AuthError]s. */
     private suspend fun request(call: Call, block: suspend () -> Unit): AuthResult =
@@ -176,12 +196,15 @@ class AuthRepository(
     }
 
     /**
-     * A 400: on auth-with-otp the code is wrong or expired ("Invalid or expired OTP."); on request-otp the email was
-     * refused (data.email, e.g. validation_is_email); anything else keeps the server's message.
+     * A 400: on auth-with-otp the new password was refused (data.newPassword) or the code is wrong or expired ("Invalid
+     * or expired OTP."); on auth-with-password the two do not match; on request-otp the email was refused (data.email,
+     * e.g. validation_is_email); anything else keeps the server's message.
      */
     private fun badRequest(call: Call, error: ApiError?): AuthResult.Failed {
         val fields: JsonObject = error?.data ?: JsonObject(emptyMap())
         return when {
+            call == Call.CODE_LOGIN && fields["newPassword"] is JsonObject -> AuthResult.Failed(AuthError.PASSWORD_REJECTED)
+            call == Call.PASSWORD_LOGIN -> AuthResult.Failed(AuthError.INVALID_CREDENTIALS)
             call == Call.CODE_LOGIN -> AuthResult.Failed(AuthError.INVALID_CODE)
             fields["email"] is JsonObject -> AuthResult.Failed(AuthError.EMAIL_INVALID)
             else -> AuthResult.Failed(AuthError.UNKNOWN, error?.message)

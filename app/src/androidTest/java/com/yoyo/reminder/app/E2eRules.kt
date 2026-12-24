@@ -40,7 +40,7 @@ fun ComposeTestRule.waitForText(text: String, substring: Boolean = false) =
 fun ComposeTestRule.acceptPrivacy() {
     waitForText("同意并继续")
     onNode(hasText("同意并继续")).performSemanticsAction(SemanticsActions.OnClick)
-    waitForText(SEND_CODE)
+    waitForText(FORGOT_PASSWORD)
 }
 
 /** A fresh install, 不同意，仅本地查看: 本地基础模式 needs no account and opens on the home tab. */
@@ -50,8 +50,14 @@ fun ComposeTestRule.enterLocalOnly() {
     waitUntil(TIMEOUT_MS) { onAllNodes(isTab("首页")).fetchSemanticsNodes().isNotEmpty() }
 }
 
-/** The login page's send-code button: its presence means the login page is shown. */
+/** The link under the password login: its presence means the login page is shown. */
+const val FORGOT_PASSWORD = "忘记密码？"
+
 const val SEND_CODE = "发送验证码"
+
+/** One of the 登录 / 注册 tabs of the login page (the button below has the same text). */
+fun ComposeTestRule.accountTab(label: String): SemanticsNodeInteraction =
+    onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
 
 /** Bottom-bar tab (liquid-glass bar on phones, navigation rail on tablets) by its label. */
 fun isTab(label: String) = hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)

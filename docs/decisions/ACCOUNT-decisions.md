@@ -14,7 +14,7 @@
 
 - 服务地址在 `core/data/build.gradle.kts` 的 `BuildConfig.BASE_URL`。Debug 默认 `http://127.0.0.1:8090/`（USB 连接的手机执行 `adb reverse tcp:8090 tcp:8090`），可在 `local.properties` 用 `pocketbase.baseUrl` 覆盖；release 上线前改为正式 https 域名。
 - 只用 Retrofit + OkHttp + kotlinx.serialization，不引入第三方 PocketBase SDK。接口见 `docs/api-contract.yaml`。
-- 登录方式见 A-006（邮箱验证码，取代最初的邮箱密码注册 / 登录）。
+- 注册与登录方式见 A-008（邮箱 + 密码，验证码用于注册、备用登录和重设密码）。
 - token 与当前用户经 Android Keystore 的 AES-GCM 加密后存入 DataStore（`yoyo_auth`），不进备份。
 
 ## A-003 启动与断网
@@ -34,6 +34,8 @@
 
 ## A-006 邮箱验证码登录（注册与登录合一）
 
+> 2026-12-24：注册与登录已分开，见 A-008。验证码的发送、有效期、邮箱规范化等规则仍然有效。
+
 - 登录页：输入邮箱 → 「发送验证码」（成功后 60 秒倒计时，期间不能再发）→ 输入邮件里的 8 位数字验证码 → 「登录」（输满 8 位自动提交）。没有单独的注册页和密码。
 - 接口：`POST /api/collections/users/request-otp {"email"}` 返回 `otpId`；`POST /api/collections/users/auth-with-otp {"otpId", "password": 验证码}` 返回 token 与用户，之后与原来一样保存凭证、启动时 `auth-refresh`、退出、注销。
 - 新邮箱：PocketBase 原生 request-otp 只给已存在的用户发码（不存在时返回假的 otpId，防止枚举邮箱）。服务器钩子 `pb_hooks/otp_register.pb.js`（仓库副本在 `server/pocketbase/pb_hooks/`，部署时复制到 PocketBase 可执行文件旁的 `pb_hooks/`，改动后需重启 PocketBase）（`onRecordRequestOTPRequest`）在邮箱不存在时先用随机强密码静默创建用户（昵称取邮箱 @ 前部分），再交回原生流程生成验证码、发邮件并返回真实 otpId。用户第一次验证码登录成功后邮箱标记为已验证。
@@ -49,3 +51,18 @@
   - `users:authWithOTP`：每个 IP 每 60 秒最多 10 次（8 位验证码 180 秒内有效，猜不中）。
 - 超出返回 429，App 提示「操作太频繁，请稍后再试」。App 端另有 60 秒重发倒计时。
 - 要调整数值：在 PocketBase 后台 Settings → Rate limiting 修改，或改迁移后在新环境部署。
+
+## A-008 登录与注册分开，注册时设置密码（2026-12-24，修改 A-006）
+
+- 登录页分「登录」「注册」两个选项，默认「登录」。
+  - 注册：邮箱 → 发送验证码 → 8 位验证码 → 密码、再次输入密码 → 「注册并登录」。
+  - 登录：邮箱 + 密码。下方可切换「用验证码登录」，或点「忘记密码？」用验证码重设密码。以前只用验证码、没设过密码的账号也用「忘记密码？」设置。
+- 密码：至少 8 个字符，UTF-8 不超过 71 字节（bcrypt 上限）；App 与钩子各检查一次。App 不保存密码，本机只存加密后的 token。
+- 请求验证码时带 `purpose`：`register` 才会为新邮箱创建账号；`login`（验证码登录、重设密码）不创建，未注册的邮箱收不到邮件，接口仍返回假的 otpId（防枚举），所以 App 只提示「如果已注册，验证码会发到这个邮箱」。不带 `purpose` 的旧版 App 按 `register` 处理。
+- 设置密码不另开接口：`auth-with-otp` 多带一个 `newPassword`，由 `otp_register.pb.js` 在验证码通过后保存。密码不合要求返回 400（`data.newPassword`），验证码不作废。
+- 用已注册的邮箱再次注册，等同于重设密码：能收到验证码就证明是邮箱主人。
+- 修改密码会使其他设备上的登录失效（PocketBase 的行为）。
+
+## A-009 密码登录限流
+
+- `users:authWithPassword`：每个 IP 每 60 秒最多 10 次（迁移 `pb_migrations/1798078403_password_rate_limit.js`），防止猜密码。超出返回 429，App 提示同 A-007。
