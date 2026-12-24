@@ -74,6 +74,7 @@ import com.yoyo.reminder.core.ui.component.rememberOnResume
 import com.yoyo.reminder.core.ui.component.undoBar
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
 import com.yoyo.reminder.core.ui.text.dateText
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import kotlinx.coroutines.launch
@@ -219,10 +220,14 @@ private fun open(e: AgendaEntry, nav: com.yoyo.reminder.core.ui.nav.AppNavigator
 @Composable
 private fun Header(s: TodayUiState) {
     val text = dateText()
+    val chinaFeatures = LocalChinaFeatures.current
     val greet = stringResource(
         when (s.hour) { in 5..10 -> R.string.today_greet_morning; in 11..13 -> R.string.today_greet_noon; in 14..17 -> R.string.today_greet_afternoon; else -> R.string.today_greet_evening },
     )
-    val kind = when (s.dayKind) {
+    val kind = if (!chinaFeatures) {
+        val weekend = s.today.dayOfWeek == java.time.DayOfWeek.SATURDAY || s.today.dayOfWeek == java.time.DayOfWeek.SUNDAY
+        stringResource(if (weekend) R.string.today_kind_weekend else R.string.today_kind_workday)
+    } else when (s.dayKind) {
         DayKind.LEGAL_HOLIDAY -> stringResource(R.string.today_kind_holiday, s.holidayName.orEmpty())
         DayKind.SHIFTED_WORKDAY -> stringResource(R.string.today_kind_shift)
         DayKind.WEEKEND -> stringResource(R.string.today_kind_weekend)
@@ -232,7 +237,8 @@ private fun Header(s: TodayUiState) {
     Column(Modifier.padding(top = YoyoTheme.spacing.m)) {
         Text(greet, style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.primary)
         Text(text.mdw(s.today), style = YoyoTheme.type.display, color = YoyoTheme.colors.textPrimary)
-        Text(stringResource(R.string.today_lunar_day, s.lunar, kind), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
+        val sub = if (chinaFeatures) stringResource(R.string.today_lunar_day, s.lunar, kind) else kind
+        Text(sub, style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
     }
 }
 
@@ -282,7 +288,9 @@ private fun Onboarding(onFirst: () -> Unit, onImport: () -> Unit, onHoliday: () 
             Text(stringResource(R.string.today_onboard_body), style = YoyoTheme.type.caption, color = YoyoTheme.colors.onPrimaryContainer)
             YoyoButton(stringResource(R.string.today_onboard_first), onFirst, Modifier.fillMaxWidth())
             YoyoButton(stringResource(R.string.today_onboard_import), onImport, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)
-            YoyoButton(stringResource(R.string.today_onboard_holiday), onHoliday, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)
+            if (LocalChinaFeatures.current) {
+                YoyoButton(stringResource(R.string.today_onboard_holiday), onHoliday, Modifier.fillMaxWidth(), variant = ButtonVariant.OUTLINED)
+            }
             YoyoButton(stringResource(R.string.today_onboard_skip), onSkip, variant = ButtonVariant.TEXT)
         }
     }

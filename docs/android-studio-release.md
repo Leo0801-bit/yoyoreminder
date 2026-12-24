@@ -6,7 +6,7 @@
 
 1. **File > Open**，选仓库根目录 `yoyo-reminder`（有 `settings.gradle.kts` 的那一层）。
 2. **Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JDK** 选 **17**（Android Studio 自带的 jbr-17 或 `D:\Android\jdk-17…` 都行）。
-3. 等 Gradle Sync 完成。`local.properties` 里要有 `sdk.dir`；内置 AI 导入要用的 `deepseek.apiKey` 也在这个文件里（见第 6 节的安全说明）。
+3. 等 Gradle Sync 完成。`local.properties` 里要有 `sdk.dir`；用真机调试时可以在里面用 `pocketbase.baseUrl` 覆盖默认的账号服务地址。内置 AI 现在走服务端代理，DeepSeek Key 不再放进 `local.properties` 或 APK（见第 6 节）。
 
 工程默认开了 Gradle 构建缓存、并行构建和配置缓存（`gradle.properties`），第二次起的构建会快很多。
 
@@ -80,8 +80,8 @@ App 内依赖了 `profileinstaller`，所以从国内应用商店或者直接装
 - **软件著作权**：华为、小米等商店的部分类目会要求。
 - **开发者账号**：各商店分别注册；Google Play 需要一次性付费的开发者账号。
 - **隐私政策网址**、应用图标、截图、应用简介。
-- **⚠️ 隐私政策要和功能保持一致**：现在的政策写着"不上传任何数据"，但 **AI 导入课表会把课表内容发给 DeepSeek**，审核时可能被判为"实际行为与隐私政策不符"。上架前请修改政策文字，写明这一项（发送了什么、发给谁、用户可以选择不用）。
-- **⚠️ 内置 AI Key 打进了安装包**：`local.properties` 里的 `deepseek.apiKey` 会被编译进 APK，任何人解开安装包都能拿到。R8 只做混淆，不会加密字符串。正式上架前，建议改成通过自己的服务端转发请求，或者给这个 Key 设好额度上限，并定期更换。
+- **隐私政策要和功能保持一致**：`server/pocketbase/pb_public/privacy.html` 已写明邮箱验证码与密码、AI 导入会把内容发给 DeepSeek；以后如果接入云同步、统计等功能，要同步更新该页面和应用内隐私说明。
+- **内置 AI 已改为服务端代理**：App 通过自己的 PocketBase `pb_hooks/ai_proxy.pb.js` 调 DeepSeek，Key 只放在服务器的 `pocketbase.env` 中。打包前确认 `local.properties` 和代码里没有残留 DeepSeek Key；完整流程见 [deployment.md](deployment.md)。
 
 ## 7. 崩溃与 ANR 记录
 

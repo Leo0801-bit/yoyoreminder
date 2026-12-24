@@ -79,6 +79,8 @@ import com.yoyo.reminder.core.ui.component.YoyoSheet
 import com.yoyo.reminder.core.ui.component.YoyoSkeleton
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
+import com.yoyo.reminder.core.ui.text.LocalWeekStart
 import com.yoyo.reminder.core.ui.text.dateText
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import kotlinx.coroutines.delay
@@ -123,7 +125,9 @@ fun CalendarScreen(vm: CalendarViewModel = hiltViewModel()) {
         Row(Modifier.fillMaxWidth().padding(top = YoyoTheme.spacing.s), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(com.yoyo.reminder.core.ui.R.string.fmt_year_month, s.month.year, s.month.monthValue), style = YoyoTheme.type.title, color = YoyoTheme.colors.textPrimary)
-                Text(stringResource(R.string.cal_lunar_month, s.lunarMonth), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
+                if (LocalChinaFeatures.current && s.lunarMonth.isNotBlank()) {
+                    Text(stringResource(R.string.cal_lunar_month, s.lunarMonth), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
+                }
             }
             IconButton(onClick = { vm.shift(-1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.cal_prev)) }
             YoyoButton(stringResource(R.string.cal_today), vm::goToday, variant = ButtonVariant.TEXT)
@@ -131,11 +135,14 @@ fun CalendarScreen(vm: CalendarViewModel = hiltViewModel()) {
         }
         YoyoCard(Modifier.padding(top = YoyoTheme.spacing.s)) {
             Column(Modifier.padding(YoyoTheme.spacing.s)) {
+                val startDow = LocalWeekStart.current
                 Row(Modifier.fillMaxWidth()) {
                     (0 until 7).forEach { i ->
+                        val dow = java.time.DayOfWeek.of(((startDow.value - 1 + i) % 7) + 1)
+                        val isWeekend = dow == java.time.DayOfWeek.SATURDAY || dow == java.time.DayOfWeek.SUNDAY
                         Text(
-                            text.weekdayShort(java.time.DayOfWeek.of(i + 1)), Modifier.weight(1f), textAlign = TextAlign.Center, style = YoyoTheme.type.label,
-                            color = if (i >= 5) YoyoTheme.colors.holiday else YoyoTheme.colors.textSecondary,
+                            text.weekdayShort(dow), Modifier.weight(1f), textAlign = TextAlign.Center, style = YoyoTheme.type.label,
+                            color = if (isWeekend) YoyoTheme.colors.holiday else YoyoTheme.colors.textSecondary,
                         )
                     }
                 }
@@ -163,11 +170,13 @@ fun CalendarScreen(vm: CalendarViewModel = hiltViewModel()) {
                         },
                     )
                 }
-                Row(Modifier.padding(top = YoyoTheme.spacing.s), horizontalArrangement = Arrangement.spacedBy(YoyoTheme.spacing.m), verticalAlignment = Alignment.CenterVertically) {
-                    YoyoBadge(stringResource(R.string.cal_badge_off), BadgeTone.HOLIDAY)
-                    Text(stringResource(R.string.cal_legend_off), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)
-                    YoyoBadge(stringResource(R.string.cal_badge_work), BadgeTone.WORKDAY)
-                    Text(stringResource(R.string.cal_legend_work), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)
+                if (LocalChinaFeatures.current) {
+                    Row(Modifier.padding(top = YoyoTheme.spacing.s), horizontalArrangement = Arrangement.spacedBy(YoyoTheme.spacing.m), verticalAlignment = Alignment.CenterVertically) {
+                        YoyoBadge(stringResource(R.string.cal_badge_off), BadgeTone.HOLIDAY)
+                        Text(stringResource(R.string.cal_legend_off), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)
+                        YoyoBadge(stringResource(R.string.cal_badge_work), BadgeTone.WORKDAY)
+                        Text(stringResource(R.string.cal_legend_work), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)
+                    }
                 }
                 if (drag != null) Text(stringResource(R.string.cal_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary, modifier = Modifier.padding(top = YoyoTheme.spacing.xs))
             }
@@ -283,7 +292,7 @@ private fun Cell(c: DayCell, isToday: Boolean, hovered: Boolean, modifier: Modif
                 if (c.markers.size > shown) Text(stringResource(R.string.cal_more, c.markers.size - shown), style = YoyoTheme.type.label, color = colors.textSecondary, maxLines = 1, softWrap = false)
             }
         }
-        if (c.inMonth && (c.kind == DayKind.LEGAL_HOLIDAY || c.kind == DayKind.SHIFTED_WORKDAY)) {
+        if (LocalChinaFeatures.current && c.inMonth && (c.kind == DayKind.LEGAL_HOLIDAY || c.kind == DayKind.SHIFTED_WORKDAY)) {
             YoyoBadge(
                 stringResource(if (c.kind == DayKind.LEGAL_HOLIDAY) R.string.cal_badge_off else R.string.cal_badge_work),
                 if (c.kind == DayKind.LEGAL_HOLIDAY) BadgeTone.HOLIDAY else BadgeTone.WORKDAY, Modifier.align(Alignment.TopEnd),
@@ -333,10 +342,16 @@ private fun UpcomingHolidays(items: List<UpcomingHoliday>, onOpen: (LocalDate) -
 @Composable
 private fun DaySheet(day: LocalDate, entries: List<AgendaEntry>, onDismiss: () -> Unit, onAdd: () -> Unit, onOpen: (AgendaEntry) -> Unit, onReschedule: (EventOccurrence) -> Unit) {
     val text = dateText()
-    val lunar = com.yoyo.reminder.core.data.lunar.IcuLunarCalendar.fromSolar(day).let { com.yoyo.reminder.core.data.lunar.LunarText.full(it.month, it.day, it.leap) }
+    val chinaFeatures = LocalChinaFeatures.current
+    val dayTitle = if (chinaFeatures) {
+        val lunar = com.yoyo.reminder.core.data.lunar.IcuLunarCalendar.fromSolar(day).let { com.yoyo.reminder.core.data.lunar.LunarText.full(it.month, it.day, it.leap) }
+        stringResource(R.string.cal_day_title, text.mdw(day), lunar)
+    } else {
+        text.mdw(day)
+    }
     YoyoSheet(onDismiss) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.cal_day_title, text.mdw(day), lunar), style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+            Text(dayTitle, style = YoyoTheme.type.subtitle, color = YoyoTheme.colors.textPrimary, modifier = Modifier.weight(1f))
             YoyoButton(stringResource(R.string.cal_add), onAdd, variant = ButtonVariant.TEXT, icon = Icons.Filled.Add)
         }
         if (entries.isEmpty()) YoyoEmptyState(stringResource(R.string.cal_day_empty))

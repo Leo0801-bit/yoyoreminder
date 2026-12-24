@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_back">返回</string>
+    <string name="ui_loading">正在加载</string>
+    <string name="ui_retry">重試</string>
+    <string name="ui_cancel">取消</string>
+    <string name="ui_confirm">確定</string>
+    <string name="ui_close">關閉</string>
+    <string name="ui_save">儲存</string>
+    <string name="ui_delete">刪除</string>
+    <string name="ui_undo">復原</string>
+    <string name="ui_more_n">還有 %1$d 項</string>
+    <string name="ui_mark_done">标记為完成</string>
+    <string name="ui_mark_undone">标记為未完成</string>
+    <string name="fmt_time">%1$02d:%2$02d</string>
+    <string name="fmt_month_day">%1$d月%2$d日</string>
+    <string name="fmt_year_month_day">%1$d年%2$d月%3$d日</string>
+    <string name="fmt_month_day_weekday">%1$d月%2$d日 %3$s</string>
+    <string name="fmt_year_month">%1$d年%2$d月</string>
+    <string name="day_today">今天</string>
+    <string name="day_tomorrow">明天</string>
+    <string name="day_after_tomorrow">後天</string>
+    <string name="day_yesterday">昨天</string>
+    <string name="offset_on_time">準時</string>
+    <string name="offset_days">提前%1$d天</string>
+    <string name="offset_hours">提前%1$d小時</string>
+    <string name="offset_minutes">提前%1$d分鐘</string>
+    <string-array name="weekday_names">
+        <item>週一</item>
+        <item>週二</item>
+        <item>週三</item>
+        <item>週四</item>
+        <item>週五</item>
+        <item>週六</item>
+        <item>週日</item>
+    </string-array>
+    <string-array name="weekday_short">
+        <item>一</item>
+        <item>二</item>
+        <item>三</item>
+        <item>四</item>
+        <item>五</item>
+        <item>六</item>
+        <item>日</item>
+    </string-array>
+    <string name="ui_theme_to_light">切换到淺色</string>
+    <string name="ui_theme_to_dark">切换到深色</string>
+    <string name="scheme_classic">經典</string>
+    <string name="scheme_mist">晨霧</string>
+    <string name="scheme_forest">森林</string>
+    <string name="scheme_bay">海灣</string>
+    <string name="scheme_sunset">落日</string>
+    <string name="scheme_morandi">莫蘭迪</string>
+    <string name="scheme_candy">糖果</string>
+    <string name="scheme_aurora">極光</string>
+    <string name="scheme_color_a11y">%1$s 第 %2$d 色</string>
+</resources>

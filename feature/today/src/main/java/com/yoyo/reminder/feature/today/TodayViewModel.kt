@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yoyo.reminder.core.data.actions.EventActions
 import com.yoyo.reminder.core.data.actions.HolidayActions
+import com.yoyo.reminder.core.data.actions.ImportActions
 import com.yoyo.reminder.core.data.actions.Undo
 import com.yoyo.reminder.core.data.agenda.Agenda
 import com.yoyo.reminder.core.data.agenda.AgendaEntry
 import com.yoyo.reminder.core.data.agenda.EventOccurrence
+import com.yoyo.reminder.core.data.ai.ImportConfigStore
 import com.yoyo.reminder.core.data.alarm.LoggedDelivery
 import com.yoyo.reminder.core.data.lunar.IcuLunarCalendar
 import com.yoyo.reminder.core.data.lunar.LunarText
@@ -61,6 +63,8 @@ class TodayViewModel @Inject constructor(
     private val engine: ReminderEngine,
     private val events: EventActions,
     private val holidays: HolidayActions,
+    private val imports: ImportActions,
+    private val importConfig: ImportConfigStore,
 ) : ViewModel() {
     private val refresh = MutableStateFlow(0)
 
@@ -97,10 +101,16 @@ class TodayViewModel @Inject constructor(
     fun dismissMissedBanner() = viewModelScope.launch { prefs.markMissedSeen(MissedWindow.keys(engine, repo)) }
     fun retrySave() = repo.retrySave()
 
-    /** Pull to refresh (22.4): re-plan alarms and recompute; local only, there is nothing to sync yet. */
+    /** Pull to refresh (22.4): re-plan alarms and sync any configured `.ics` subscriptions (unless offline basic mode). */
     fun refresh() {
         engine.requestRebuild("pull to refresh")
         refresh.value++
+        if (!prefs.current.localBasicMode) {
+            viewModelScope.launch {
+                val added = imports.syncAllSubscriptions(importConfig)
+                if (added > 0) engine.requestRebuild("ics subscription pull refresh")
+            }
+        }
     }
 
     companion object {

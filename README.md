@@ -20,6 +20,8 @@ GRADLE_LIB=<gradle-8.14.3>/lib tools/build.sh              # 原有离线门禁�
 
 在 Android Studio 里测试、打包、上架的完整步骤见 [docs/android-studio-release.md](docs/android-studio-release.md)。
 
+服务端部署（PocketBase、Nginx、域名与 HTTPS）和整体上线顺序见 [docs/deployment.md](docs/deployment.md)。
+
 **测流畅度请用 `profile` 包**，不要用 debug 包：debug 包开着调试、不加载 Compose 的基线配置，切换页面时会多出数倍的卡顿，测出来的数据不能代表用户实际体验。装好后执行 `adb shell cmd package compile -f -m speed-profile com.yoyo.reminder`，按用户从应用商店安装后的方式编译。
 
 需要 JDK 17、Android SDK（platform 35、build-tools 35.0.0）；`local.properties` 中设置 `sdk.dir`。

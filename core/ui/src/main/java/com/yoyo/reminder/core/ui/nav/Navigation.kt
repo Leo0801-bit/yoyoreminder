@@ -62,6 +62,9 @@ object Routes {
     const val IMPORT_AI = "import/ai"
     const val AI_SETTINGS = "import/ai-settings"
 
+    /** Remote .ics / WebCal calendar subscription (Canvas, Google Calendar, Moodle, etc.). */
+    const val IMPORT_ICS_SUB = "import/ics-sub"
+
     /** 按学校匹配上课时间: look up the school's section times on the web and apply them to the semester. */
     const val SCHOOL_TIMES = "semesters/school-times"
 

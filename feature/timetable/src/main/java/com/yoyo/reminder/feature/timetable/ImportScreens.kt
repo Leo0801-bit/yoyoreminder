@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Checkbox
@@ -78,6 +79,7 @@ import com.yoyo.reminder.core.ui.component.YoyoSwitchRow
 import com.yoyo.reminder.core.ui.component.YoyoTopBar
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
 import com.yoyo.reminder.core.ui.text.dateText
 import com.yoyo.reminder.core.ui.theme.ColorToken
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
@@ -186,6 +188,7 @@ private val SUPPORTED = listOf(".csv", ".ics", ".txt")
 fun ImportEntryScreen(vm: ImportViewModel = hiltViewModel()) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
+    val chinaFeatures = LocalChinaFeatures.current
     val scope = rememberCoroutineScope()
     var unsupported by remember { mutableStateOf<String?>(null) }
     var copied by remember { mutableStateOf(false) }
@@ -211,16 +214,28 @@ fun ImportEntryScreen(vm: ImportViewModel = hiltViewModel()) {
     Column(Modifier.fillMaxSize()) {
         YoyoTopBar(stringResource(R.string.imp_title), onBack = nav::back)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.l)) {
-            SmartImportCard(nav::open)
+            SmartImportCard(chinaFeatures, nav::open)
             YoyoCard {
-                YoyoNavRow(stringResource(R.string.imp_csv), subtitle = stringResource(R.string.imp_csv_desc), icon = Icons.Outlined.School) {
-                    unsupported = null
-                    picker.launch(AI_FILE_TYPES)
-                }
-                YoyoDivider()
-                YoyoNavRow(stringResource(R.string.imp_ics), subtitle = stringResource(R.string.imp_ics_desc), icon = Icons.Outlined.Event) {
-                    unsupported = null
-                    picker.launch(arrayOf("text/calendar", "text/*", "application/octet-stream"))
+                if (!chinaFeatures) {
+                    YoyoNavRow(stringResource(R.string.imp_ics), subtitle = stringResource(R.string.imp_ics_desc), icon = Icons.Outlined.Event) {
+                        unsupported = null
+                        picker.launch(arrayOf("text/calendar", "text/*", "application/octet-stream"))
+                    }
+                    YoyoDivider()
+                    YoyoNavRow(stringResource(R.string.imp_csv), subtitle = stringResource(R.string.imp_csv_desc), icon = Icons.Outlined.School) {
+                        unsupported = null
+                        picker.launch(AI_FILE_TYPES)
+                    }
+                } else {
+                    YoyoNavRow(stringResource(R.string.imp_csv), subtitle = stringResource(R.string.imp_csv_desc), icon = Icons.Outlined.School) {
+                        unsupported = null
+                        picker.launch(AI_FILE_TYPES)
+                    }
+                    YoyoDivider()
+                    YoyoNavRow(stringResource(R.string.imp_ics), subtitle = stringResource(R.string.imp_ics_desc), icon = Icons.Outlined.Event) {
+                        unsupported = null
+                        picker.launch(arrayOf("text/calendar", "text/*", "application/octet-stream"))
+                    }
                 }
                 YoyoDivider()
                 YoyoNavRow(stringResource(R.string.imp_manual)) { nav.open(Routes.courseEdit()) }
@@ -366,7 +381,7 @@ fun ImportResultScreen(vm: ImportViewModel = hiltViewModel()) {
                     YoyoListRow(stringResource(if (r.reasons.contains(ImportActions.NO_SEMESTER)) R.string.res_no_semester else R.string.res_rollback))
                 }
             }
-            if (r.committed && r.added > 0 && r.courses) {
+            if (r.committed && r.added > 0 && r.courses && LocalChinaFeatures.current) {
                 YoyoCard(emphasis = CardEmphasis.HIGHLIGHT) {
                     YoyoNavRow(stringResource(R.string.sem_match_school), subtitle = stringResource(R.string.sem_match_school_desc), icon = Icons.Outlined.Schedule) { nav.open(Routes.SCHOOL_TIMES) }
                 }
@@ -412,36 +427,75 @@ fun NavGraphBuilder.timetableGraph() {
         ImportWebScreen(args?.getString("mode").orEmpty(), args?.getString("system").orEmpty(), args?.getString("url").orEmpty())
     }
     yoyoComposable(Routes.IMPORT_AI) { AiImportScreen() }
+    yoyoComposable(Routes.IMPORT_ICS_SUB) { IcsSubscriptionScreen() }
     yoyoComposable(Routes.AI_SETTINGS) { AiSettingsScreen() }
     yoyoComposable(Routes.SCHOOL_TIMES) { SchoolTimesScreen() }
 }
 
-/** 教务导课 / AI 网页识别 / AI 截图与文本识别, above the file imports. */
+/**
+ * Region-aware smart import card:
+ * - International mode (`!chinaFeatures`): puts `.ics` Subscription URL (Canvas / Google Calendar) and AI Screenshot/PDF/Text Scanner first, hiding Chinese 教务 systems.
+ * - China mode (`chinaFeatures`): shows 教务导课, AI Web, AI Screenshot/Text, and `.ics` Subscription URL.
+ */
 @Composable
-private fun SmartImportCard(open: (String) -> Unit) {
+private fun SmartImportCard(chinaFeatures: Boolean, open: (String) -> Unit) {
     YoyoCard(Modifier.padding(bottom = YoyoTheme.spacing.m)) {
-        YoyoNavRow(
-            stringResource(R.string.edu_entry),
-            subtitle = stringResource(R.string.edu_entry_desc),
-            icon = Icons.Outlined.AccountBalance,
-        ) {
-            open(Routes.IMPORT_EDU)
-        }
-        YoyoDivider()
-        YoyoNavRow(
-            stringResource(R.string.aiw_entry),
-            subtitle = stringResource(R.string.aiw_entry_desc),
-            icon = Icons.Outlined.Language,
-        ) {
-            open(Routes.importWeb(MODE_AI, EduSystem.AUTO.id, ""))
-        }
-        YoyoDivider()
-        YoyoNavRow(
-            stringResource(R.string.ait_entry),
-            subtitle = stringResource(R.string.ait_entry_desc),
-            icon = Icons.Outlined.AutoAwesome,
-        ) {
-            open(Routes.IMPORT_AI)
+        if (!chinaFeatures) {
+            YoyoNavRow(
+                stringResource(R.string.sub_entry),
+                subtitle = stringResource(R.string.sub_entry_desc),
+                icon = Icons.Outlined.Link,
+            ) {
+                open(Routes.IMPORT_ICS_SUB)
+            }
+            YoyoDivider()
+            YoyoNavRow(
+                stringResource(R.string.ait_entry),
+                subtitle = stringResource(R.string.ait_entry_desc),
+                icon = Icons.Outlined.AutoAwesome,
+            ) {
+                open(Routes.IMPORT_AI)
+            }
+            YoyoDivider()
+            YoyoNavRow(
+                stringResource(R.string.aiw_entry),
+                subtitle = stringResource(R.string.aiw_entry_desc),
+                icon = Icons.Outlined.Language,
+            ) {
+                open(Routes.importWeb(MODE_AI, EduSystem.AUTO.id, ""))
+            }
+        } else {
+            YoyoNavRow(
+                stringResource(R.string.edu_entry),
+                subtitle = stringResource(R.string.edu_entry_desc),
+                icon = Icons.Outlined.AccountBalance,
+            ) {
+                open(Routes.IMPORT_EDU)
+            }
+            YoyoDivider()
+            YoyoNavRow(
+                stringResource(R.string.aiw_entry),
+                subtitle = stringResource(R.string.aiw_entry_desc),
+                icon = Icons.Outlined.Language,
+            ) {
+                open(Routes.importWeb(MODE_AI, EduSystem.AUTO.id, ""))
+            }
+            YoyoDivider()
+            YoyoNavRow(
+                stringResource(R.string.ait_entry),
+                subtitle = stringResource(R.string.ait_entry_desc),
+                icon = Icons.Outlined.AutoAwesome,
+            ) {
+                open(Routes.IMPORT_AI)
+            }
+            YoyoDivider()
+            YoyoNavRow(
+                stringResource(R.string.sub_entry),
+                subtitle = stringResource(R.string.sub_entry_desc),
+                icon = Icons.Outlined.Link,
+            ) {
+                open(Routes.IMPORT_ICS_SUB)
+            }
         }
     }
 }

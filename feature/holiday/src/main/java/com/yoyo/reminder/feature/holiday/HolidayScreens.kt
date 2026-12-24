@@ -70,6 +70,7 @@ import com.yoyo.reminder.core.ui.component.YoyoTopBar
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
 import com.yoyo.reminder.core.ui.text.dateText
+import com.yoyo.reminder.core.ui.text.isSystem24Hour
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -291,7 +292,7 @@ fun HolidaySettingsScreen(vm: HolidayViewModel = hiltViewModel()) {
             Spacer(Modifier.height(YoyoTheme.spacing.xxl))
         }
         if (pickTime) {
-            val state = rememberTimePickerState(setting.fireTimeLocal.hour, setting.fireTimeLocal.minute, is24Hour = true)
+            val state = rememberTimePickerState(setting.fireTimeLocal.hour, setting.fireTimeLocal.minute, is24Hour = isSystem24Hour())
             YoyoSheet(onDismiss = { pickTime = false }) {
                 TimePicker(state)
                 YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), { vm.update(setting.copy(fireTimeLocal = LocalTime.of(state.hour, state.minute))); pickTime = false }, Modifier.fillMaxWidth())

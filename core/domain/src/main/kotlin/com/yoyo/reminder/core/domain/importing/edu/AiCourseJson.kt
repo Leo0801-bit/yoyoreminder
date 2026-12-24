@@ -7,29 +7,33 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.time.LocalTime
 
-/** Prompts for AI timetable recognition (web page text, pasted text or a screenshot). */
+/** Prompts for AI timetable recognition (web page text, pasted text or a screenshot — Chinese periods or US/EU clock times). */
 object AiPrompts {
     /** Upper bound of page text sent to the model; a semester timetable page is far below it once compacted. */
     const val MAX_PAGE_CHARS = 60_000
 
     val COURSE_SYSTEM =
         """
-        你是课程表数据抽取器。请从用户提供的内容（教务系统网页文字、纯文本或课表截图）中提取课程，严格只输出一个 JSON 对象，第一个字符必须是 {，不要代码块围栏，不要任何说明。
+        你是多语言课程表数据抽取器（支持中国高校「第几节」课表及欧美高校「MWF / TuTh + 具体起止时间 AM/PM」课表）。请从用户提供的内容（网页文字、纯文本或课表截图）中提取课程，严格只输出一个 JSON 对象，第一个字符必须是 {，不要代码块围栏，不要任何说明。
 
-        输出结构：
+        输出结构（两种时间表示二选一）：
+        A. 原文有节次编号（第1-2节）：
         {"courses":[{"name":"课程名","teacher":"教师","location":"上课地点","weekday":1,"startSection":1,"endSection":2,"weeks":[1,2,3]}]}
+        B. 原文无节次、只有具体起止时间（如 MWF 10:00 AM - 10:50 AM 或 TuTh 2:30 PM - 3:45 PM）：
+        {"courses":[{"name":"CS 101","teacher":"Prof. Smith","location":"Hall 201","weekdays":[1,3,5],"startTime":"10:00","endTime":"10:50","weeks":[]}]}
 
         规则：
-        1) weekday 是 1-7 的数字，1=周一，7=周日。表格最左的星期列是周一，向右依次递增。
-        2) startSection / endSection 是课表上标注的「第几节」，从 1 开始全天连续编号，直接使用原文的节次编号，不要按上午/下午自己推算。一个格子跨第 5、6 两行就是 5 到 6。
-        3) weeks 是上课周次的数字数组，如「1-16周」→ [1..16]，「1-15周(单)」→ [1,3,5,...,15]，「2,4,6周」→ [2,4,6]。原文没写周次时输出 []，不要臆造整学期。
-        4) 同一课程的不同时间段拆成多条记录。
-        5) teacher 只放教师名，location 只放地点：「张三[广学楼510]」「张三(广学楼510)」都拆成 teacher=张三、location=广学楼510。没有则为空字符串。
-        6) 忽略学分、课程号、班级、考试、选课状态等与上课时间无关的内容。
+        1) weekday 是 1-7 的数字（1=周一/Mon，2=周二/Tue，3=周三/Wed，4=周四/Thu，5=周五/Fri，6=周六/Sat，7=周日/Sun）。若同一时段在每周多天上课（如 MWF=1,3,5；TuTh/TR=2,4），可用 weekdays 数组表示，或拆成多条记录。
+        2) 若课表标注了「第几节」，填 startSection / endSection（从 1 开始连续编号）；若课表只写了具体时间（如 10:00 AM - 10:50 AM、14:30-15:45），统一换算为 24 小时制 HH:mm 填入 startTime 和 endTime（如 2:30 PM → "14:30"），不要臆造节次。
+        3) weeks 是上课周次的数字数组，如「1-16周」→ [1..16]，「1-15周(单)」→ [1,3,5,...,15]。欧美课表或原文没写周次时输出 []，不要臆造。
+        4) 同一课程的不同上课时间拆成多条记录。
+        5) teacher 只放教师名，location 只放教室/地点；没有则为空字符串。
+        6) 忽略学分、课程号、考试日期、选课状态等无关信息。
         7) 找不到任何课程时输出 {"courses":[]}。
-        8) 必须完整：逐页、逐列（周一到周日）、逐行（每一节）检查，表格里每个有课的格子都要输出，一个格子里写了几门课（或同一门课的几段周次）就输出几条，不要遗漏、不要合并、不要只输出示例。表格下方「其他课程 / 实践课程 / 未安排时间」等列表中有星期和节次的也要输出。
-        9) 课程名照抄原文，不要改写或简化（如「线性代数A」不要写成「线性代数」），同一门课每条记录的名称必须完全一致。
+        8) 必须完整：逐列、逐行检查所有课程格子，不要遗漏、不要只输出示例。
+        9) 课程名照抄原文，同一门课每条记录的名称必须完全一致。
         10) 输出紧凑 JSON（不要缩进和换行），以免超长被截断。
         """.trimIndent()
 
@@ -39,8 +43,10 @@ object AiPrompts {
     ): String = "来源：$source\n\n以下是需要识别的内容：\n\n$content"
 }
 
-/** Reads the model's answer. Tolerates code fences, prose around the JSON, string numbers and "周一" weekdays. */
+/** Reads the model's answer. Tolerates code fences, prose around the JSON, string numbers, "MWF"/"TuTh" and AM/PM clock times. */
 object AiCourseJson {
+    private val TIME_REGEX = Regex("^(\\d{1,2}):(\\d{2})\\s*(am|pm|a\\.m\\.|p\\.m\\.)?$", RegexOption.IGNORE_CASE)
+
     fun parse(answer: String): EduParseResult {
         val list =
             when (val root = extract(answer)) {
@@ -49,20 +55,125 @@ object AiCourseJson {
                 else -> return EduParseResult(emptyList(), listOf(NOT_JSON))
             }
         val errors = ArrayList<String>()
-        val courses =
-            list.filterIsInstance<JsonObject>().mapNotNull { o ->
-                course(o).also { if (it == null) errors += "跳过一条信息不完整的课程：${o["name"].str()}" }
+        val courses = ArrayList<EduCourse>()
+        for (o in list.filterIsInstance<JsonObject>()) {
+            val parsed = courseEntries(o)
+            if (parsed.isEmpty()) {
+                errors += "跳过一条信息不完整的课程：${(o["name"] ?: o["courseName"]).str()}"
+            } else {
+                courses += parsed
             }
+        }
         return EduParseResult(courses, errors)
     }
 
-    private fun course(o: JsonObject): EduCourse? {
-        val name = (o["name"] ?: o["courseName"]).str()
-        val weekday = o["weekday"].int() ?: CourseCsvImporter.parseWeekday(o["weekday"].str())?.value
-        val start = o["startSection"].int()
-        if (name.isEmpty() || weekday == null || start == null) return null
-        val end = o["endSection"].int() ?: start
-        return EduCourse(name, o["teacher"].str(), (o["location"] ?: o["room"]).str(), weekday, start, end, weeks(o["weeks"]))
+    private fun courseEntries(o: JsonObject): List<EduCourse> {
+        val name = (o["name"] ?: o["courseName"]).str().trim()
+        if (name.isEmpty()) return emptyList()
+        val days = extractWeekdays(o)
+        if (days.isEmpty()) return emptyList()
+
+        val startSec = o["startSection"].int()
+        val endSec = o["endSection"].int() ?: startSec
+        val startTime = parseClockTime((o["startTime"] ?: o["start_time"]).str())
+        val endTime = parseClockTime((o["endTime"] ?: o["end_time"]).str())
+
+        val hasSections = startSec != null && startSec > 0
+        val hasTimes = startTime != null && endTime != null && endTime.isAfter(startTime)
+        if (!hasSections && !hasTimes) return emptyList()
+
+        val teacher = o["teacher"].str()
+        val location = (o["location"] ?: o["room"]).str()
+        val weekList = weeks(o["weeks"])
+        return days.map { day ->
+            EduCourse(
+                name = name,
+                teacher = teacher,
+                location = location,
+                weekday = day,
+                startSection = if (hasSections) startSec!! else 0,
+                endSection = if (hasSections) (endSec ?: startSec!!) else 0,
+                weeks = weekList,
+                startTime = startTime,
+                endTime = endTime,
+            )
+        }
+    }
+
+    private fun extractWeekdays(o: JsonObject): List<Int> {
+        val multi = o["weekdays"] ?: o["days"]
+        if (multi is JsonArray) {
+            val out = multi.flatMap { el -> el.int()?.takeIf { it in 1..7 }?.let(::listOf) ?: parseWeekdays(el.str()) }.distinct()
+            if (out.isNotEmpty()) return out
+        } else if (multi is JsonPrimitive) {
+            val out = parseWeekdays(multi.str())
+            if (out.isNotEmpty()) return out
+        }
+        val single = o["weekday"]
+        single.int()?.takeIf { it in 1..7 }?.let { return listOf(it) }
+        return parseWeekdays(single.str())
+    }
+
+    /** Parses "MWF" -> [1,3,5], "TuTh" / "TR" -> [2,4], "Mon/Wed/Fri", "周四", "Monday", or "1". */
+    fun parseWeekdays(raw: String): List<Int> {
+        val s = raw.trim()
+        if (s.isEmpty()) return emptyList()
+        s.toIntOrNull()?.takeIf { it in 1..7 }?.let { return listOf(it) }
+        CourseCsvImporter.parseWeekday(s)?.let { return listOf(it.value) }
+
+        val parts = s.split(Regex("[,/;&\\s]+")).filter { it.isNotBlank() }
+        if (parts.size > 1) {
+            val mapped = parts.flatMap(::parseWeekdays).distinct()
+            if (mapped.isNotEmpty()) return mapped
+        }
+
+        val compact = s.replace(".", "").replace("-", "")
+        if (compact.all { it.isLetter() }) {
+            val tokens = ArrayList<Int>()
+            var i = 0
+            while (i < compact.length) {
+                val rem = compact.substring(i)
+                when {
+                    rem.startsWith("Mon", true) -> { tokens += 1; i += 3 }
+                    rem.startsWith("Tue", true) -> { tokens += 2; i += if (rem.startsWith("Tues", true)) 4 else 3 }
+                    rem.startsWith("Wed", true) -> { tokens += 3; i += 3 }
+                    rem.startsWith("Thu", true) -> { tokens += 4; i += if (rem.startsWith("Thur", true)) { if (rem.startsWith("Thurs", true)) 5 else 4 } else 3 }
+                    rem.startsWith("Fri", true) -> { tokens += 5; i += 3 }
+                    rem.startsWith("Sat", true) -> { tokens += 6; i += 3 }
+                    rem.startsWith("Sun", true) -> { tokens += 7; i += 3 }
+                    rem.startsWith("Tu", true) -> { tokens += 2; i += 2 }
+                    rem.startsWith("Th", true) -> { tokens += 4; i += 2 }
+                    rem.startsWith("Sa", true) -> { tokens += 6; i += 2 }
+                    rem.startsWith("Su", true) -> { tokens += 7; i += 2 }
+                    rem[0].equals('M', true) -> { tokens += 1; i += 1 }
+                    rem[0].equals('T', true) -> { tokens += 2; i += 1 }
+                    rem[0].equals('W', true) -> { tokens += 3; i += 1 }
+                    rem[0].equals('R', true) -> { tokens += 4; i += 1 }
+                    rem[0].equals('F', true) -> { tokens += 5; i += 1 }
+                    else -> return emptyList()
+                }
+            }
+            return tokens.distinct()
+        }
+        return emptyList()
+    }
+
+    /** Parses "10:00", "14:30", "10:00 AM", "2:30 PM", "12:15 pm". */
+    fun parseClockTime(raw: String): LocalTime? {
+        val m = TIME_REGEX.matchEntire(raw.trim()) ?: return null
+        var hour = m.groupValues[1].toIntOrNull() ?: return null
+        val minute = m.groupValues[2].toIntOrNull() ?: return null
+        if (minute !in 0..59) return null
+        val ampm = m.groupValues[3].lowercase().replace(".", "")
+        if (ampm == "pm") {
+            if (hour !in 1..12) return null
+            if (hour < 12) hour += 12
+        } else if (ampm == "am") {
+            if (hour !in 1..12) return null
+            if (hour == 12) hour = 0
+        }
+        if (hour !in 0..23) return null
+        return LocalTime.of(hour, minute)
     }
 
     private fun weeks(e: JsonElement?): List<Int> =

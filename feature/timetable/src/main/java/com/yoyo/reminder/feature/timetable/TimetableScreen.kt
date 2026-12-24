@@ -88,6 +88,7 @@ import com.yoyo.reminder.core.ui.component.YoyoSkeleton
 import com.yoyo.reminder.core.ui.component.YoyoSwitchRow
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
 import com.yoyo.reminder.core.ui.text.dateText
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import java.time.DayOfWeek
@@ -197,11 +198,14 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
                     YoyoEmptyState(stringResource(R.string.tt_no_sections)) { YoyoButton(stringResource(R.string.tt_config_sections), { nav.open(Routes.SEMESTERS) }) }
                 }
                 else -> {
-                    s.schedule?.datesNeedingSelection?.forEach { date ->
-                        YoyoCard(Modifier.padding(top = YoyoTheme.spacing.s), emphasis = CardEmphasis.WARNING) {
-                            Column(Modifier.padding(YoyoTheme.spacing.m)) {
-                                Text(stringResource(R.string.tt_follow_pick, text.mdw(date)), style = YoyoTheme.type.body, color = YoyoTheme.colors.onWarningContainer)
-                                YoyoChipFlow { DayOfWeek.entries.take(WORK_DAYS).forEach { w -> YoyoChip(text.weekday(w), false, { vm.follow(date, w) }) } }
+                    val chinaFeatures = LocalChinaFeatures.current
+                    if (chinaFeatures) {
+                        s.schedule?.datesNeedingSelection?.forEach { date ->
+                            YoyoCard(Modifier.padding(top = YoyoTheme.spacing.s), emphasis = CardEmphasis.WARNING) {
+                                Column(Modifier.padding(YoyoTheme.spacing.m)) {
+                                    Text(stringResource(R.string.tt_follow_pick, text.mdw(date)), style = YoyoTheme.type.body, color = YoyoTheme.colors.onWarningContainer)
+                                    YoyoChipFlow { DayOfWeek.entries.take(WORK_DAYS).forEach { w -> YoyoChip(text.weekday(w), false, { vm.follow(date, w) }) } }
+                                }
                             }
                         }
                     }
@@ -230,14 +234,18 @@ fun TimetableScreen(vm: TimetableViewModel = hiltViewModel()) {
                     }
                     if (drag != null) Text(stringResource(R.string.tt_drag_hint), style = YoyoTheme.type.caption, color = YoyoTheme.colors.primary)
                     // W9-01b: one row, one capsule glass.
-                    YoyoGlassRow(Modifier.padding(top = YoyoTheme.spacing.m)) {
-                        YoyoSwitchRow(stringResource(R.string.tt_follow), d.followShiftedWorkdays, vm::setFollow, subtitle = stringResource(R.string.tt_follow_desc))
-                        if (s.conflicts.isNotEmpty()) {
-                            val names = d.courses.associate { it.id to it.name }
-                            YoyoListRow(
-                                stringResource(R.string.tt_conflicts, s.conflicts.size),
-                                subtitle = s.conflicts.take(MAX_CONFLICT_LINES).joinToString("；") { (a, b) -> "${names[a.courseId]} / ${names[b.courseId]}" },
-                            )
+                    if (chinaFeatures || s.conflicts.isNotEmpty()) {
+                        YoyoGlassRow(Modifier.padding(top = YoyoTheme.spacing.m)) {
+                            if (chinaFeatures) {
+                                YoyoSwitchRow(stringResource(R.string.tt_follow), d.followShiftedWorkdays, vm::setFollow, subtitle = stringResource(R.string.tt_follow_desc))
+                            }
+                            if (s.conflicts.isNotEmpty()) {
+                                val names = d.courses.associate { it.id to it.name }
+                                YoyoListRow(
+                                    stringResource(R.string.tt_conflicts, s.conflicts.size),
+                                    subtitle = s.conflicts.take(MAX_CONFLICT_LINES).joinToString("；") { (a, b) -> "${names[a.courseId]} / ${names[b.courseId]}" },
+                                )
+                            }
                         }
                     }
                 }
@@ -288,10 +296,12 @@ private fun Grid(
                     ) {
                         Text(text.weekdayShort(day.dayOfWeek), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textPrimary)
                         Text(day.dayOfMonth.toString(), style = YoyoTheme.type.label, color = YoyoTheme.colors.textSecondary)
-                        when (kind) {
-                            DayKind.LEGAL_HOLIDAY -> YoyoBadge(stringResource(R.string.tt_badge_off), BadgeTone.HOLIDAY)
-                            DayKind.SHIFTED_WORKDAY -> YoyoBadge(stringResource(R.string.tt_badge_work), BadgeTone.WORKDAY)
-                            else -> Unit
+                        if (LocalChinaFeatures.current) {
+                            when (kind) {
+                                DayKind.LEGAL_HOLIDAY -> YoyoBadge(stringResource(R.string.tt_badge_off), BadgeTone.HOLIDAY)
+                                DayKind.SHIFTED_WORKDAY -> YoyoBadge(stringResource(R.string.tt_badge_work), BadgeTone.WORKDAY)
+                                else -> Unit
+                            }
                         }
                     }
                 }

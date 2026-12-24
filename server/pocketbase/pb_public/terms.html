@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用户协议 / Terms of Service - Yoyo Reminder (悠悠提醒)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; color: #222; max-width: 820px; margin: 32px auto; padding: 0 20px; }
+    .topbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .lang-btn { border: 1px solid #ccc; background: #fff; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; color: #333; }
+    .lang-btn.active { background: #2e7d6b; color: #fff; border-color: #2e7d6b; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    h2 { font-size: 18px; margin-top: 24px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    .meta { color: #666; font-size: 14px; margin-bottom: 20px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button id="btn-zh" class="lang-btn active" onclick="setLang('zh')">简体中文</button>
+    <button id="btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+  </div>
+
+  <div id="sec-zh">
+    <h1>用户服务协议</h1>
+    <div class="meta">应用名称：悠悠提醒（Yoyo Reminder）｜开发者：李高阳｜更新日期：2026年12月23日</div>
+    <p>欢迎使用 <strong>悠悠提醒</strong>。在开始使用前，请阅读并同意本协议及<a href="/privacy.html">《隐私政策》</a>。你勾选同意或实际使用本应用，即视为已接受本协议。</p>
+
+    <h2>一、服务内容</h2>
+    <p>本应用提供日常提醒、待办与清单管理、课程表管理、<code>.ics</code> 日历订阅及 AI 辅助排课等功能。提醒与课表数据默认仅保存在本机。</p>
+
+    <h2>二、使用规范</h2>
+    <ul>
+      <li>你应使用合法有效的邮箱注册与登录，妥善保管账号、密码与验证码，并对该账号下的操作负责。</li>
+      <li>你不得利用本应用从事违反法律法规、侵害他人合法权益或干扰服务正常运行的行为。</li>
+      <li>受手机系统省电策略、后台限制或关机等影响，提醒触发可能存在差异；特别关键的考试或航班建议同时使用系统闹钟确认。</li>
+    </ul>
+
+    <h2>三、第三方服务说明</h2>
+    <p>「AI 导入课表」与「AI 自然语言助理」会将你主动提交的内容发送至 DeepSeek（api.deepseek.com）或你在设置中配置的自定义接口；「日历订阅」由你的手机直接拉取你填写的 <code>.ics</code> 链接。详见《隐私政策》。</p>
+
+    <h2>四、知识产权与联系方式</h2>
+    <p>本应用相关的软件程序、界面设计与文字说明等知识产权归开发者所有。如有任何问题，请联系 <strong>support@yoyoreminder.cn</strong>。</p>
+  </div>
+
+  <div id="sec-en" class="hidden">
+    <h1>Terms of Service</h1>
+    <div class="meta">App: Yoyo Reminder｜Developer: Gaoyang Li｜Last Updated: December 23, 2026</div>
+    <p>Welcome to <strong>Yoyo Reminder</strong>. Please read these Terms of Service and our <a href="/privacy-en.html">Privacy Policy</a> before using the App.</p>
+
+    <h2>1. Overview of Service</h2>
+    <p>Yoyo Reminder provides local-first reminders, to-do lists, college class schedules, <code>.ics</code> / WebCal calendar subscriptions, and optional AI-assisted timetable scanning and scheduling drafts.</p>
+
+    <h2>2. Acceptable Use &amp; Reliability Notice</h2>
+    <ul>
+      <li>You agree to use a valid email address when signing in and not to misuse or disrupt our backend services.</li>
+      <li>AI-generated schedule imports and drafts are presented for your review before saving; please verify class times and exam dates against official syllabus sources.</li>
+      <li>Android battery optimization, force-stopping, or powered-off devices can prevent background alarms from ringing; check <em>Reminder Delivery Health</em> in Settings for critical alerts.</li>
+    </ul>
+
+    <h2>3. Intellectual Property &amp; Contact</h2>
+    <p>All software, visual designs, and documentation of Yoyo Reminder belong to the Developer. For support or inquiries, contact <strong>support@yoyoreminder.cn</strong>.</p>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      var isEn = lang === 'en';
+      document.getElementById('sec-zh').classList.toggle('hidden', isEn);
+      document.getElementById('sec-en').classList.toggle('hidden', !isEn);
+      document.getElementById('btn-zh').classList.toggle('active', !isEn);
+      document.getElementById('btn-en').classList.toggle('active', isEn);
+      document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+    }
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('lang');
+      if (q === 'en' || (!q && navigator.language && !navigator.language.toLowerCase().startsWith('zh'))) {
+        setLang('en');
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -11,3 +11,6 @@ replay_pid*.log
 keystore.properties
 *.jks
 *.keystore
+
+# Software copyright application papers: personal data, never commit.
+/copyright_docs/

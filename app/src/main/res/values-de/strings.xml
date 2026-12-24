@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yoyo Reminder</string>
+    <string name="tab_today">Heute</string>
+    <string name="tab_calendar">Kalender</string>
+    <string name="tab_timetable">Stundenplan</string>
+    <string name="tab_settings">Einstellungen</string>
+    <string name="top_search">Suchen</string>
+    <string name="top_new">Schnell hinzufügen</string>
+    <string name="save_saving">Speichern…</string>
+    <string name="save_saved">Gespeichert</string>
+    <string name="save_failed">Fehler beim Speichern</string>
+    <string name="pane_empty">Erinnerung auswählen, um Details anzuzeigen</string>
+</resources>

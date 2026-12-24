@@ -1,0 +1,18 @@
+[Unit]
+Description=YoYoReminder PocketBase Service (behind Nginx)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/pocketbase
+EnvironmentFile=-/opt/pocketbase/pocketbase.env
+# Nginx 终止 HTTPS，把 /api 转发到这里；PocketBase 只监听本机，不能占用 80/443。
+ExecStart=/opt/pocketbase/pocketbase serve --http=127.0.0.1:8090 --dir=/opt/pocketbase/pb_data --migrationsDir=/opt/pocketbase/pb_migrations --hooksDir=/opt/pocketbase/pb_hooks --publicDir=/opt/pocketbase/pb_public
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

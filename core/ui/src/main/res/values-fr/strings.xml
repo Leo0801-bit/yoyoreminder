@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_back">Retour</string>
+    <string name="ui_loading">Chargement…</string>
+    <string name="ui_retry">Réessayer</string>
+    <string name="ui_cancel">Annuler</string>
+    <string name="ui_confirm">OK</string>
+    <string name="ui_close">Fermer</string>
+    <string name="ui_save">Enregistrer</string>
+    <string name="ui_delete">Supprimer</string>
+    <string name="ui_undo">Annuler</string>
+    <string name="ui_more_n">+%1$d de plus</string>
+    <string name="ui_mark_done">Marquer terminé</string>
+    <string name="ui_mark_undone">Marquer non terminé</string>
+    <string name="fmt_time">%1$02d:%2$02d</string>
+    <string name="fmt_month_day">%2$02d/%1$02d</string>
+    <string name="fmt_year_month_day">%3$02d/%2$02d/%1$d</string>
+    <string name="fmt_month_day_weekday">%3$s %2$02d/%1$02d</string>
+    <string name="fmt_year_month">%2$02d/%1$d</string>
+    <string name="day_today">Aujourd\'hui</string>
+    <string name="day_tomorrow">Demain</string>
+    <string name="day_after_tomorrow">Après-demain</string>
+    <string name="day_yesterday">Hier</string>
+    <string name="offset_on_time">À l\'heure</string>
+    <string name="offset_days">%1$d j avant</string>
+    <string name="offset_hours">%1$d h avant</string>
+    <string name="offset_minutes">%1$d min avant</string>
+    <string-array name="weekday_names">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mer</item>
+        <item>Jeu</item>
+        <item>Ven</item>
+        <item>Sam</item>
+        <item>Dim</item>
+    </string-array>
+    <string-array name="weekday_short">
+        <item>L</item>
+        <item>M</item>
+        <item>M</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+    <string name="ui_theme_to_light">Switch to light mode</string>
+    <string name="ui_theme_to_dark">Switch to dark mode</string>
+    <string name="scheme_classic">Classic</string>
+    <string name="scheme_mist">Morning Mist</string>
+    <string name="scheme_forest">Forest</string>
+    <string name="scheme_bay">Bay</string>
+    <string name="scheme_sunset">Sunset</string>
+    <string name="scheme_morandi">Morandi</string>
+    <string name="scheme_candy">Candy</string>
+    <string name="scheme_aurora">Aurora</string>
+    <string name="scheme_color_a11y">%1$s color %2$d</string>
+</resources>

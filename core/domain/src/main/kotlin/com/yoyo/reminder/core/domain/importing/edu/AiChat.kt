@@ -9,12 +9,20 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * The AI service used for timetable recognition: the built-in DeepSeek service by default, or any
- * OpenAI-compatible chat-completions endpoint the user configured (通义千问, Kimi, 智谱, a gateway …).
- * Screenshots and PDF pages need a model that accepts images. [effort] is sent as `reasoning_effort` when set.
+ * The AI service used for timetable recognition: the built-in service by default (proxied by our own server so the
+ * provider key never ships in the APK), or any OpenAI-compatible chat-completions endpoint the user configured
+ * (通义千问, Kimi, 智谱, a gateway …). Screenshots and PDF pages need a model that accepts images.
+ * [effort] is sent as `reasoning_effort` when set; [serverKey] means the server adds the credential, so no key here.
  */
-data class AiConfig(val baseUrl: String, val model: String, val apiKey: String, val effort: String = "") {
-    val complete: Boolean get() = baseUrl.isNotBlank() && model.isNotBlank() && apiKey.isNotBlank()
+data class AiConfig(
+    val baseUrl: String,
+    val model: String,
+    val apiKey: String,
+    val effort: String = "",
+    val serverKey: Boolean = false,
+) {
+    val complete: Boolean
+        get() = baseUrl.isNotBlank() && model.isNotBlank() && (serverKey || apiKey.isNotBlank())
 }
 
 /** Request and response bodies of the OpenAI-compatible `chat/completions` API; the HTTP call lives in :core-data. */

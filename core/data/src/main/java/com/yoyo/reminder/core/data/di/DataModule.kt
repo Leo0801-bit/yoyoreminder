@@ -12,8 +12,10 @@ import com.yoyo.reminder.core.data.actions.ListActions
 import com.yoyo.reminder.core.data.agenda.Agenda
 import com.yoyo.reminder.core.data.ai.AiClient
 import com.yoyo.reminder.core.data.ai.ImportConfigStore
+import com.yoyo.reminder.core.data.ai.ScheduleAgentRunner
 import com.yoyo.reminder.core.data.ai.SchoolTimesFinder
 import com.yoyo.reminder.core.data.alarm.AlarmStore
+import com.yoyo.reminder.core.data.auth.CredentialStore
 import com.yoyo.reminder.core.data.db.Mappers
 import com.yoyo.reminder.core.data.db.Migrations
 import com.yoyo.reminder.core.data.db.YoyoDatabase
@@ -107,7 +109,8 @@ object DataModule {
     fun importConfig(
         @ApplicationContext ctx: Context,
         cipher: FieldCipher,
-    ) = ImportConfigStore(ctx, cipher)
+        credentials: CredentialStore,
+    ) = ImportConfigStore(ctx, cipher, credentials)
 
     @Provides @Singleton
     fun aiClient(
@@ -119,4 +122,15 @@ object DataModule {
         ai: AiClient,
         @IoDispatcher io: CoroutineDispatcher,
     ) = SchoolTimesFinder(ai, io)
+
+    @Provides @Singleton
+    fun scheduleAgent(
+        ai: AiClient,
+        config: ImportConfigStore,
+        repo: Repository,
+        agenda: Agenda,
+        events: EventActions,
+        courses: CourseActions,
+        @IoDispatcher io: CoroutineDispatcher,
+    ) = ScheduleAgentRunner(ai, config, repo, agenda, events, courses, io)
 }

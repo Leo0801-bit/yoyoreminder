@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cal_prev">Previous month</string>
+    <string name="cal_next">Next month</string>
+    <string name="cal_today">오늘</string>
+    <string name="cal_lunar_month">Lunar %1$s</string>
+    <string name="cal_badge_off">Off</string>
+    <string name="cal_badge_work">W</string>
+    <string name="cal_legend_off">Holiday</string>
+    <string name="cal_legend_work">Make-up workday</string>
+    <string name="cal_more">+%1$d</string>
+    <string name="cal_day_title">%1$s · Lunar %2$s</string>
+    <string name="cal_day_empty">이 날의 일정이 없습니다</string>
+    <string name="cal_add">추가</string>
+    <string name="cal_drag_hint">Drag and drop onto a date to reschedule</string>
+    <string name="cal_moved">Moved to %1$s</string>
+    <string name="cal_reschedule">Reschedule</string>
+    <string name="cal_pick_date">Pick new date</string>
+    <string name="cal_all_day">All day</string>
+    <string name="cal_untimed">To-do</string>
+    <string name="cal_course_cancelled">Canceled</string>
+    <string name="cal_a11y_day">%1$s, %2$d items</string>
+    <string name="cal_open">Open</string>
+    <string name="cal_upcoming">Upcoming Holidays</string>
+    <string name="cal_upcoming_sub">%1$s · Lunar %2$s</string>
+    <string name="cal_upcoming_today">Today</string>
+    <string name="cal_upcoming_tomorrow">Tomorrow</string>
+    <string name="cal_upcoming_days">In %1$d days</string>
+    <string name="cal_cat_legal">Public Holidays</string>
+    <string name="cal_cat_traditional">Lunar Holidays</string>
+    <string name="cal_cat_solar">Calendar Holidays</string>
+</resources>

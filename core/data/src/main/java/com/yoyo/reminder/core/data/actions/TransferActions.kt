@@ -1,5 +1,6 @@
 package com.yoyo.reminder.core.data.actions
 
+import com.yoyo.reminder.core.data.ai.ImportConfigStore
 import com.yoyo.reminder.core.data.backup.AppDataCodec
 import com.yoyo.reminder.core.data.db.ImportLedgerEntity
 import com.yoyo.reminder.core.data.db.YoyoDatabase
@@ -42,7 +43,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.security.MessageDigest
+import java.time.LocalTime
 import java.util.UUID
 
 /** What the import preview shows (page 13) and what the result page reports (page 14). */
@@ -59,6 +64,8 @@ sealed interface ImportPreview {
         val ownConflicts: List<Pair<ImportedCourseRow, String>> = emptyList(),
         /** Courses of the current semester now; the preview offers to replace them. */
         val existingCourses: Int = 0,
+        /** Custom clock-time section blocks synthesized from time-based (period-free) AI timetable extraction. */
+        val customSections: List<Pair<LocalTime, LocalTime>>? = null,
     ) : ImportPreview
     data class Ics(override val fileName: String, val result: IcsImportResult) : ImportPreview
 }
@@ -120,12 +127,22 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
             } else {
                 Triple(AiCourseJson.parse(text), stem, AI)
             }
-        val result = EduImport.toResult(parsed, totalWeeks, label)
-        return csvPreview(label, result, type)
+        val existingPairs = repo.data.value?.semesterSections?.map { it.startLocal to it.endLocal }.orEmpty()
+        val (resolved, customSections) = EduImport.resolveTimeCourses(parsed, existingPairs)
+        val result = EduImport.toResult(resolved, totalWeeks, label)
+        return csvPreview(label, result, type, customSections)
     }
 
-    private fun csvPreview(name: String, result: CsvImportResult, type: String): ImportPreview.Csv =
-        ImportPreview.Csv(name, result, csvConflicts(result.rows, true), type, csvConflicts(result.rows, false), repo.data.value?.semesterCourses?.size ?: 0)
+    private fun csvPreview(
+        name: String,
+        result: CsvImportResult,
+        type: String,
+        customSections: List<Pair<LocalTime, LocalTime>>? = null,
+    ): ImportPreview.Csv =
+        ImportPreview.Csv(
+            name, result, csvConflicts(result.rows, true), type,
+            csvConflicts(result.rows, false), repo.data.value?.semesterCourses?.size ?: 0, customSections,
+        )
 
     /** Rows that clash with existing slots or with each other (R28.4); they are shown and need confirmation. */
     private fun csvConflicts(rows: List<ImportedCourseRow>, withExisting: Boolean): List<Pair<ImportedCourseRow, String>> {
@@ -168,7 +185,8 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
                         .also { courses = courses + it }
                 slots += CourseSlot("slot-${UUID.randomUUID()}", course.id, row.weekday, row.startSection, row.endSection, row.weekPattern, row.location.takeIf { it.isNotBlank() && it != course.location })
             }
-            cur.copy(courses = courses, slots = slots, sections = withSectionsUpTo(cur.sections, semester.id, fresh.maxOfOrNull { it.endSection } ?: 0))
+            val nextSections = applyImportedSections(cur.sections, semester.id, p.customSections, replace, fresh.maxOfOrNull { it.endSection } ?: 0)
+            cur.copy(courses = courses, slots = slots, sections = nextSections)
         }) {
             db.importLedger().insert(fresh.map { ImportLedgerEntity(d.namespace, CSV, it.sourceId, it.ruleHash, now.toEpochMilli()) })
         }
@@ -207,6 +225,105 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
 
     private fun slotKey(name: String, weekday: java.time.DayOfWeek, start: Int, end: Int, weeks: String) = "$name|$weekday|$start|$end|${weeks.replace(" ", "")}"
 
+    /**
+     * Fetches a remote `.ics` or `webcal://` calendar feed (Canvas, Google Calendar, Apple Calendar, Moodle, etc.)
+     * and commits new or rescheduled items idempotently into [listId].
+     */
+    suspend fun syncIcsUrl(rawUrl: String, listId: String): ImportOutcome = withContext(io) {
+        val normalized = normalizeIcsUrl(rawUrl)
+        if (!normalized.startsWith("https://", ignoreCase = true) && !normalized.startsWith("http://", ignoreCase = true)) {
+            return@withContext ImportOutcome(0, 0, 1, listOf("Invalid URL: must start with https:// or webcal://"), false)
+        }
+        val bytes = try {
+            fetchCalendarBytes(normalized)
+        } catch (e: IOException) {
+            return@withContext ImportOutcome(0, 0, 1, listOf(e.message ?: e.javaClass.simpleName), false)
+        }
+        val parsed = IcsImporter.import(TextDecoder.decode(bytes).text)
+        if (parsed.events.isEmpty() && parsed.errors.isNotEmpty()) {
+            return@withContext ImportOutcome(0, 0, parsed.errors.size, parsed.errors.map { "${it.line}: ${it.reason}" }, false)
+        }
+        commitIcs(ImportPreview.Ics(normalized, parsed), listId)
+    }
+
+    /** Syncs all configured `.ics` subscriptions in the background; returns total newly imported items. */
+    suspend fun syncAllSubscriptions(store: ImportConfigStore): Int = withContext(io) {
+        val subs = store.readSubscriptions()
+        if (subs.isEmpty()) return@withContext 0
+        var totalAdded = 0
+        for (sub in subs) {
+            val res = runCatching { syncIcsUrl(sub.url, sub.listId) }.getOrNull() ?: continue
+            if (res.committed) {
+                totalAdded += res.added
+                store.updateSubscriptionSync(sub.id, repo.time.now().toEpochMilli(), res.added)
+            }
+        }
+        totalAdded
+    }
+
+    private fun fetchCalendarBytes(initialUrl: String): ByteArray {
+        var current = initialUrl
+        repeat(MAX_REDIRECTS) {
+            val conn = URL(current).openConnection() as HttpURLConnection
+            try {
+                conn.instanceFollowRedirects = false
+                conn.requestMethod = "GET"
+                conn.connectTimeout = SUB_CONNECT_TIMEOUT_MS
+                conn.readTimeout = SUB_READ_TIMEOUT_MS
+                conn.setRequestProperty("Accept", "text/calendar, text/plain, */*")
+                conn.setRequestProperty("User-Agent", "YoyoReminder/1.0")
+                val code = conn.responseCode
+                if (code in 301..308) {
+                    val loc = conn.getHeaderField("Location")?.trim().orEmpty()
+                    if (loc.isEmpty()) throw IOException("HTTP $code redirect without Location")
+                    current = normalizeIcsUrl(URL(URL(current), loc).toString())
+                    return@repeat
+                }
+                if (code !in 200..299) throw IOException("HTTP $code")
+                return conn.inputStream.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_ICS_BYTES) throw IOException("ICS feed exceeds 4 MB limit")
+                        out.write(buf, 0, n)
+                    }
+                    out.toByteArray()
+                }
+            } finally {
+                conn.disconnect()
+            }
+        }
+        throw IOException("Too many redirects")
+    }
+
+    private fun applyImportedSections(
+        sections: List<Section>,
+        semesterId: String,
+        custom: List<Pair<LocalTime, LocalTime>>?,
+        replace: Boolean,
+        needed: Int,
+    ): List<Section> {
+        if (custom != null && custom.isNotEmpty()) {
+            val own = sections.filter { it.semesterId == semesterId }
+            if (replace || own.isEmpty()) {
+                val others = sections.filterNot { it.semesterId == semesterId }
+                val fresh = custom.take(CourseRows.MAX_SECTION).mapIndexed { i, (s, e) -> Section("sec-${UUID.randomUUID()}", semesterId, i + 1, s, e) }
+                return others + fresh
+            }
+            if (own.size < custom.size) {
+                val sortedOwn = own.sortedBy { it.index }
+                val extra = custom.drop(sortedOwn.size).take(CourseRows.MAX_SECTION - sortedOwn.size).mapIndexed { idx, (s, e) ->
+                    Section("sec-${UUID.randomUUID()}", semesterId, sortedOwn.size + idx + 1, s, e)
+                }
+                return sections + extra
+            }
+        }
+        return withSectionsUpTo(sections, semesterId, needed)
+    }
     /** Marks every course of [semesterId] deleted and drops their slots and one-off changes (导入时替换本学期课程). */
     private fun withoutSemesterCourses(d: AppData, semesterId: String, now: java.time.Instant): AppData {
         val ids = d.courses.filter { !it.deleted && it.semesterId == semesterId }.map { it.id }.toSet()
@@ -254,6 +371,19 @@ class ImportActions(private val repo: Repository, private val db: YoyoDatabase, 
         private const val HASH_CHARS = 32
         private const val EXTRA_SECTION_BREAK = 10L
         private const val EXTRA_SECTION_MINUTES = 45L
+        private const val SUB_CONNECT_TIMEOUT_MS = 15_000
+        private const val SUB_READ_TIMEOUT_MS = 30_000
+        private const val MAX_REDIRECTS = 4
+        private const val MAX_ICS_BYTES = 4 * 1024 * 1024
+
+        fun normalizeIcsUrl(raw: String): String {
+            val trimmed = raw.trim()
+            return when {
+                trimmed.startsWith("webcal://", ignoreCase = true) -> "https://" + trimmed.substring("webcal://".length)
+                trimmed.startsWith("webcals://", ignoreCase = true) -> "https://" + trimmed.substring("webcals://".length)
+                else -> trimmed
+            }
+        }
     }
 }
 

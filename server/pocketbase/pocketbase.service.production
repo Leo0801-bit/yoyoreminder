@@ -1,0 +1,19 @@
+[Unit]
+Description=YoYoReminder PocketBase Service (production HTTPS)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/pocketbase
+EnvironmentFile=-/opt/pocketbase/pocketbase.env
+# 给出域名后 PocketBase 会自动监听 80/443、向 Let's Encrypt 申请并续期证书。
+# 前置条件：api.yoyoreminder.cn 已解析到本机、安全组已放行 80/443、备案已下发。
+ExecStart=/opt/pocketbase/pocketbase serve api.yoyoreminder.cn --dir=/opt/pocketbase/pb_data --migrationsDir=/opt/pocketbase/pb_migrations --hooksDir=/opt/pocketbase/pb_hooks --publicDir=/opt/pocketbase/pb_public
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

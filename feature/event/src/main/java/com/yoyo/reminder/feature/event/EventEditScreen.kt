@@ -68,7 +68,9 @@ import com.yoyo.reminder.core.ui.component.YoyoTextField
 import com.yoyo.reminder.core.ui.component.YoyoTopBar
 import com.yoyo.reminder.core.ui.component.undoBar
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
 import com.yoyo.reminder.core.ui.text.dateText
+import com.yoyo.reminder.core.ui.text.isSystem24Hour
 import com.yoyo.reminder.core.ui.theme.ColorToken
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import kotlinx.coroutines.launch
@@ -246,8 +248,10 @@ private fun TimeSection(f: EventForm, vm: EventEditViewModel) {
             if (f.endTime != null) YoyoButton(stringResource(R.string.ev_no_end), { vm.update { it.copy(endTime = null) } }, variant = ButtonVariant.TEXT)
         }
     }
-    val lunar = IcuLunarCalendar.fromSolar(f.date).let { LunarText.full(it.month, it.day, it.leap) }
-    Text(stringResource(R.string.ev_lunar, lunar), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
+    if (LocalChinaFeatures.current) {
+        val lunar = IcuLunarCalendar.fromSolar(f.date).let { LunarText.full(it.month, it.day, it.leap) }
+        Text(stringResource(R.string.ev_lunar, lunar), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary)
+    }
     if (pickDate) {
         val state = rememberDatePickerState(initialSelectedDateMillis = f.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
         YoyoSheet(onDismiss = { pickDate = false }) {
@@ -260,7 +264,7 @@ private fun TimeSection(f: EventForm, vm: EventEditViewModel) {
     }
     pickTime?.let { which ->
         val initial = if (which == "end") f.endTime ?: f.time.plusHours(1) else f.time
-        val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
+        val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = isSystem24Hour())
         YoyoSheet(onDismiss = { pickTime = null }) {
             TimePicker(state)
             YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), {
@@ -278,12 +282,20 @@ private fun RepeatSection(f: EventForm, vm: EventEditViewModel) {
     val text = dateText()
     var pickUntil by remember { mutableStateOf(false) }
     YoyoSectionHeader(stringResource(R.string.ev_repeat))
-    val kinds = listOf(
-        RepeatKind.NONE to R.string.rep_none, RepeatKind.DAILY to R.string.rep_daily, RepeatKind.EVERY_N_DAYS to R.string.rep_every_n_days,
-        RepeatKind.WORKDAYS to R.string.rep_workdays, RepeatKind.WEEKLY to R.string.rep_weekly, RepeatKind.MONTHLY_DAY to R.string.rep_monthly_day,
-        RepeatKind.MONTHLY_LAST to R.string.rep_monthly_last, RepeatKind.LAST_WORKDAY to R.string.rep_last_workday, RepeatKind.YEARLY to R.string.rep_yearly,
-        RepeatKind.LUNAR to R.string.rep_lunar,
-    ) + if (f.repeat == RepeatKind.CUSTOM) listOf(RepeatKind.CUSTOM to R.string.rep_custom) else emptyList()
+    val chinaFeatures = LocalChinaFeatures.current
+    val kinds = buildList {
+        add(RepeatKind.NONE to R.string.rep_none)
+        add(RepeatKind.DAILY to R.string.rep_daily)
+        add(RepeatKind.EVERY_N_DAYS to R.string.rep_every_n_days)
+        add(RepeatKind.WORKDAYS to R.string.rep_workdays)
+        add(RepeatKind.WEEKLY to R.string.rep_weekly)
+        add(RepeatKind.MONTHLY_DAY to R.string.rep_monthly_day)
+        add(RepeatKind.MONTHLY_LAST to R.string.rep_monthly_last)
+        add(RepeatKind.LAST_WORKDAY to R.string.rep_last_workday)
+        add(RepeatKind.YEARLY to R.string.rep_yearly)
+        if (chinaFeatures || f.repeat == RepeatKind.LUNAR) add(RepeatKind.LUNAR to R.string.rep_lunar)
+        if (f.repeat == RepeatKind.CUSTOM) add(RepeatKind.CUSTOM to R.string.rep_custom)
+    }
     YoyoChipFlow { kinds.forEach { (k, label) -> YoyoChip(stringResource(label), f.repeat == k, { vm.update { it.copy(repeat = k) } }) } }
     when (f.repeat) {
         RepeatKind.EVERY_N_DAYS -> YoyoTextField(
@@ -379,7 +391,7 @@ private fun ReminderSection(s: EditUiState, f: EventForm, vm: EventEditViewModel
                     absoluteDate = dateState.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: f.date
                 }, Modifier.fillMaxWidth())
             } else {
-                val timeState = rememberTimePickerState(f.time.hour, f.time.minute, is24Hour = true)
+                val timeState = rememberTimePickerState(f.time.hour, f.time.minute, is24Hour = isSystem24Hour())
                 TimePicker(timeState)
                 YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), {
                     vm.addAbsolute(d.atTime(timeState.hour, timeState.minute))

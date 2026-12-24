@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hol_title">Holiday Center</string>
+    <string name="hol_one_click">Enable All</string>
+    <string name="hol_none_enabled">Holiday reminders are off</string>
+    <string name="hol_upcoming">Upcoming</string>
+    <string name="hol_days_left">In %1$d days</string>
+    <string name="hol_today">Today</string>
+    <string name="hol_muted">Muted</string>
+    <string name="hol_data">Data Source</string>
+    <string name="hol_data_version">Built-in dataset %1$s · Years %2$s</string>
+    <string name="hol_data_missing">No official holiday dataset for %1$s; weekdays follow Mon–Fri</string>
+    <string name="hol_data_builtin">Holiday dates come from the bundled offline calendar dataset</string>
+    <string name="cat_legal">Public Holidays</string>
+    <string name="cat_shift">Make-up Workdays</string>
+    <string name="cat_traditional">Lunar Holidays</string>
+    <string name="cat_solar">Calendar Holidays</string>
+    <string name="cat_term">24 Solar Terms</string>
+    <string name="cat_term_unavailable">Solar terms cover 1900–2100 only</string>
+    <string name="cat_traditional_unavailable">Lunar calendar conversion unavailable on this device</string>
+    <string name="cat_summary">%1$s days before · %2$s</string>
+
+    <string name="hs_enabled">Enable Reminders</string>
+    <string name="hs_lead">Remind Days in Advance (multi-select)</string>
+    <string name="hs_lead_day">%1$d d before</string>
+    <string name="hs_lead_same_day">Same day</string>
+    <string name="hs_time">Alert Time</string>
+    <string name="hs_mode">Alert Mode</string>
+    <string name="hs_items">Holidays in This Category</string>
+    <string name="hs_item_off">Muted — stays muted across updates</string>
+    <string name="hs_preview">Upcoming Alerts</string>
+    <string name="hs_preview_none">Turn on to preview upcoming alerts</string>
+    <string name="hs_preview_line">%1$s %2$s · %3$s</string>
+    <string name="mode_alarm">Alarm</string>
+    <string name="mode_ring">Ring</string>
+    <string name="mode_silent">Silent</string>
+</resources>

@@ -4,6 +4,7 @@ import com.yoyo.reminder.core.data.diag.ActivityLog
 import com.yoyo.reminder.core.data.repo.Repository
 import com.yoyo.reminder.core.domain.holiday.CategorySetting
 import com.yoyo.reminder.core.domain.holiday.HolidayDefaults
+import com.yoyo.reminder.core.domain.importing.CourseRows
 import com.yoyo.reminder.core.domain.lists.ListDeletion
 import com.yoyo.reminder.core.domain.lists.ListOps
 import com.yoyo.reminder.core.domain.timetable.CourseScheduler
@@ -88,6 +89,24 @@ class CourseActions(private val repo: Repository, private val log: ActivityLog) 
         val valid: Boolean
             get() = FieldLimits.check(LimitedField.COURSE_NAME, name).ok && FieldLimits.check(LimitedField.TEACHER, teacher).ok &&
                 FieldLimits.check(LimitedField.LOCATION, location).ok && startSection <= endSection && leadMinutes.size <= 2
+    }
+
+    /** Period-free ("按具体时间排课") course input supporting exact clock times and multiple weekdays (e.g. MWF / TuTh). */
+    data class TimeCourseInput(
+        val name: String,
+        val teacher: String,
+        val location: String,
+        val color: Int,
+        val weekdays: Set<DayOfWeek>,
+        val startTime: LocalTime,
+        val endTime: LocalTime,
+        val weeks: String,
+        val leadMinutes: List<Long> = listOf(DEFAULT_LEAD_MINUTES),
+        val alertMode: AlertMode = AlertMode.RING,
+    ) {
+        val valid: Boolean
+            get() = FieldLimits.check(LimitedField.COURSE_NAME, name).ok && FieldLimits.check(LimitedField.TEACHER, teacher).ok &&
+                FieldLimits.check(LimitedField.LOCATION, location).ok && weekdays.isNotEmpty() && endTime.isAfter(startTime) && leadMinutes.size <= 2
     }
 
     /** Creates a semester starting on the Monday of [startDate]'s week and makes it current; others are archived. */
@@ -179,6 +198,108 @@ class CourseActions(private val repo: Repository, private val log: ActivityLog) 
         }
         log.log(repo.namespace, "course slot saved")
         return true
+    }
+
+    /** Checks conflicts for a time-based course across all selected [TimeCourseInput.weekdays]. */
+    fun conflictsForTime(input: TimeCourseInput, editingSlotId: String?): List<CourseSlot> {
+        val d = repo.data.value ?: return emptyList()
+        val semester = d.semester ?: return emptyList()
+        val (_, range) = resolveTimeRange(d.sections, semester.id, input.startTime, input.endTime)
+        val pattern = input.weeks.ifBlank { "1-${semester.totalWeeks}" }
+        val probes = input.weekdays.sortedBy { it.value }.map { dow ->
+            CourseSlot("$PROBE_ID-${dow.value}", PROBE_ID, dow, range.first, range.second, pattern)
+        }
+        val probeIds = probes.map { it.id }.toSet()
+        val others = d.semesterSlots.filterNot { it.id == editingSlotId }
+        return CourseScheduler.conflicts(others + probes, semester.totalWeeks)
+            .mapNotNull { (a, b) ->
+                when {
+                    a.id in probeIds && b.id !in probeIds -> b
+                    b.id in probeIds && a.id !in probeIds -> a
+                    else -> null
+                }
+            }
+            .distinctBy { it.id }
+    }
+
+    /**
+     * Saves a course by exact start/end clock times and one or more weekdays (MWF, TuTh, etc.),
+     * reusing matching section blocks or appending a new time block automatically.
+     */
+    fun saveByTime(
+        input: TimeCourseInput,
+        editingSlotId: String? = null,
+        fallbackSemesterName: String = "",
+    ): Boolean {
+        if (repo.data.value == null || !input.valid) return false
+        val now = time.now()
+        val today = now.atZone(time.zone()).toLocalDate()
+        repo.update { cur0 ->
+            val (cur, semester) =
+                cur0.semester?.let { cur0 to it }
+                    ?: run {
+                        val sem = Semester(
+                            newId("sem"), cur0.namespace, fallbackSemesterName.ifBlank { "${today.year}" },
+                            today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), DEFAULT_WEEKS, true, now, now,
+                        )
+                        cur0.copy(semesters = cur0.semesters + sem) to sem
+                    }
+            val (nextSections, range) = resolveTimeRange(cur.sections, semester.id, input.startTime, input.endTime)
+            val oldSlot = editingSlotId?.let { sid -> cur.slots.firstOrNull { it.id == sid } }
+            val sameName = cur.courses.firstOrNull { !it.deleted && it.semesterId == semester.id && it.name == input.name.trim() }
+            val course = (sameName ?: oldSlot?.let { s -> cur.courses.firstOrNull { it.id == s.courseId } })?.copy(
+                name = input.name.trim(), teacher = input.teacher.trim(), location = input.location.trim(), color = input.color,
+                leadMinutes = input.leadMinutes, alertMode = input.alertMode, updatedAt = now,
+            ) ?: Course(newId("course"), cur.namespace, semester.id, input.name.trim(), input.teacher.trim(), input.location.trim(), input.color, input.leadMinutes, input.alertMode, now, now)
+            val pattern = input.weeks.ifBlank { "1-${semester.totalWeeks}" }
+            val baseSlots = cur.slots.filterNot { it.id == oldSlot?.id }
+            val sortedDays = input.weekdays.sortedBy { it.value }
+            val addedSlots = sortedDays.mapIndexedNotNull { idx, dow ->
+                val duplicate = baseSlots.any {
+                    it.courseId == course.id && it.weekday == dow && it.startSection == range.first && it.endSection == range.second && it.weekPattern == pattern
+                }
+                if (duplicate) null
+                else {
+                    val slotId = if (idx == 0 && sortedDays.size == 1 && oldSlot != null) oldSlot.id else newId("slot")
+                    CourseSlot(slotId, course.id, dow, range.first, range.second, pattern)
+                }
+            }
+            val slots = baseSlots + addedSlots
+            val used = slots.map { it.courseId }.toSet()
+            cur.copy(
+                sections = nextSections,
+                courses = cur.courses.filterNot { it.id == course.id } + course,
+                slots = slots,
+            ).let { c -> c.copy(courses = c.courses.map { if (it.semesterId == semester.id && it.id !in used && !it.deleted) it.copy(deleted = true, updatedAt = now) else it }) }
+        }
+        log.log(repo.namespace, "course time-slots saved days=${input.weekdays.size}")
+        return true
+    }
+
+    private fun resolveTimeRange(
+        sections: List<Section>,
+        semesterId: String,
+        start: LocalTime,
+        end: LocalTime,
+    ): Pair<List<Section>, Pair<Int, Int>> {
+        val own = sections.filter { it.semesterId == semesterId }.sortedBy { it.index }
+        own.firstOrNull { it.startLocal == start && it.endLocal == end }?.let {
+            return sections to (it.index to it.index)
+        }
+        val startSec = own.firstOrNull { it.startLocal == start }
+        val endSec = own.firstOrNull { it.endLocal == end }
+        if (startSec != null && endSec != null && startSec.index <= endSec.index) {
+            return sections to (startSec.index to endSec.index)
+        }
+        if (own.size < CourseRows.MAX_SECTION) {
+            val nextIndex = own.size + 1
+            val added = Section(newId("sec"), semesterId, nextIndex, start, end)
+            return (sections + added) to (nextIndex to nextIndex)
+        }
+        val sIdx = own.minByOrNull { kotlin.math.abs(it.startLocal.toSecondOfDay() - start.toSecondOfDay()) }?.index ?: 1
+        val eIdx = own.filter { it.index >= sIdx }
+            .minByOrNull { kotlin.math.abs(it.endLocal.toSecondOfDay() - end.toSecondOfDay()) }?.index ?: sIdx
+        return sections to (sIdx to eIdx)
     }
 
     fun deleteSlot(slotId: String) {

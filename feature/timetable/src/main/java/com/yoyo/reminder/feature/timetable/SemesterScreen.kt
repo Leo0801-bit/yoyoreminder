@@ -59,6 +59,7 @@ import com.yoyo.reminder.core.ui.component.YoyoTextField
 import com.yoyo.reminder.core.ui.component.YoyoTopBar
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.text.dateText
+import com.yoyo.reminder.core.ui.text.isSystem24Hour
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
@@ -235,8 +236,9 @@ private fun SectionTimeSheet(
     onSave: (LocalTime, LocalTime) -> Unit,
 ) {
     var phase by remember { mutableStateOf(if (startFirst) SectionPhase.START else SectionPhase.END) }
-    val startState = rememberTimePickerState(start.hour, start.minute, is24Hour = true)
-    val endState = rememberTimePickerState(end.hour, end.minute, is24Hour = true)
+    val is24h = isSystem24Hour()
+    val startState = rememberTimePickerState(start.hour, start.minute, is24Hour = is24h)
+    val endState = rememberTimePickerState(end.hour, end.minute, is24Hour = is24h)
     val pickedStart = LocalTime.of(startState.hour, startState.minute)
     val pickedEnd = LocalTime.of(endState.hour, endState.minute)
     val endOk = pickedEnd.isAfter(pickedStart)

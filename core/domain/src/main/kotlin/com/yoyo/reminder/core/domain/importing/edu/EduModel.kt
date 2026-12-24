@@ -8,6 +8,7 @@ import com.yoyo.reminder.core.domain.importing.ImportedCourseRow
 import com.yoyo.reminder.core.domain.importing.RowError
 import com.yoyo.reminder.core.domain.timetable.WeekSet
 import java.time.DayOfWeek
+import java.time.LocalTime
 
 /**
  * The academic-affairs (教务) systems whose timetable data can be read without AI. The ids are part of the
@@ -26,7 +27,11 @@ enum class EduSystem(val id: String, val label: String) {
     }
 }
 
-/** One course meeting read from a 教务 system or from AI output. [weeks] empty means "not stated". */
+/**
+ * One course meeting read from a 教务 system or from AI output. [weeks] empty means "not stated".
+ * For international / time-based schedules (e.g. "MWF 10:00 AM - 10:50 AM") where period numbers do not exist,
+ * [startSection] may be 0 and [startTime] / [endTime] carry the exact clock times.
+ */
 data class EduCourse(
     val name: String,
     val teacher: String,
@@ -35,6 +40,8 @@ data class EduCourse(
     val startSection: Int,
     val endSection: Int,
     val weeks: List<Int>,
+    val startTime: LocalTime? = null,
+    val endTime: LocalTime? = null,
 )
 
 data class EduParseResult(val courses: List<EduCourse>, val errors: List<String>)
@@ -47,8 +54,8 @@ object EduWeeks {
         val text = raw.replace('，', ',').replace('、', ',').replace('－', '-').replace('—', '-').replace('~', '-')
         val out = sortedSetOf<Int>()
         for (part in text.split(',').map { it.trim() }.filter { it.isNotEmpty() }) {
-            val odd = part.contains('单')
-            val even = part.contains('双')
+            val odd = part.contains('单') || part.contains("odd", ignoreCase = true)
+            val even = part.contains('双') || part.contains("even", ignoreCase = true)
             val digits = part.replace(Regex("[^0-9-]"), "").trim('-')
             val m = segment.matchEntire(digits) ?: continue
             val from = m.groupValues[1].toInt()
@@ -82,6 +89,47 @@ object EduWeeks {
  * course without weeks gets the whole semester, marked for confirmation.
  */
 object EduImport {
+    /**
+     * Maps time-only courses (startSection <= 0 with startTime/endTime) onto 1..12 section slots.
+     * Returns the resolved [EduParseResult] plus an optional custom section time list when time blocks were synthesized.
+     */
+    fun resolveTimeCourses(
+        parsed: EduParseResult,
+        existingSections: List<Pair<LocalTime, LocalTime>> = emptyList(),
+    ): Pair<EduParseResult, List<Pair<LocalTime, LocalTime>>?> {
+        if (parsed.courses.none { it.startSection <= 0 && it.startTime != null && it.endTime != null }) {
+            return parsed to null
+        }
+        val blocks = linkedSetOf<Pair<LocalTime, LocalTime>>()
+        existingSections.forEach { (s, e) ->
+            if (parsed.courses.any { it.startSection in 1..existingSections.size }) blocks += s to e
+        }
+        parsed.courses.forEach { c ->
+            if (c.startSection <= 0 && c.startTime != null && c.endTime != null && c.endTime.isAfter(c.startTime)) {
+                blocks += c.startTime to c.endTime
+            }
+        }
+        val sorted = blocks.sortedWith(compareBy({ it.first }, { it.second })).take(CourseRows.MAX_SECTION)
+        if (sorted.isEmpty()) return parsed to null
+
+        val mapped = parsed.courses.map { c ->
+            if (c.startSection > 0 || c.startTime == null || c.endTime == null) {
+                c
+            } else {
+                val exact = sorted.indexOfFirst { it.first == c.startTime && it.second == c.endTime }
+                val idx = if (exact >= 0) {
+                    exact + 1
+                } else {
+                    sorted.indices.minByOrNull { i ->
+                        kotlin.math.abs(sorted[i].first.toSecondOfDay() - c.startTime.toSecondOfDay())
+                    }?.plus(1) ?: 1
+                }
+                c.copy(startSection = idx, endSection = idx)
+            }
+        }
+        return EduParseResult(mapped, parsed.errors) to sorted
+    }
+
     fun toResult(
         parsed: EduParseResult,
         totalWeeks: Int,

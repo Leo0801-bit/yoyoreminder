@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.DayOfWeek
+import java.time.LocalTime
 
 class AiAndImportTest {
     @Test
@@ -85,5 +86,35 @@ class AiAndImportTest {
         assertEquals("星期", HtmlText.compact(html, 2))
         assertEquals("a\nb & c", HtmlText.text("a<br>b &amp; c"))
         assertEquals("&#xZZ;", HtmlText.decodeEntities("&#xZZ;"))
+    }
+
+    @Test
+    fun `international time-based MWF and TuTh courses resolve to exact time sections`() {
+        val answer =
+            """
+            {"courses":[
+              {"name":"CS 101","teacher":"Prof. Smith","location":"Gates 104","weekdays":"MWF","startTime":"10:00 AM","endTime":"10:50 AM"},
+              {"name":"Linear Algebra","location":"Evans 310","weekdays":"TuTh","startTime":"2:30 PM","endTime":"3:45 PM"}
+            ]}
+            """.trimIndent()
+        val parsed = AiCourseJson.parse(answer)
+        assertTrue(parsed.errors.isEmpty())
+        // MWF -> 3 slots (1, 3, 5) + TuTh -> 2 slots (2, 4) = 5 slots
+        assertEquals(5, parsed.courses.size)
+        assertEquals(LocalTime.of(10, 0), parsed.courses[0].startTime)
+        assertEquals(LocalTime.of(14, 30), parsed.courses[3].startTime)
+
+        val (resolved, customSections) = EduImport.resolveTimeCourses(parsed)
+        assertEquals(
+            listOf(
+                LocalTime.of(10, 0) to LocalTime.of(10, 50),
+                LocalTime.of(14, 30) to LocalTime.of(15, 45),
+            ),
+            customSections,
+        )
+        val result = EduImport.toResult(resolved, 16, "AI Scan")
+        assertEquals(5, result.rows.size)
+        assertEquals(1, result.rows.first { it.name == "CS 101" }.startSection)
+        assertEquals(2, result.rows.first { it.name == "Linear Algebra" }.startSection)
     }
 }

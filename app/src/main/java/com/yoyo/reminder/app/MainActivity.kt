@@ -1,14 +1,21 @@
 package com.yoyo.reminder.app
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import androidx.activity.SystemBarStyle
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalConfiguration
+import com.yoyo.reminder.core.data.prefs.LocaleBoot
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
+import com.yoyo.reminder.core.ui.text.LocalWeekStart
 import com.yoyo.reminder.core.ui.theme.LocalThemeTransition
 import com.yoyo.reminder.core.ui.theme.ThemeTransitionHost
+import java.util.Locale
 import kotlinx.coroutines.launch
 import android.content.pm.ApplicationInfo
 import android.util.Log
@@ -40,6 +47,10 @@ class MainActivity : ComponentActivity() {
 
     private val links = MutableStateFlow<Intent?>(null)
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleBoot.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // W9-01a: the liquid-glass switch. No remote-config channel exists yet, so decorativeBlur is "unavailable"
@@ -62,25 +73,34 @@ class MainActivity : ComponentActivity() {
             SideEffect { applyWindowTheme(dark) }
             ThemeTransitionHost(dark, animate = !p.reduceMotion) {
                 val transition = LocalThemeTransition.current
+                val cfg = LocalConfiguration.current
+                val locale = cfg.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
+                val chinaFeatures = p.effectiveChinaFeatures(locale)
+                val weekStart = p.effectiveWeekStart(locale)
                 YoyoTheme(mode, p.reduceMotion) {
-                    AppShell(
-                        consented = p.privacyAcceptedVersion == PrefsStore.PRIVACY_POLICY_VERSION || p.localBasicMode,
-                        localOnly = p.localBasicMode,
-                        appScope = lifecycleScope,
-                        links = links,
-                        onConsented = { (application as YoyoApp).startServices() },
-                        dark = dark,
-                        // W9-01e: the top-bar capsule switches light <-> dark directly (and leaves "follow system");
-                        // the new theme spreads out as a circle from the button until it covers the screen.
-                        onToggleTheme = { center ->
-                            val next = if (dark) ThemePref.LIGHT else ThemePref.DARK
-                            val apply = {
-                                lifecycleScope.launch { prefs.get().setTheme(next) }
-                                Unit
-                            }
-                            transition?.switch(apply, origin = center) ?: apply()
-                        },
-                    )
+                    CompositionLocalProvider(
+                        LocalChinaFeatures provides chinaFeatures,
+                        LocalWeekStart provides weekStart,
+                    ) {
+                        AppShell(
+                            consented = p.privacyAcceptedVersion == PrefsStore.PRIVACY_POLICY_VERSION || p.localBasicMode,
+                            localOnly = p.localBasicMode,
+                            appScope = lifecycleScope,
+                            links = links,
+                            onConsented = { (application as YoyoApp).startServices() },
+                            dark = dark,
+                            // W9-01e: the top-bar capsule switches light <-> dark directly (and leaves "follow system");
+                            // the new theme spreads out as a circle from the button until it covers the screen.
+                            onToggleTheme = { center ->
+                                val next = if (dark) ThemePref.LIGHT else ThemePref.DARK
+                                val apply = {
+                                    lifecycleScope.launch { prefs.get().setTheme(next) }
+                                    Unit
+                                }
+                                transition?.switch(apply, origin = center) ?: apply()
+                            },
+                        )
+                    }
                 }
             }
         }

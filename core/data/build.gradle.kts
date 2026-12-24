@@ -15,14 +15,12 @@ android {
     sourceSets["test"].assets.srcDir("$projectDir/schemas")
     buildFeatures { buildConfig = true }
     defaultConfig {
-        // Built-in AI service for timetable recognition. The key comes from local.properties (deepseek.apiKey,
-        // git-ignored) or the DEEPSEEK_API_KEY environment variable, never from the repository. Without one the
-        // built-in service reports itself as not configured and users can set their own in AI 识别设置.
+        // Built-in AI service for timetable recognition goes through our own PocketBase (pb_hooks/ai_proxy.pb.js)：
+        // the DeepSeek key lives only on the server (environment variable DEEPSEEK_API_KEY), never in the APK.
+        // Users can still configure their own OpenAI-compatible service in AI 识别设置.
         val local = Properties()
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { local.load(it) }
-        val aiKey = local.getProperty("deepseek.apiKey") ?: System.getenv("DEEPSEEK_API_KEY").orEmpty()
-        buildConfigField("String", "AI_API_KEY", "\"${aiKey.trim()}\"")
-        buildConfigField("String", "AI_BASE_URL", "\"https://api.deepseek.com\"")
+        buildConfigField("String", "AI_BASE_URL", "\"http://127.0.0.1:8090/api/yoyo/ai\"")
         buildConfigField("String", "AI_MODEL", "\"deepseek-flash\"")
         // Account backend (PocketBase). Debug talks to the PocketBase on the development computer: with the phone on USB,
         // `adb reverse tcp:8090 tcp:8090` makes the phone's 127.0.0.1:8090 reach it. Override with pocketbase.baseUrl in
@@ -32,8 +30,8 @@ android {
     }
     buildTypes {
         release {
-            // TODO before publishing: the production PocketBase domain, e.g. "https://api.example.com/".
-            buildConfigField("String", "BASE_URL", "\"http://127.0.0.1:8090/\"")
+            buildConfigField("String", "BASE_URL", "\"https://api.yoyoreminder.cn/\"")
+            buildConfigField("String", "AI_BASE_URL", "\"https://api.yoyoreminder.cn/api/yoyo/ai\"")
         }
     }
 }

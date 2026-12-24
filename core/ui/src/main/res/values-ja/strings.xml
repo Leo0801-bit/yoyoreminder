@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_back">戻る</string>
+    <string name="ui_loading">読み込み中…</string>
+    <string name="ui_retry">再試行</string>
+    <string name="ui_cancel">キャンセル</string>
+    <string name="ui_confirm">OK</string>
+    <string name="ui_close">閉じる</string>
+    <string name="ui_save">保存</string>
+    <string name="ui_delete">削除</string>
+    <string name="ui_undo">元に戻す</string>
+    <string name="ui_more_n">他 %1$d 件</string>
+    <string name="ui_mark_done">完了にする</string>
+    <string name="ui_mark_undone">未完了にする</string>
+    <string name="fmt_time">%1$02d:%2$02d</string>
+    <string name="fmt_month_day">%1$d月%2$d日</string>
+    <string name="fmt_year_month_day">%1$d年%2$d月%3$d日</string>
+    <string name="fmt_month_day_weekday">%1$d月%2$d日 (%3$s)</string>
+    <string name="fmt_year_month">%1$d年%2$d月</string>
+    <string name="day_today">今日</string>
+    <string name="day_tomorrow">明日</string>
+    <string name="day_after_tomorrow">明後日</string>
+    <string name="day_yesterday">昨日</string>
+    <string name="offset_on_time">定刻</string>
+    <string name="offset_days">%1$d日前</string>
+    <string name="offset_hours">%1$d時間前</string>
+    <string name="offset_minutes">%1$d分前</string>
+    <string-array name="weekday_names">
+        <item>月曜</item>
+        <item>火曜</item>
+        <item>水曜</item>
+        <item>木曜</item>
+        <item>金曜</item>
+        <item>土曜</item>
+        <item>日曜</item>
+    </string-array>
+    <string-array name="weekday_short">
+        <item>月</item>
+        <item>火</item>
+        <item>水</item>
+        <item>木</item>
+        <item>金</item>
+        <item>土</item>
+        <item>日</item>
+    </string-array>
+    <string name="ui_theme_to_light">Switch to light mode</string>
+    <string name="ui_theme_to_dark">Switch to dark mode</string>
+    <string name="scheme_classic">Classic</string>
+    <string name="scheme_mist">Morning Mist</string>
+    <string name="scheme_forest">Forest</string>
+    <string name="scheme_bay">Bay</string>
+    <string name="scheme_sunset">Sunset</string>
+    <string name="scheme_morandi">Morandi</string>
+    <string name="scheme_candy">Candy</string>
+    <string name="scheme_aurora">Aurora</string>
+    <string name="scheme_color_a11y">%1$s color %2$d</string>
+</resources>

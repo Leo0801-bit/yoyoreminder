@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wg_name">Yoyo Today</string>
+    <string name="wg_description">Today\'s schedule and next reminder</string>
+    <string name="wg_empty">Nothing scheduled today</string>
+    <string name="wg_add">Add</string>
+    <string name="wg_next">Up Next</string>
+    <string name="wg_today_count">%1$d today</string>
+    <string name="wg_more">See all %1$d</string>
+    <string name="wg_locked">Unlock to view</string>
+    <string name="wg_open_app">Open App</string>
+    <string name="wg_all_day">All day</string>
+    <string name="wg_untimed">To-do</string>
+    <string name="wg_overdue">Past %1$s</string>
+</resources>

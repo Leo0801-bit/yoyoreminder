@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Yoyo 提醒</string>
+    <string name="app_name">Yoyo提醒</string>
     <string name="tab_today">首页</string>
     <string name="tab_calendar">月历</string>
     <string name="tab_timetable">课程表</string>

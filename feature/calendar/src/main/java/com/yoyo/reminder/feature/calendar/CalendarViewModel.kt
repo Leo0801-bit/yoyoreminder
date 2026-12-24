@@ -8,6 +8,7 @@ import com.yoyo.reminder.core.data.agenda.AgendaEntry
 import com.yoyo.reminder.core.data.agenda.EventOccurrence
 import com.yoyo.reminder.core.data.lunar.IcuLunarCalendar
 import com.yoyo.reminder.core.data.lunar.LunarText
+import com.yoyo.reminder.core.data.prefs.PrefsStore
 import com.yoyo.reminder.core.data.repo.Repository
 import com.yoyo.reminder.core.domain.holiday.HolidayOccurrence
 import com.yoyo.reminder.core.domain.timetable.CourseStatus
@@ -21,9 +22,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -59,6 +62,7 @@ data class CalendarUiState(
     val selected: LocalDate? = null,
     val dayEntries: List<AgendaEntry> = emptyList(),
     val upcoming: List<UpcomingHoliday> = emptyList(),
+    val weekStart: DayOfWeek = DayOfWeek.MONDAY,
 ) {
     val loading: Boolean get() = cells == null
 }
@@ -68,34 +72,51 @@ class CalendarViewModel @Inject constructor(
     private val repo: Repository,
     private val agenda: Agenda,
     private val events: EventActions,
+    private val prefs: PrefsStore,
 ) : ViewModel() {
     private val today: LocalDate get() = repo.time.now().atZone(repo.time.zone()).toLocalDate()
     private val month = MutableStateFlow(YearMonth.from(today))
     private val selected = MutableStateFlow<LocalDate?>(null)
 
-    val state: StateFlow<CalendarUiState> = combine(repo.data, month, selected) { data, m, sel ->
+    val state: StateFlow<CalendarUiState> = combine(repo.data, month, selected, prefs.prefs) { data, m, sel, p ->
         val t = today
-        val base = CalendarUiState(m, t, selected = sel)
+        val locale = Locale.getDefault()
+        val weekStart = p.effectiveWeekStart(locale)
+        val chinaFeatures = p.effectiveChinaFeatures(locale)
+        val base = CalendarUiState(m, t, selected = sel, weekStart = weekStart)
         if (data == null) return@combine base
         val zone = repo.time.zone()
         val first = m.atDay(1)
-        val gridStart = first.minusDays((first.dayOfWeek.value - 1).toLong())
+        val offset = (first.dayOfWeek.value - weekStart.value + 7) % 7
+        val gridStart = first.minusDays(offset.toLong())
         val days = (0 until GRID_DAYS).map { gridStart.plusDays(it.toLong()) }
         val occ = agenda.eventOccurrences(data, days.first(), days.last(), zone).groupBy { it.startLocal.toLocalDate() }
         val classes = agenda.courseSchedule(data, days.first(), GRID_DAYS.toLong()).occurrences.filter { it.status == CourseStatus.SCHEDULED }.groupBy { it.dateLocal }
         val courseColor = data.courses.associate { it.id to it.color }
         val cells = days.map { d ->
-            val festival = agenda.holidaysOn(d).firstOrNull { it.category != HolidayCategory.WORKDAY_SHIFT }
-            val lunar = IcuLunarCalendar.fromSolar(d)
-            val sub = festival?.name ?: if (lunar.day == 1) LunarText.month(lunar.month, lunar.leap) else LunarText.day(lunar.day)
+            val festival = agenda.holidaysOn(d).firstOrNull {
+                it.category != HolidayCategory.WORKDAY_SHIFT && (chinaFeatures || it.category == HolidayCategory.SOLAR)
+            }
+            val sub = if (chinaFeatures) {
+                val lunar = IcuLunarCalendar.fromSolar(d)
+                festival?.name ?: if (lunar.day == 1) LunarText.month(lunar.month, lunar.leap) else LunarText.day(lunar.day)
+            } else {
+                ""
+            }
+            val kind = if (chinaFeatures) {
+                agenda.workdays.kindOf(d)
+            } else {
+                if (d.dayOfWeek == DayOfWeek.SATURDAY || d.dayOfWeek == DayOfWeek.SUNDAY) DayKind.WEEKEND else DayKind.WORKDAY
+            }
             val dayEvents = occ[d].orEmpty()
             val markers = dayEvents.map { data.listColor(it.event.listId) } + classes[d].orEmpty().map { courseColor[it.courseId] ?: 0 }
-            DayCell(d, YearMonth.from(d) == m, agenda.workdays.kindOf(d), sub, festival != null, markers, dayEvents.filter { !it.done })
+            DayCell(d, YearMonth.from(d) == m, kind, sub, festival != null && chinaFeatures, markers, dayEvents.filter { !it.done })
         }
         val l = IcuLunarCalendar.fromSolar(m.atDay(MID_MONTH))
+        val holidays = if (chinaFeatures) upcomingHolidays(agenda.holidaysOf(t.year) + agenda.holidaysOf(t.year + 1), t) else emptyList()
         base.copy(
-            lunarMonth = LunarText.month(l.month, l.leap), cells = cells,
-            upcoming = upcomingHolidays(agenda.holidaysOf(t.year) + agenda.holidaysOf(t.year + 1), t),
+            lunarMonth = if (chinaFeatures) LunarText.month(l.month, l.leap) else "", cells = cells,
+            upcoming = holidays,
             dayEntries = sel?.let { d -> agenda.dayEntries(data, d, zone).sortedWith(compareBy({ !it.plan.allDay }, { it.plan.startLocal })) }.orEmpty(),
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), CalendarUiState(YearMonth.from(today), today))

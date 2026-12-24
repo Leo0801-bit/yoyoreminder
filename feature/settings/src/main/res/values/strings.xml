@@ -83,7 +83,7 @@
     <string name="pg_done">已完成</string>
     <string name="pg_open">去设置</string>
     <string name="pg_recheck">我已开启，重新检查</string>
-    <string name="pg_manual">如果无法跳转：设置 → 应用 → Yoyo 提醒 → %1$s</string>
+    <string name="pg_manual">如果无法跳转：设置 → 应用 → Yoyo提醒 → %1$s</string>
     <string name="pg_manual_notifications">通知</string>
     <string name="pg_manual_exact">闹钟和提醒</string>
     <string name="pg_manual_full">全屏通知</string>
@@ -93,12 +93,12 @@
     <string name="oem_current">当前机型：%1$s</string>
     <string name="oem_open">打开设置页</string>
     <string name="oem_recheck">回到这里后请自行确认已开启</string>
-    <string name="oem_xiaomi">1. 设置 → 应用设置 → 应用管理 → Yoyo 提醒\n2. 「省电策略」选「无限制」\n3. 打开「自启动」\n4. 「其他权限」中开启「锁屏显示」和「后台弹出界面」</string>
-    <string name="oem_huawei">1. 设置 → 应用 → 应用启动管理 → Yoyo 提醒\n2. 关闭「自动管理」，打开「允许自启动」「允许后台活动」</string>
-    <string name="oem_oppo">1. 设置 → 应用 → 应用管理 → Yoyo 提醒\n2. 打开「允许自启动」，耗电管理中允许后台运行</string>
-    <string name="oem_vivo">1. i管家 → 应用管理 → 权限管理 → 自启动，打开 Yoyo 提醒\n2. 设置 → 电池 → 后台耗电管理，允许后台高耗电</string>
-    <string name="oem_oneplus">1. 设置 → 电池 → 电池优化 → Yoyo 提醒选「不优化」\n2. 应用管理中允许自启动</string>
-    <string name="oem_other">1. 设置 → 应用 → Yoyo 提醒 → 电池，选择「不限制」\n2. 如有「自启动」或「后台运行」开关，请打开</string>
+    <string name="oem_xiaomi">1. 设置 → 应用设置 → 应用管理 → Yoyo提醒\n2. 「省电策略」选「无限制」\n3. 打开「自启动」\n4. 「其他权限」中开启「锁屏显示」和「后台弹出界面」</string>
+    <string name="oem_huawei">1. 设置 → 应用 → 应用启动管理 → Yoyo提醒\n2. 关闭「自动管理」，打开「允许自启动」「允许后台活动」</string>
+    <string name="oem_oppo">1. 设置 → 应用 → 应用管理 → Yoyo提醒\n2. 打开「允许自启动」，耗电管理中允许后台运行</string>
+    <string name="oem_vivo">1. i管家 → 应用管理 → 权限管理 → 自启动，打开 Yoyo提醒\n2. 设置 → 电池 → 后台耗电管理，允许后台高耗电</string>
+    <string name="oem_oneplus">1. 设置 → 电池 → 电池优化 → Yoyo提醒选「不优化」\n2. 应用管理中允许自启动</string>
+    <string name="oem_other">1. 设置 → 应用 → Yoyo提醒 → 电池，选择「不限制」\n2. 如有「自启动」或「后台运行」开关，请打开</string>
 
     <string name="sn_title">稍后提醒设置</string>
     <string name="sn_default">通知上「稍后」的时长</string>
@@ -132,17 +132,38 @@
     <string name="ap_preview">预览</string>
     <string name="ap_preview_title">示例提醒</string>
     <string name="ap_preview_sub">18:00 · 生活</string>
+    <string name="set_language">语言 / Language</string>
+    <string name="ap_week_start">一周起始日</string>
+    <string name="ap_week_monday">周一</string>
+    <string name="ap_week_sunday">周日</string>
+    <string name="ap_china_mode">中国农历、节气与调休</string>
+    <string name="ap_china_desc">关闭后隐藏农历日期、法定调休标签、国内教务导课与备案号</string>
+    <string name="ap_mode_auto">自动</string>
+    <string name="ap_mode_on">开启</string>
+    <string name="ap_mode_off">关闭</string>
 
     <string name="ab_title">关于与隐私</string>
     <string name="ab_version">版本 %1$s（%2$d）</string>
     <string name="ab_copy">复制版本信息</string>
     <string name="ab_copied">已复制</string>
+    <string name="ab_beian">备案号：豫ICP备2026067484号-1A</string>
+    <string name="ab_beian_desc">点击前往工信部政务服务平台查询</string>
     <string name="ab_privacy">隐私政策</string>
     <string name="ab_sdk">第三方 SDK 清单</string>
     <string name="ab_sdk_none">本应用未集成任何收集个人信息的第三方 SDK（无推送、统计、广告、崩溃上报 SDK）。</string>
     <string name="ab_licenses">开源许可</string>
     <string name="ab_licenses_text">AndroidX（Compose、Room、DataStore、Navigation、Lifecycle、Glance、Hilt）、Kotlin 标准库与协程、kotlinx.serialization，均为 Apache License 2.0。</string>
-    <string name="privacy_policy_text">Yoyo 提醒隐私政策（版本 1）\n\n1. 我们保存什么：本应用只在本机保存你创建的提醒、清单、课程表和设置；提醒标题与备注在本机加密保存。我们不收集设备标识、通讯录、位置或手机号。\n2. 用途：数据只用于在本机安排提醒和显示内容。\n3. 我们不做什么：不上传任何数据，不接入任何第三方统计、广告或推送 SDK。\n4. 你的权利：你可以随时导出加密备份，或卸载应用删除全部数据。\n5. 权限：通知、精确闹钟、全屏提醒等权限只在你使用相应功能时申请，可随时在系统设置中关闭。</string>
+    <string name="ab_collect">个人信息收集清单</string>
+    <string name="ab_collect_text">1. 提醒、清单、课程表、设置：只保存在本机，提醒标题与备注以本机加密方式保存；不上传。\n2. 邮箱地址：仅在你自己输入并请求验证码时提交到我们的服务器，用于注册/登录与账号注销。\n3. 登录凭证（token）：保存在本机 Keystore 加密存储中，用于保持登录状态。\n4. 崩溃与诊断日志：只保存在本机，需你在「反馈与诊断」中主动生成并分享才会离开设备。\n5. 我们不收集：设备标识符（IMEI/OAID/IDFA）、通讯录、位置、短信、通话记录、应用列表、手机号。</string>
+    <string name="ab_share">第三方共享清单</string>
+    <string name="ab_share_text">1. DeepSeek（api.deepseek.com，杭州深度求索）：仅在你主动使用「AI 导入课表」并点击识别时，接收你选择的课表文字/文件/截图，用于转换为课表结构。\n2. Resend（smtp.resend.com）：仅用于发送注册、登录和重置密码的验证码，接收方是你的邮箱地址。\n3. 必应搜索（cn.bing.com）：仅在你使用「查询学校作息」时，接收你的学校名称查询词。\n4. 学校教务系统：由你的手机直接访问，开发者不中转、不接触。\n除上述情形外，我们不向任何第三方提供你的个人信息；未接入统计、广告、推送 SDK。</string>
+    <string name="ab_withdraw">撤回同意</string>
+    <string name="ab_withdraw_desc">撤回后将回到隐私政策确认页，本机数据保留，联网功能停止</string>
+    <string name="ab_withdraw_title">撤回隐私政策同意？</string>
+    <string name="ab_withdraw_body">撤回后应用会回到首次启动的隐私确认页，你可以重新选择。本机已有的提醒、课表不会被删除。</string>
+    <string name="ab_withdrawn">已撤回同意</string>
+    <string name="ab_withdraw_confirm">确认撤回</string>
+    <string name="privacy_policy_text">Yoyo提醒隐私政策（版本 1）\n\n1. 本机数据：你创建的提醒、清单、课程表和设置默认只保存在本机，提醒标题与备注以本机加密方式保存；我们不收集设备标识、通讯录、位置、短信或手机号。\n2. 账号：用邮箱验证码注册并设置密码，之后可用密码或验证码登录；服务器保存你的邮箱地址、账号基本信息，以及经单向加密（bcrypt）处理的密码，不保存密码明文；注销账号会立即删除服务器记录。\n3. AI 导入课表：只有你主动选择要识别的文字、文件或截图并点击识别时，这些内容才会发送到 DeepSeek（api.deepseek.com）用于转换为课表，这属于第三方服务，适用其隐私政策；你也可以在设置里改用自己申请的其它兼容服务。不使用该功能时不会发送任何内容。\n4. 教务导入：由你的手机直接访问学校教务系统，开发者不中转、不保存你的教务密码。\n5. 我们不做什么：不接入任何第三方统计、广告或推送 SDK，不出售、不向无关第三方提供你的个人信息。\n6. 你的权利与权限：可随时导出加密备份、注销账号或卸载应用删除全部数据；通知、精确闹钟、全屏提醒等权限仅在使用对应功能时申请，可随时在系统设置中关闭。</string>
 
     <string name="wg_title">小组件</string>
     <string name="wg_list">显示的清单</string>
@@ -150,9 +171,9 @@
     <string name="wg_density">显示密度</string>
     <string name="wg_comfortable">舒适</string>
     <string name="wg_compact">紧凑</string>
-    <string name="wg_hint">长按桌面空白处 → 小组件 → Yoyo 提醒，可添加 2×2、4×2、4×4 三种尺寸。</string>
+    <string name="wg_hint">长按桌面空白处 → 小组件 → Yoyo提醒，可添加 2×2、4×2、4×4 三种尺寸。</string>
 
-    <string name="pv_title">欢迎使用 Yoyo 提醒</string>
+    <string name="pv_title">欢迎使用 Yoyo提醒</string>
     <string name="pv_body">使用前请阅读隐私政策。同意前不会初始化任何采集功能，也不会申请系统权限。</string>
     <string name="pv_agree">同意并继续</string>
     <string name="pv_local">不同意，仅本地查看</string>

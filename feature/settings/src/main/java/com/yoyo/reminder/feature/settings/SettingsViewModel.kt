@@ -1,12 +1,18 @@
 package com.yoyo.reminder.feature.settings
 
+import android.app.Activity
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yoyo.reminder.core.data.alarm.AlarmState
 import com.yoyo.reminder.core.data.platform.ReminderEngine
+import com.yoyo.reminder.core.data.prefs.AppLanguage
+import com.yoyo.reminder.core.data.prefs.LocaleBoot
 import com.yoyo.reminder.core.data.prefs.Prefs
 import com.yoyo.reminder.core.data.prefs.PrefsStore
+import com.yoyo.reminder.core.data.prefs.RegionMode
 import com.yoyo.reminder.core.data.prefs.ThemePref
+import com.yoyo.reminder.core.data.prefs.WeekStartPref
 import com.yoyo.reminder.core.data.prefs.WidgetDensity
 import com.yoyo.reminder.core.data.repo.Repository
 import com.yoyo.reminder.core.model.AlertMode
@@ -41,9 +47,22 @@ class SettingsViewModel @Inject constructor(
     fun setWidget(listId: String?, density: WidgetDensity) = viewModelScope.launch { prefs.setWidget(listId, density) }
     fun acceptPrivacy() = viewModelScope.launch { prefs.acceptPrivacy(PrefsStore.PRIVACY_POLICY_VERSION) }
     fun localBasicMode() = viewModelScope.launch { prefs.enterLocalBasicMode() }
+    fun withdrawPrivacy() = viewModelScope.launch { prefs.withdrawPrivacy() }
     fun test(mode: AlertMode) = engine.scheduleTest(mode, TEST_DELAY_SECONDS)
     fun retrySave() = repo.retrySave()
     suspend fun integrityOk(): Boolean = repo.integrityCheck()
+
+    fun setChinaMode(mode: RegionMode) = viewModelScope.launch { prefs.setChinaMode(mode) }
+    fun setWeekStart(pref: WeekStartPref) = viewModelScope.launch { prefs.setWeekStart(pref) }
+
+    fun setLanguage(context: Context, lang: AppLanguage) {
+        viewModelScope.launch {
+            prefs.setLanguageTag(lang.tag)
+            if (LocaleBoot.apply(context, lang.tag)) {
+                (context as? Activity)?.recreate()
+            }
+        }
+    }
 
     companion object {
         const val TEST_DELAY_SECONDS = 10L

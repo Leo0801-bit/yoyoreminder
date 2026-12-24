@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私政策 / Privacy Policy - Yoyo Reminder (悠悠提醒)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; color: #222; max-width: 820px; margin: 32px auto; padding: 0 20px; }
+    .topbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .lang-btn { border: 1px solid #ccc; background: #fff; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; color: #333; text-decoration: none; }
+    .lang-btn.active { background: #2e7d6b; color: #fff; border-color: #2e7d6b; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    h2 { font-size: 18px; margin-top: 24px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    .meta { color: #666; font-size: 14px; margin-bottom: 20px; }
+    .note { background: #f8f6f1; border-left: 3px solid #2e7d6b; padding: 10px 14px; margin: 12px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button id="btn-zh" class="lang-btn active" onclick="setLang('zh')">简体中文</button>
+    <button id="btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+  </div>
+
+  <div id="sec-zh">
+    <h1>隐私政策</h1>
+    <div class="meta">应用名称：悠悠提醒（Yoyo提醒 / Yoyo Reminder）｜开发者：李高阳｜更新日期：2026年12月24日</div>
+    <p><strong>悠悠提醒</strong>（以下简称“本应用”）由个人开发者 <strong>李高阳</strong>（以下简称“开发者”）运营。本政策说明我们会处理哪些信息、为什么处理、以及你可以如何控制。</p>
+
+    <h2>一、你的提醒和课表默认只存在你的手机上</h2>
+    <ul>
+      <li>你创建的提醒、清单、课程表与设置，默认只保存在本机，并以本机加密存储方式保存。</li>
+      <li>本应用提供<strong>游客本地模式</strong>：不同意本政策或不想注册，仍可完整使用本地提醒功能，此时不联网、不注册。</li>
+      <li>当前版本<strong>不提供</strong>提醒与课表数据的云端同步。若将来提供，我们会先更新本政策并再次征得你的同意。</li>
+    </ul>
+
+    <h2>二、账号：只用到你的邮箱和你设置的密码</h2>
+    <ul>
+      <li>注册时用邮箱验证码验证邮箱并设置密码，之后可以用密码或邮箱验证码登录。我们保存你的邮箱地址、账号创建时间、邮箱是否已验证等基本信息，以及经单向加密（bcrypt）处理的密码；<strong>不保存密码明文</strong>。</li>
+      <li>验证码邮件通过第三方邮件服务（Resend，smtp.resend.com）发送。</li>
+      <li>账号接口全程通过 HTTPS 加密传输。</li>
+      <li>注销账号会<strong>立即删除</strong>服务器上的账号记录且不可恢复；本机数据不受影响，需你自行在本机删除。</li>
+    </ul>
+
+    <h2>三、AI 识别课表与 AI 自然语言助理（请重点阅读）</h2>
+    <div class="note">
+      只有当你<strong>主动</strong>在「AI 导入课表」或「AI 自然语言助理」中输入文字、选择文件或截图并点击发送时，所选内容才会被发送到 AI 接口。
+    </div>
+    <ul>
+      <li>默认通过本应用服务端代理发送至 DeepSeek 接口 <strong>api.deepseek.com</strong>（杭州深度求索人工智能基础技术研究有限公司），用于解析课表结构或生成日程草稿。其处理行为适用 DeepSeek 隐私政策。</li>
+      <li>你也可以在「AI 识别设置」中改用你自己配置的兼容 OpenAI 协议服务地址与 API Key（API Key 以 Android Keystore 加密保存在本机），此时内容仅发送到你指定的服务。</li>
+      <li>不使用 AI 功能时，不会发生上述发送。</li>
+    </ul>
+
+    <h2>四、日历订阅（.ics / WebCal）与学校教务导入</h2>
+    <ul>
+      <li>当你粘贴 Canvas、Google Calendar、Moodle 等 <code>.ics</code> / <code>webcal://</code> 日历订阅链接时，由你的手机直接请求该订阅网址并在本机加密保存订阅地址，开发者服务器不中转、不收集你的日历链接。</li>
+      <li>当你使用教务导课时，由你的手机<strong>直接访问</strong>学校网站，开发者不中转、不保存你的教务账号与密码。</li>
+    </ul>
+
+    <h2>五、查询学校作息时间</h2>
+    <p>使用“查询学校作息”时，应用会通过必应搜索（cn.bing.com）检索公开页面。这是第三方搜索服务，适用其隐私政策。</p>
+
+    <h2>六、我们不做什么</h2>
+    <ul>
+      <li>不接入任何第三方统计、广告或推送 SDK。</li>
+      <li>不收集设备标识符（IMEI/OAID/Advertising ID）、通讯录、位置、短信或手机号。</li>
+      <li>不出售、不向无关第三方提供你的个人信息。</li>
+    </ul>
+
+    <h2>七、权限与诊断日志</h2>
+    <ul>
+      <li>通知、精确闹钟、全屏通知等权限仅在你使用相应功能时申请，可随时在系统设置中关闭。</li>
+      <li>崩溃与诊断日志仅保存在本机，只有你在「设置 → 反馈与诊断」中主动生成并分享时才会离开设备。</li>
+    </ul>
+
+    <h2>八、你的权利与联系方式</h2>
+    <ul>
+      <li>查看、修改、删除本机数据：在应用内直接操作，或通过卸载应用清除全部本机数据。</li>
+      <li>导出加密备份：设置 → 备份与恢复。</li>
+      <li>注销账号：设置 → 账号 → 注销账号（立即删除云端账号记录）。</li>
+      <li>联系我们：<strong>support@yoyoreminder.cn</strong>，我们将在 15 个工作日内答复。</li>
+    </ul>
+  </div>
+
+  <div id="sec-en" class="hidden">
+    <h1>Privacy Policy</h1>
+    <div class="meta">App: Yoyo Reminder｜Developer: Gaoyang Li (李高阳)｜Last Updated: December 24, 2026</div>
+    <p><strong>Yoyo Reminder</strong> ("the App") is developed and operated by <strong>Gaoyang Li</strong> ("we" or "the Developer"). This Privacy Policy explains what data the App processes, why it is processed, and how you stay in full control.</p>
+
+    <h2>1. Local-First Storage &amp; Offline Guest Mode</h2>
+    <ul>
+      <li>Your reminders, to-do lists, class schedules, and preferences are stored <strong>locally on your device</strong>, with AES field-level encryption protecting reminder titles, notes, and private URLs.</li>
+      <li><strong>Offline Guest Mode:</strong> You can use Yoyo Reminder without creating an account or granting network access.</li>
+      <li>We do not upload or sync your reminders or class schedules to our servers.</li>
+    </ul>
+
+    <h2>2. Account &amp; Email Sign-In</h2>
+    <ul>
+      <li>If you choose to create an account, you sign up with a one-time email verification code and set a password; you can then sign in with the password or with an emailed code. Our server stores your email address, account creation timestamp, verification status, and a one-way hash (bcrypt) of your password. We never store the password itself.</li>
+      <li>Verification emails are delivered via Resend (<code>smtp.resend.com</code>) over encrypted TLS/HTTPS connections.</li>
+      <li><strong>Account Deletion:</strong> Tapping <em>Settings → Account → Delete Account</em> permanently and immediately erases your account record from our server.</li>
+    </ul>
+
+    <h2>3. AI Schedule Scanner &amp; AI Scheduling Assistant</h2>
+    <div class="note">
+      Content is sent to the AI service <strong>only when you actively tap</strong> to scan a timetable file/screenshot/text or ask the AI Assistant to draft a reminder or class.
+    </div>
+    <ul>
+      <li>By default, AI requests are processed via DeepSeek (<code>api.deepseek.com</code>) solely to extract structured timetable slots or propose reminder drafts for your confirmation.</li>
+      <li>You may optionally configure your own OpenAI-compatible endpoint and API key in <em>AI Service Settings</em> (your API key is encrypted locally via Android Keystore).</li>
+      <li>When you do not invoke AI features, no schedule or reminder content leaves your device.</li>
+    </ul>
+
+    <h2>4. Calendar Subscriptions (.ics / WebCal) &amp; Portal Import</h2>
+    <ul>
+      <li>When you subscribe to an <code>.ics</code> or <code>webcal://</code> calendar feed (such as Canvas, Blackboard, Moodle, or Google Calendar), your device fetches the feed directly from that URL. Feed URLs containing private tokens are encrypted on your device and are never sent to our servers.</li>
+      <li>When using the built-in university web portal browser, your device connects directly to your school's website; we never proxy or store portal credentials.</li>
+    </ul>
+
+    <h2>5. Zero Tracking, Ads, or Analytics SDKs</h2>
+    <ul>
+      <li>We bundle <strong>zero</strong> third-party analytics, advertising, attribution, crash-reporting, or push-notification SDKs.</li>
+      <li>We never collect device identifiers (Advertising ID / IMEI), GPS location, contacts, SMS, call logs, or phone numbers.</li>
+      <li>We never sell or rent personal data to third parties.</li>
+    </ul>
+
+    <h2>6. Permissions &amp; Diagnostic Logs</h2>
+    <ul>
+      <li>System permissions (Notifications, Exact Alarms, Full-Screen Intent) are requested strictly in context so your alarms ring reliably on time, and can be revoked anytime in Android Settings.</li>
+      <li>Diagnostic logs stay on your device unless you explicitly generate and share a redacted diagnostic pack under <em>Settings → Feedback &amp; Diagnostic Export</em>.</li>
+    </ul>
+
+    <h2>7. Your Rights &amp; Contact</h2>
+    <ul>
+      <li>Access, edit, export encrypted backups, or delete all local data anytime within the App or by uninstalling.</li>
+      <li>Delete your server account immediately in <em>Settings → Account → Delete Account</em>.</li>
+      <li>Questions or data requests: contact <strong>support@yoyoreminder.cn</strong> (we respond within 15 business days).</li>
+    </ul>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      var isEn = lang === 'en';
+      document.getElementById('sec-zh').classList.toggle('hidden', isEn);
+      document.getElementById('sec-en').classList.toggle('hidden', !isEn);
+      document.getElementById('btn-zh').classList.toggle('active', !isEn);
+      document.getElementById('btn-en').classList.toggle('active', isEn);
+      document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+    }
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('lang');
+      if (q === 'en' || (!q && navigator.language && !navigator.language.toLowerCase().startsWith('zh'))) {
+        setLang('en');
+      }
+    })();
+  </script>
+</body>
+</html>

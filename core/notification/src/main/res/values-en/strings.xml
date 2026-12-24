@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ch_task">Reminders &amp; Tasks</string>
+    <string name="ch_task_desc">Event and to-do reminders. Ringtone follows your device ringer, vibrate, silent, and Do Not Disturb settings.</string>
+    <string name="ch_course">Class Reminders</string>
+    <string name="ch_course_desc">Pre-class alerts showing course name, room, and start time.</string>
+    <string name="ch_holiday">Holiday Reminders</string>
+    <string name="ch_holiday_desc">Public holidays and calendar observances.</string>
+    <string name="ch_snooze">Snoozed Reminders</string>
+    <string name="ch_snooze_desc">Reminders ringing again after tapping Snooze.</string>
+    <string name="ch_service">Background Service</string>
+    <string name="ch_service_desc">Active alarm playback and missed-reminder summary notifications.</string>
+
+    <string name="n_complete">Done</string>
+    <string name="n_snooze">Snooze %1$d min</string>
+    <string name="n_may_delay">May be delayed</string>
+    <string name="n_snoozed_times">Snoozed #%1$d</string>
+    <string name="n_group_summary">%1$d reminders</string>
+    <string name="n_private_title">You have a reminder</string>
+    <string name="n_private_body">Unlock to view details</string>
+    <string name="n_locked_title">You have a reminder</string>
+    <string name="n_locked_body">Device restarted — unlock to view details</string>
+    <string name="n_makeup_title">%1$d missed reminders</string>
+    <string name="n_makeup_body">Unhandled in the past 24 hours: %1$s</string>
+    <string name="n_test_title">Test Reminder (%1$s)</string>
+    <string name="n_test_body">This is a test reminder to verify notifications and sound.</string>
+    <string name="mode_alarm">Alarm</string>
+    <string name="mode_ring">Ring</string>
+    <string name="mode_silent">Silent</string>
+
+    <string name="body_starts">Starts %1$s %2$s</string>
+    <string name="body_all_day">%1$s · All day</string>
+    <string name="body_in_minutes"> · in %1$d min</string>
+    <string name="body_course">%1$s · class in %2$d min</string>
+    <string name="body_course_fallback">%1$s class starting</string>
+    <string name="body_holiday">%1$s (%2$s) · %3$s</string>
+    <string name="body_shift_workday">Adjusted workday</string>
+    <string name="title_fallback">Reminder</string>
+    <string name="cat_legal">Public Holidays</string>
+    <string name="cat_shift">Make-up Workdays</string>
+    <string name="cat_traditional">Lunar Holidays</string>
+    <string name="cat_solar">Calendar Holidays</string>
+    <string name="cat_term">Solar Terms</string>
+
+    <string name="alarm_snooze_label">Snooze</string>
+    <string name="alarm_snooze_locked">Snooze in %1$ds</string>
+    <string name="alarm_snooze_minutes">%1$d min</string>
+    <string name="alarm_snoozed_count">Snoozed %1$d times</string>
+    <string name="alarm_cancelled">Reminder dismissed</string>
+</resources>

@@ -226,4 +226,28 @@
     <string name="school_add_name">学校名称</string>
     <string name="school_add_name_hint">填写后会保存到列表，下次直接选择；不填则只打开这一次</string>
     <string name="school_add_save">保存并打开</string>
+
+    <string name="ce_schedule_mode">排课方式</string>
+    <string name="ce_mode_time">按具体时间</string>
+    <string name="ce_mode_section">按节次</string>
+    <string name="ce_time_range">上课时间：%1$s – %2$s</string>
+    <string name="ce_preset_mwf">周一/三/五 (MWF)</string>
+    <string name="ce_preset_tuth">周二/四 (TuTh)</string>
+
+    <string name="sub_entry">日历订阅链接 (.ics / WebCal)</string>
+    <string name="sub_entry_desc">粘贴 Canvas、Google Calendar、Moodle 等订阅网址，自动同步课程与作业 DDL</string>
+    <string name="sub_title">日历订阅 (.ics)</string>
+    <string name="sub_url_label">订阅链接 (https:// 或 webcal://)</string>
+    <string name="sub_url_hint">在 Canvas 日历点击「日历订阅 (Calendar Feed)」或在 Google 日历复制 iCal 格式秘密地址后粘贴到这里</string>
+    <string name="sub_name_label">订阅名称（可选）</string>
+    <string name="sub_add_sync">添加并立即同步</string>
+    <string name="sub_syncing">正在拉取并同步日历…</string>
+    <string name="sub_active_list">已添加的订阅</string>
+    <string name="sub_sync_all">全部同步</string>
+    <string name="sub_sync_now">同步</string>
+    <string name="sub_remove">移除</string>
+    <string name="sub_empty">还没有订阅链接，粘贴 Canvas 或 Google Calendar 的 .ics 链接即可自动同步。</string>
+    <string name="sub_item_meta">上次同步：%1$s · 新增 %2$d 项</string>
+    <string name="sub_sync_ok">同步完成：新增 %1$d 项，跳过已存在 %2$d 项</string>
+    <string name="sub_sync_fail">同步失败：%1$s</string>
 </resources>

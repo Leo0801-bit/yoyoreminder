@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yoyo リマインダー</string>
+    <string name="tab_today">今日</string>
+    <string name="tab_calendar">カレンダー</string>
+    <string name="tab_timetable">時間割</string>
+    <string name="tab_settings">設定</string>
+    <string name="top_search">検索</string>
+    <string name="top_new">クイック追加</string>
+    <string name="save_saving">保存中…</string>
+    <string name="save_saved">保存済み</string>
+    <string name="save_failed">保存失敗</string>
+    <string name="pane_empty">項目を選択して詳細を表示</string>
+</resources>

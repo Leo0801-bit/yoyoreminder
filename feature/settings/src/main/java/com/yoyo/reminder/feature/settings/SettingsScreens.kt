@@ -3,6 +3,8 @@ package com.yoyo.reminder.feature.settings
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +47,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yoyo.reminder.core.data.platform.HealthItem
 import com.yoyo.reminder.core.data.platform.PlatformHealth
 import com.yoyo.reminder.core.data.platform.SystemSettings
+import com.yoyo.reminder.core.data.prefs.AppLanguage
+import com.yoyo.reminder.core.data.prefs.RegionMode
 import com.yoyo.reminder.core.data.prefs.ThemePref
+import com.yoyo.reminder.core.data.prefs.WeekStartPref
 import com.yoyo.reminder.core.data.prefs.WidgetDensity
 import com.yoyo.reminder.core.domain.reminder.SnoozePolicy
 import com.yoyo.reminder.core.ui.component.LocalBottomBarInset
@@ -60,6 +65,7 @@ import com.yoyo.reminder.core.ui.component.YoyoGlassRow
 import com.yoyo.reminder.core.ui.component.YoyoChip
 import com.yoyo.reminder.core.ui.component.YoyoChipFlow
 import com.yoyo.reminder.core.ui.component.YoyoDivider
+import com.yoyo.reminder.core.ui.component.YoyoDialog
 import com.yoyo.reminder.core.ui.component.YoyoEntryRow
 import com.yoyo.reminder.core.ui.component.YoyoListRow
 import com.yoyo.reminder.core.ui.component.YoyoNavRow
@@ -71,7 +77,9 @@ import com.yoyo.reminder.core.ui.component.YoyoTopBar
 import com.yoyo.reminder.core.ui.component.rememberOnResume
 import com.yoyo.reminder.core.ui.nav.LocalNavigator
 import com.yoyo.reminder.core.ui.nav.Routes
+import com.yoyo.reminder.core.ui.text.LocalChinaFeatures
 import com.yoyo.reminder.core.ui.text.dateText
+import com.yoyo.reminder.core.ui.text.isSystem24Hour
 import com.yoyo.reminder.core.ui.glass.GlassSwitch
 import com.yoyo.reminder.core.ui.theme.LocalThemeTransition
 import com.yoyo.reminder.core.ui.theme.YoyoTheme
@@ -182,7 +190,7 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
         Spacer(Modifier.height(YoyoTheme.spacing.xxl * 3))
     }
     if (pickAnchor) {
-        val state = rememberTimePickerState(p.allDayAnchor.hour, p.allDayAnchor.minute, is24Hour = true)
+        val state = rememberTimePickerState(p.allDayAnchor.hour, p.allDayAnchor.minute, is24Hour = isSystem24Hour())
         YoyoSheet(onDismiss = { pickAnchor = false }) {
             TimePicker(state)
             YoyoButton(stringResource(com.yoyo.reminder.core.ui.R.string.ui_confirm), { vm.setAllDayAnchor(LocalTime.of(state.hour, state.minute)); pickAnchor = false }, Modifier.fillMaxWidth())
@@ -214,10 +222,40 @@ fun SnoozeScreen(vm: SettingsViewModel = hiltViewModel()) {
 @Composable
 fun AppearanceScreen(vm: SettingsViewModel = hiltViewModel()) {
     val nav = LocalNavigator.current
+    val context = LocalContext.current
     val p by vm.prefsFlow.collectAsStateWithLifecycle()
+    val currentLang = AppLanguage.of(p.languageTag)
     Column(Modifier.fillMaxSize()) {
         YoyoTopBar(stringResource(R.string.ap_title), onBack = nav::back)
-        Column(Modifier.padding(horizontal = YoyoTheme.spacing.l)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = YoyoTheme.spacing.l)) {
+            YoyoSectionHeader(stringResource(R.string.set_language))
+            YoyoChipFlow {
+                AppLanguage.entries.forEach { lang ->
+                    val label = if (lang == AppLanguage.SYSTEM) stringResource(R.string.ap_system) else lang.nativeLabel
+                    YoyoChip(label, currentLang == lang, { vm.setLanguage(context, lang) })
+                }
+            }
+            YoyoSectionHeader(stringResource(R.string.ap_week_start))
+            YoyoSegmented(
+                listOf(
+                    WeekStartPref.SYSTEM to stringResource(R.string.ap_system),
+                    WeekStartPref.MONDAY to stringResource(R.string.ap_week_monday),
+                    WeekStartPref.SUNDAY to stringResource(R.string.ap_week_sunday),
+                ),
+                p.weekStart,
+                { vm.setWeekStart(it) },
+            )
+            YoyoSectionHeader(stringResource(R.string.ap_china_mode))
+            YoyoSegmented(
+                listOf(
+                    RegionMode.AUTO to stringResource(R.string.ap_mode_auto),
+                    RegionMode.ON to stringResource(R.string.ap_mode_on),
+                    RegionMode.OFF to stringResource(R.string.ap_mode_off),
+                ),
+                p.chinaMode,
+                { vm.setChinaMode(it) },
+            )
+            Text(stringResource(R.string.ap_china_desc), style = YoyoTheme.type.caption, color = YoyoTheme.colors.textSecondary, modifier = Modifier.padding(top = YoyoTheme.spacing.xs))
             YoyoSectionHeader(stringResource(R.string.ap_theme))
             // W9-01e: the same cross-fade as the top-bar capsule.
             val transition = LocalThemeTransition.current
@@ -242,16 +280,20 @@ fun AppearanceScreen(vm: SettingsViewModel = hiltViewModel()) {
             YoyoCard { YoyoSwitchRow(stringResource(R.string.ap_glass), GlassSwitch.localEnabled, { GlassSwitch.localEnabled = it }, subtitle = stringResource(R.string.ap_glass_desc)) }
             YoyoSectionHeader(stringResource(R.string.ap_preview))
             YoyoCard { YoyoEntryRow(stringResource(R.string.ap_preview_title), stringResource(R.string.ap_preview_sub), "18:00", YoyoTheme.colors.primary, onToggle = {}) }
+            Spacer(Modifier.height(YoyoTheme.spacing.xxl))
         }
     }
 }
 
+private const val BEIAN_URL = "https://beian.miit.gov.cn"
+
 /** About & privacy (page 27): everything is bundled, nothing is loaded from the network (29.3). */
 @Composable
-fun AboutScreen() {
+fun AboutScreen(vm: SettingsViewModel = hiltViewModel()) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
+    var confirmWithdraw by remember { mutableStateOf(false) }
     val info = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull() }
     val version = info?.versionName ?: "?"
     val code = info?.longVersionCode?.toInt() ?: 0
@@ -265,14 +307,51 @@ fun AboutScreen() {
                         copied = true
                     }, variant = ButtonVariant.TEXT)
                 })
+                if (LocalChinaFeatures.current) {
+                    YoyoDivider()
+                    YoyoNavRow(
+                        stringResource(R.string.ab_beian),
+                        subtitle = stringResource(R.string.ab_beian_desc),
+                        icon = Icons.Outlined.Info,
+                    ) {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BEIAN_URL)))
+                        }
+                    }
+                }
             }
             YoyoSectionHeader(stringResource(R.string.ab_privacy))
             YoyoCard { Text(stringResource(R.string.privacy_policy_text), Modifier.padding(YoyoTheme.spacing.l), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary) }
+            // 工信部要求 App 内可查的两张清单（个人信息收集 / 第三方共享）。
+            YoyoSectionHeader(stringResource(R.string.ab_collect))
+            YoyoCard { Text(stringResource(R.string.ab_collect_text), Modifier.padding(YoyoTheme.spacing.l), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary) }
+            YoyoSectionHeader(stringResource(R.string.ab_share))
+            YoyoCard { Text(stringResource(R.string.ab_share_text), Modifier.padding(YoyoTheme.spacing.l), style = YoyoTheme.type.body, color = YoyoTheme.colors.textPrimary) }
             YoyoSectionHeader(stringResource(R.string.ab_sdk))
             YoyoCard { YoyoListRow(stringResource(R.string.ab_sdk_none)) }
+            // 个人信息保护法要求可撤回同意：撤回后回到首启隐私页，本机数据保留。
+            YoyoCard {
+                YoyoNavRow(stringResource(R.string.ab_withdraw), subtitle = stringResource(R.string.ab_withdraw_desc),
+                    icon = Icons.Outlined.Security) { confirmWithdraw = true }
+            }
             YoyoSectionHeader(stringResource(R.string.ab_licenses))
             YoyoCard { YoyoListRow(stringResource(R.string.ab_licenses_text)) }
             Spacer(Modifier.height(YoyoTheme.spacing.xxl))
+        }
+    }
+    if (confirmWithdraw) {
+        YoyoDialog(
+            title = stringResource(R.string.ab_withdraw_title),
+            onDismiss = { confirmWithdraw = false },
+            confirmText = stringResource(R.string.ab_withdraw_confirm),
+            onConfirm = {
+                confirmWithdraw = false
+                vm.withdrawPrivacy()
+            },
+            dismissText = stringResource(com.yoyo.reminder.core.ui.R.string.ui_cancel),
+            danger = true,
+        ) {
+            Text(stringResource(R.string.ab_withdraw_body), style = YoyoTheme.type.body, color = YoyoTheme.colors.textSecondary)
         }
     }
 }
