@@ -1,11 +1,11 @@
 ﻿# 把 pb_hooks / pb_migrations 推送到阿里云 ECS 并重启 PocketBase
 # 用法（在本文件所在目录）：
-#   powershell -ExecutionPolicy Bypass -File .\deploy-to-server.ps1
-#   powershell -ExecutionPolicy Bypass -File .\deploy-to-server.ps1 -Server root@1.2.3.4
+#   powershell -ExecutionPolicy Bypass -File .\deploy-to-server.ps1 -Server root@你的服务器IP
 # 会提示输入两次 root 密码（scp 一次、ssh 一次）。
 
 param(
-    [string]$Server = 'root@203.0.113.10',
+    [Parameter(Mandatory = $true, HelpMessage = '服务器登录地址，例如 root@你的服务器IP')]
+    [string]$Server,
     [string]$RemoteDir = '/opt/pocketbase'
 )
 

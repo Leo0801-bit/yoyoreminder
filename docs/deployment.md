@@ -36,7 +36,7 @@
 
 先在本地或云控制台确认：
 
-- [ ] ECS 正在运行，记下公网 IP（当前仓库部署脚本默认是 `203.0.113.10`，以云控制台为准）。
+- [ ] ECS 正在运行，记下公网 IP（部署脚本用 `-Server` 参数指定，以云控制台为准）。
 - [ ] 域名 `yoyoreminder.cn` 已完成 ICP 备案；`api.yoyoreminder.cn` 的 A 记录指向 ECS 公网 IP（阿里云云解析 DNS → 添加记录 → 主机记录 `api`，类型 A，值填公网 IP）。
 - [ ] App 备案、软件著作权、各应用商店开发者账号已准备好。
 - [ ] 一个可用的发送邮箱和 SMTP 授权码。当前隐私政策写的是网易 163 邮箱，对应 `smtp.163.com`、465、TLS；如果换服务商，要同步修改隐私政策。
@@ -117,7 +117,7 @@ cd server\pocketbase
 powershell -ExecutionPolicy Bypass -File .\deploy-to-server.ps1 -Server root@你的服务器IP
 ```
 
-脚本会：上传 hooks/migrations → 删除服务器上的开发钩子 `otp_dev_log.pb.js` → 重启服务 → 检查健康接口，并对 `probe@yoyoreminder.cn` 发一次真实验证码。脚本**不负责**上传 PocketBase 可执行文件、`pb_public`、环境变量文件和 systemd unit，这些要在本文对应步骤中完成；服务还没建好时运行它会因重启失败。脚本里的服务器地址/RemoteDir 是当前环境的默认值，换服务器时要先修改或通过参数传入。
+脚本会：上传 hooks/migrations → 删除服务器上的开发钩子 `otp_dev_log.pb.js` → 重启服务 → 检查健康接口，并对 `probe@yoyoreminder.cn` 发一次真实验证码。脚本**不负责**上传 PocketBase 可执行文件、`pb_public`、环境变量文件和 systemd unit，这些要在本文对应步骤中完成；服务还没建好时运行它会因重启失败。服务器地址必须用 `-Server` 传入；远程目录默认是 `/opt/pocketbase`，可用 `-RemoteDir` 修改。
 
 > 生产环境不要部署 `pb_hooks/otp_dev_log.pb.js`，也不要设置 `PB_DEV_LOG_OTP=1`；否则验证码会打印到服务日志。
 

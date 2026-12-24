@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # 备案下发后，把 PocketBase 从「本机 8090（仅 SSH 隧道可达）」切到「api.yoyoreminder.cn 的 443（自动 HTTPS）」。
-# 用法：在服务器上执行 bash switch-to-production.sh
+# 用法：在服务器上执行 bash switch-to-production.sh <服务器公网IP>
 # 可回滚：脚本会把旧 unit 备份成 pocketbase.service.bak-<时间戳>
 set -euo pipefail
 
 DOMAIN="api.yoyoreminder.cn"
+EXPECTED_IP="${1:?用法：bash switch-to-production.sh <服务器公网IP>}"
 UNIT="/etc/systemd/system/pocketbase.service"
 PROD="$(dirname "$0")/pocketbase.service.production"
 
 echo "== 1/5 预检 =="
 resolved="$(getent hosts "$DOMAIN" | awk '{print $1}' | head -n1 || true)"
-if [ "$resolved" != "203.0.113.10" ]; then
-  echo "!! $DOMAIN 解析到 '${resolved:-空}'，应为 203.0.113.10。先去云解析加 A 记录，等生效再跑。"
+if [ "$resolved" != "$EXPECTED_IP" ]; then
+  echo "!! $DOMAIN 解析到 '${resolved:-空}'，应为 ${EXPECTED_IP}。先去云解析加 A 记录，等生效再跑。"
   exit 1
 fi
 echo "   DNS ok: $DOMAIN -> $resolved"
